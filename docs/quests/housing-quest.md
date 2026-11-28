@@ -4,18 +4,18 @@ Source: [behavior_pack/scripts/quests/housing-quest.js](../../behavior_pack/scri
 
 A small practical exercise of the study program Immobilienwirtschaft in seminar room 209. The lecturer Prof. Dr. Martina Thönert describes a customer, Leon Weber; the player reads three apartment offers on piles of paper and names the one that fits Leon best.
 
-The texts follow the quest document; long passages are shortened. All chat output is **yellow**.
+The dialog texts are taken word for word from the quest document; only the page breaks, gray hints and a few lines the document does not have (marked in `TEXTS`) are ours. The wrong-answer hint keeps the document's "du", everything else the lecturer says uses "Sie". All chat output is **yellow**.
 
 ## Flow
 
 | Step | Player | Script |
 | --- | --- | --- |
 | Enter | walks into seminar room 209 | Only once "Operation Erstsemester" is finished (Frau Sommer's dialog is confirmed). The quest starts (step `intro`), the questlog shows "Auf Wohnungssuche: Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)", and after 15 ticks the lecturer speaks. |
-| Introduction | reads three pages | Greeting and exercise (adapted when the player chose Immobilienwirtschaft in "Operation Erstsemester"), the customer profile, the task. After the last page the step is `explore`. Closing the dialog early keeps `intro`; a click on the lecturer shows it again. |
+| Introduction | reads four pages | Greeting and exercise (adapted when the player chose Immobilienwirtschaft in "Operation Erstsemester"), the customer profile, the task. After the last page the step is `explore`. Closing the dialog early keeps `intro`; a click on the lecturer shows it again. |
 | Offers | right-clicks a pile of paper | Shows offer A, B or C (living space, rooms, cold rent, balcony, transport). The questlog counts the offers seen ("Wohnungsangebote ansehen (2/3)"). Seeing them is not required to answer. |
 | Lecturer | right-clicks the lecturer | "Na, wobei kann ich Ihnen noch weiterhelfen?": show the customer profile again, give an answer, or keep looking. |
-| Answer | types the letter or number | `A`/`B`/`C` or `1`/`2`/`3`, also "Wohnung B" or "Angebot 2". Unreadable: asked again. Wrong: "Hmm, sind Sie sich da sicher? …", the mistake is counted, the player keeps looking. |
-| Solved | answers `B` | The lecturer explains the solution and says goodbye; ECTS (fewer after mistakes, see below), "Quest abgeschlossen" in the chat, the questlog entry disappears. |
+| Answer | reads the question, then types the letter or number | `A`/`B`/`C` or `1`/`2`/`3`, also "Wohnung B" or "Angebot 2". Unreadable: asked again. Wrong: "Hmm, bist du dir da sicher? …", the mistake is counted, the player keeps looking. |
+| Solved | answers `B` | The lecturer explains the solution on three pages and says goodbye; ECTS in the chat and the action bar (fewer after mistakes, see below), "Quest abgeschlossen" in the chat, the questlog entry disappears. |
 | Leave | walks out of the room before solving | The progress is deleted ("Die Übung … beginnt von vorn, wenn du wiederkommst."). Entering again starts from the introduction; mistakes count from zero again. |
 
 - **No failure**: any number of answers is possible.
@@ -85,11 +85,11 @@ All need cheats and have to be run by a player.
 ## Testing
 
 1. Flat world, adventure mode, cheats on, both packs active. `/scriptevent dhsn:quest_test_housing`.
-2. Walk through the door: the lecturer greets you, three pages. Questlog entry appears.
+2. Walk through the door: the lecturer greets you, four pages. Questlog entry appears.
 3. Close the dialog on the first page, click the lecturer: the introduction starts again.
 4. Click the three piles: offers A, B, C; the questlog counts 1/3 … 3/3 (green).
 5. Click the lecturer, "Bitte beschreiben Sie mir nochmal das Kundenprofil.": the profile, then the menu again.
-6. "Ich habe eine Antwort.", type `x`: asked again. Type `A`: "Hmm, sind Sie sich da sicher?". `/scriptevent dhsn:quest_housing_state` shows one mistake.
+6. "Ich habe eine Antwort.", type `x`: asked again. Type `A`: "Hmm, bist du dir da sicher?". `/scriptevent dhsn:quest_housing_state` shows one mistake.
 7. Walk out of the room: chat message, questlog entry gone, state "nicht begonnen". Walk in again: introduction from the start.
 8. Answer `2` (or `b`, `Wohnung B`): explanation, goodbye, "Quest abgeschlossen", 5 ECTS (4 after one mistake, 3 after more).
 9. Click the lecturer and a pile again: short lines only, no ECTS.

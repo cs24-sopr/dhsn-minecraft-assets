@@ -78,73 +78,94 @@ const OFFERS = [
 ];
 const SOLUTION = "B";
 
-// Texts from the quest document (Google Doc "Quest_Auf_Wohnungssuche"), shortened where needed.
-// All chat output is yellow (see chat()), so texts should not contain color codes.
+// Dialog texts word for word from the quest document (Google Doc "Quest_Auf_Wohnungssuche", "Dialoge für die
+// Charaktere"); only the page breaks and the gray hints are ours. Texts that are not in the document (piles before
+// and after the quest, leaving the room, unreadable answer, ...) are marked "not in the document".
+// All chat output is yellow (see chat()), so chat texts should not contain color codes.
+const HINT = (text) => `\n\n§7${text}§r`;
 const TEXTS = {
     questTitle: "Auf Wohnungssuche",
     objective: "Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)",
+    // Not in the document: the sub-lines of the questlog.
     objOffers: (seen) => `Wohnungsangebote ansehen (${seen}/${OFFERS.length})`,
     objAnswer: "Prof. Thönert die passende Wohnung nennen",
     lecturerName: "Prof. Dr. Martina Thönert",
-    // Phase 1: greeting and exercise. `ownProgram`: the player chose Immobilienwirtschaft in "Operation Erstsemester".
-    greeting: (ownProgram) =>
-        "Na, hallo! Schön, dass Sie bei mir vorbeischauen!\n\n"
-        + (ownProgram
-            ? "Wie Sie wissen, geht es in Ihrem Studiengang Immobilienwirtschaft um alles rund um Immobilien. "
-            : "Ich möchte Ihnen gern zeigen, worum es im Studiengang Immobilienwirtschaft geht. ")
-        + "Dafür habe ich eine kleine praktische Übung für Sie vorbereitet: Stellen Sie sich vor, Sie arbeiten in einem "
-        + "Immobilienunternehmen und sollen für Ihre Kunden Wohnungen finden, die zu ihren Wünschen und Bedürfnissen passen.",
-    profile:
-        "Ihr Kunde ist Leon Weber, ein junger Mann, der vor Kurzem für seinen Job in die Stadt gezogen ist. "
-        + "Leon hat mir bereits mitgeteilt, was er sich von seiner neuen Wohnung wünscht:\n\n"
-        + "• mindestens 2 Zimmer und mindestens 60 m² Wohnfläche\n"
-        + "• höchstens 750 € Kaltmiete\n"
-        + "• eine gute Verkehrsanbindung ist ihm besonders wichtig, da er täglich pendelt\n"
-        + "• ein Balkon wäre schön, ist aber kein Muss",
-    task:
-        "Im Raum liegen drei Zettelhaufen, jeder mit einem Wohnungsangebot. Sehen Sie sich die Angebote an "
-        + "(Rechtsklick auf einen Zettelhaufen) und kommen Sie dann zu mir, wenn Sie wissen, welche Wohnung am besten zu Leon passt.\n\n"
-        + "Wenn Sie den Raum verlassen, ist die Übung erst einmal beendet.",
+    // Phase 1, as pages. `ownProgram`: the player chose Immobilienwirtschaft in "Operation Erstsemester".
+    intro: (ownProgram) => [
+        "Na, hallo! Schön, dass Sie bei mir vorbeischauen!\n"
+            + `Hier können Sie einen ersten Einblick in einen wichtigen Bereich ${ownProgram ? "Ihres Studiengangs" : "des Studiengangs Immobilienwirtschaft"} erhalten: die Immobilienvermittlung.`,
+        "Dafür habe ich eine kleine praktische Übung für Sie vorbereitet:\n"
+            + "Stellen Sie sich vor, Sie arbeiten in einem Immobilienunternehmen und sind dafür zuständig, passende Wohnungen für Interessenten zu finden.\n"
+            + "Das klingt zunächst ganz einfach, oder? Allerdings hat jeder Kunde unterschiedliche Vorstellungen und Wünsche. "
+            + "Ihre Aufgabe ist es dabei, herauszufinden, welche Immobilie am besten zu den jeweiligen Anforderungen passt.",
+        "In unserem heutigen Fall geht es um einen jungen Mann namens Leon Weber. Er ist vor Kurzem beruflich in die Stadt gezogen "
+            + "und sucht nun eine passende Wohnung. Nun würde ich Sie gerne bitten, ihm bei der Wohnungssuche zu helfen.\n"
+            + "Leon hat mir bereits mitgeteilt, was er sich von seiner neuen Wohnung wünscht:\n\n"
+            + "Er sucht eine Wohnung mit mindestens zwei Zimmern und einer Wohnfläche von mindestens 60 Quadratmetern.\n"
+            + "Für die Kaltmiete möchte er höchstens 750 Euro ausgeben.\n"
+            + "Außerdem ist ihm eine gute Verkehrsanbindung besonders wichtig, da er täglich zu seinem Arbeitsplatz pendeln muss.\n"
+            + "Ein Balkon wäre natürlich schön, ist für ihn aber kein Muss.",
+        "Im Raum habe ich drei verschiedene Wohnungsangebote für Sie ausgelegt. Schauen Sie sich die in Ruhe an und vergleichen Sie die jeweiligen Eigenschaften.\n"
+            + "Überlegen Sie dabei, welche Wohnung am besten zu Leons Vorstellungen passt.\n"
+            + "Wenn Sie seine Anforderungen nicht mehr im Kopf haben, können Sie jederzeit zu mir zurückkommen. Ich helfe Ihnen gerne auf die Sprünge.\n"
+            + "Und nun: Viel Erfolg bei Ihrer kleinen Aufgabe!"
+            + HINT("Rechtsklick auf einen Zettelhaufen zeigt ein Angebot. Wer den Raum verlässt, beendet die Übung."),
+    ],
     next: "Weiter",
-    understood: "Alles klar!",
+    understood: "Los geht's!",
     // Phase 2: talking to the lecturer again.
     menu: "Na, wobei kann ich Ihnen noch weiterhelfen?",
     menuProfile: "Bitte beschreiben Sie mir nochmal das Kundenprofil.",
     menuAnswer: "Ich habe eine Antwort.",
-    menuLater: "Ich schaue mich noch um.",
-    profileTitle: "Kundenprofil: Leon Weber",
+    menuLater: "Ich schaue mich noch um.", // not in the document: a way to close the menu
+    profileAgain:
+        "Sie möchten sich die Anforderungen also noch einmal ins Gedächtnis rufen? Kein Problem!\n"
+        + "Leon sucht eine Wohnung mit mindestens zwei Zimmern und mindestens 60 Quadratmetern Wohnfläche.\n"
+        + "Seine Kaltmiete darf maximal 750 Euro betragen.\n"
+        + "Besonders wichtig ist ihm eine gute Verkehrsanbindung und ein Balkon wäre zwar schön, ist aber keine Voraussetzung.\n"
+        + "Schauen Sie die Angebote also noch einmal genau an. Ich bin gespannt, für welche Wohnung Sie sich entscheiden!",
     back: "Zurück",
-    // A pile of paper.
+    // A pile of paper: the offer as in the document's table.
     offerTitle: (offer) => `Angebot ${offer.letter}`,
     offerBody: (offer) =>
-        `${offer.title}\n\n`
+        `${offer.title} (Angebot ${offer.letter}):\n\n`
         + `Wohnfläche: ${offer.area}\nZimmer: ${offer.rooms}\nKaltmiete: ${offer.rent}\n`
         + `Balkon: ${offer.balcony}\nVerkehrsanbindung: ${offer.transport}`,
     offerClose: "Weglegen",
+    // Not in the document.
     pileNotYet: "Lauter Zettel mit Wohnungsangeboten. Prof. Thönert erklärt dir sicher gleich, was es damit auf sich hat.",
     pileDone: "Die Wohnungsangebote. Leon hat seine Wohnung ja schon gefunden.",
     // Phase 3: the answer.
+    answerIntro:
+        "Wie schön. Sie haben sich also die drei Wohnungsangebote genauer angesehen und eine Entscheidung getroffen.\n"
+        + "Dann wollen wir doch einmal sehen, ob Sie die passende Wohnung für Leon gefunden haben.\n"
+        + "Für welches der drei Angebote würden Sie sich entscheiden?\n\n"
+        + "Wohnungsangebot A\nWohnungsangebot B\nWohnungsangebot C",
+    answerIntroButton: "Antwort eingeben",
     answerTitle: "Ihre Antwort",
-    answerLabel: "Welche Wohnung passt am besten zu Leon? Gib den Buchstaben (A, B, C) oder die Nummer (1, 2, 3) ein.",
+    answerLabel: "Bitte geben Sie den korrekten Buchstaben (A, B, C) oder die korrekte Zahl (1, 2, 3) an.",
     answerPlaceholder: "z. B. A",
-    answerUnreadable: "Das habe ich nicht verstanden. Bitte nennen Sie den Buchstaben (A, B, C) oder die Nummer (1, 2, 3) der Wohnung.",
+    // Not in the document.
+    answerUnreadable: "Das habe ich nicht verstanden. Bitte nennen Sie den Buchstaben (A, B, C) oder die Zahl (1, 2, 3) der Wohnung.",
     wrong:
-        "Hmm, sind Sie sich da sicher? Schauen Sie sich Leons Wünsche noch einmal genau an: Eine schöne Wohnung ist "
-        + "nicht automatisch die passende. Versuchen Sie es anschließend ruhig noch einmal!",
+        "Hmm, bist du dir da sicher? Ich glaube, du solltest dir die Anforderungen von Leon noch einmal genauer ansehen. "
+        + "Nicht jede Wohnung, die auf den ersten Blick attraktiv erscheint, ist automatisch die richtige Wahl. "
+        + "Überlege noch einmal, welche Eigenschaften Leon besonders wichtig sind und welche Anforderungen unbedingt erfüllt werden müssen.\n"
+        + "Versuch es anschließend ruhig noch einmal!",
     wrongButton: "Ich schaue nochmal nach.",
-    right:
-        "Sehr gut! Das ist tatsächlich die passende Wahl!\n\n"
-        + "Wohnung B erfüllt alle wichtigen Anforderungen: genug Platz, zwei Zimmer und eine Kaltmiete von genau 750 €. "
-        + "Entscheidend ist die sehr gute Verkehrsanbindung, denn Leon pendelt jeden Tag. Dass es keinen Balkon gibt, "
-        + "ist kein echter Nachteil, der war nur ein Zusatzwunsch.\n\n"
-        + "Bei der Vermittlung geht es also nicht um die größte oder billigste Wohnung, sondern darum, die Bedürfnisse "
-        + "des Kunden mit den Eigenschaften der Immobilie abzuwägen.",
-    farewell: (ownProgram) =>
+    // The explanation, as pages.
+    right: (ownProgram) => [
+        "Sehr gut! Das ist tatsächlich die passende Wahl!\n"
+            + "Wohnung B erfüllt alle wichtigen Anforderungen von Leon. Sie hat ausreichend Wohnfläche, zwei Zimmer und liegt mit 750 Euro genau innerhalb seines Budgets.\n"
+            + "Besonders überzeugend ist allerdings die Verkehrsanbindung. Da Leon täglich zu seinem Arbeitsplatz pendeln muss, ist dieser Punkt für ihn besonders wichtig.\n"
+            + "Ein Balkon wäre zwar schön gewesen, aber da es sich dabei nur um einen zusätzlichen Wunsch handelt, ist sein Fehlen kein entscheidender Nachteil.",
+        "Sie sehen also: Bei der Immobilienvermittlung kommt es nicht nur darauf an, eine möglichst große oder günstige Wohnung zu finden. "
+            + "Vielmehr muss man die individuellen Bedürfnisse des Kunden berücksichtigen und die verschiedenen Eigenschaften einer Immobilie gegeneinander abwägen.",
         "Das haben Sie sehr gut gemacht! Ich hoffe, Sie konnten bei dieser Übung einen guten ersten Eindruck "
-        + (ownProgram ? "von Ihrem Studiengang gewinnen." : "vom Studiengang Immobilienwirtschaft gewinnen.")
-        + " Auf Wiedersehen!",
+            + `${ownProgram ? "in Ihren Studiengang" : "in den Studiengang Immobilienwirtschaft"} erhalten.`,
+    ],
     farewellButton: "Auf Wiedersehen!",
-    // Before and after the quest.
+    // Before and after the quest, and leaving the room. Not in the document.
     notYet: "Hallo! Schauen Sie gern wieder vorbei, wenn Sie sich eingeschrieben haben.",
     done: "Schön, Sie wiederzusehen! Leon hat sich übrigens schon gut in seiner neuen Wohnung eingelebt.",
     close: "Tschüss!",
@@ -409,12 +430,8 @@ async function inDialog(player, run) {
  * Closing the dialog early keeps the step "intro"; clicking the lecturer shows it again.
  */
 async function introduce(player) {
-    const own = isOwnProgram();
-    const pages = [
-        [TEXTS.greeting(own), TEXTS.next],
-        [TEXTS.profile, TEXTS.next],
-        [TEXTS.task, TEXTS.understood],
-    ];
+    const intro = TEXTS.intro(isOwnProgram());
+    const pages = intro.map((body, index) => [body, index === intro.length - 1 ? TEXTS.understood : TEXTS.next]);
     for (const [body, button] of pages) {
         if (!(await lecturerPage(player, body, button))) return;
         // The player may have left the room or the progress may have been reset meanwhile.
@@ -436,8 +453,7 @@ async function lecturerMenu(player) {
         if (readState()?.step !== "explore") return;
 
         if (response.selection === 0) {
-            const profile = new ActionFormData().title(TEXTS.profileTitle).body(TEXTS.profile).button(TEXTS.back);
-            if (!(await showForm(player, profile))) return;
+            if (!(await lecturerPage(player, TEXTS.profileAgain, TEXTS.back))) return;
             continue;
         }
         // An answer was given (right or wrong) or the input was closed: the menu ends.
@@ -450,6 +466,7 @@ async function lecturerMenu(player) {
  * @returns {Promise<boolean>}
  */
 async function askAnswer(player) {
+    if (!(await lecturerPage(player, TEXTS.answerIntro, TEXTS.answerIntroButton))) return false;
     const modal = new ModalFormData().title(TEXTS.answerTitle).textField(TEXTS.answerLabel, TEXTS.answerPlaceholder);
     const response = await showForm(player, modal);
     if (!response) return false;
@@ -473,8 +490,10 @@ async function askAnswer(player) {
     const ects = ectsFor(state.mistakes);
     writeState({ ...state, step: "done", rewarded: false });
     updateQuestlog();
-    await lecturerPage(player, TEXTS.right, TEXTS.next);
-    await lecturerPage(player, TEXTS.farewell(isOwnProgram()), TEXTS.farewellButton);
+    const explanation = TEXTS.right(isOwnProgram());
+    for (const [index, body] of explanation.entries()) {
+        if (!(await lecturerPage(player, body, index === explanation.length - 1 ? TEXTS.farewellButton : TEXTS.next))) break;
+    }
     finish(player, ects);
     return true;
 }
@@ -486,6 +505,12 @@ function finish(player, ects) {
     writeState({ ...state, rewarded: true });
     chat(player, TEXTS.questFinished);
     chat(player, TEXTS.ectsReward(ects));
+    // The document wants the ECTS on the screen.
+    try {
+        player.onScreenDisplay.setActionBar(`+${ects} ECTS`);
+    } catch {
+        // Only decoration.
+    }
     try {
         addEcts(player, ects);
     } catch (error) {
