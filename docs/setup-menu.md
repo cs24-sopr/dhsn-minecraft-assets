@@ -10,6 +10,7 @@ Vorhandene Menüs:
 | --- | --- | --- | --- |
 | Das Erwachen | `/scriptevent dhsn:awakening_setup` | `quests/awakening-setup.js` | [awakening-quest-map-guide.md](quests/awakening-quest-map-guide.md) |
 | Bibliothek | `/scriptevent dhsn:library_setup` | `quests/library-setup.js` | [library-quest-map-guide.md](quests/library-quest-map-guide.md) |
+| Auf Wohnungssuche | `/scriptevent dhsn:housing_setup` | `quests/housing-setup.js` | [housing-quest-map-guide.md](quests/housing-quest-map-guide.md) |
 
 ## Ein Kompass für alle Quests
 
@@ -54,9 +55,9 @@ registerSetupMenu({ id: "meine_quest", title: "Meine Quest", open: (player) => o
 | `showForm(player, form)` | Formular anzeigen; ist der Chat noch offen, wird es einige Sekunden lang neu versucht. |
 | `confirm(player, title, body, yes, no)` | Rückfrage, `true` beim ersten Knopf. |
 | `feetBlock(player)` | Block, in dem die Füße stehen. |
-| `lookedBlock(player, accepts, what)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. |
+| `lookedBlock(player, accepts, what, options)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen). |
 | `lookPoint(player)` | Punkt 10 Blöcke in Blickrichtung (für „wohin schauen“). |
 | `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |
 | `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
 
-Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`).
+Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`).
