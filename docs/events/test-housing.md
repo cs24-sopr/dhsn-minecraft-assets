@@ -25,9 +25,9 @@ Ersetzt Seminarraum 209 der echten Map: Der Befehl baut alles, was die Quest bra
 | --- | --- | --- |
 | Seminarraum 209 | Wände x 2 bis 12, z −5 bis 5 | Weißer Beton, Holzboden, Decke mit Lampen, Tafel an der Ostwand. Innen x 3 bis 11, z −4 bis 4. |
 | Tür | x 2, z 0 (Westwand) | Zwei Blöcke hohe Öffnung, daneben das Schild „Seminarraum 209“. |
-| Zettelhaufen A | x 5, z −3 | Auf einem Tisch (`myname:desk`, sonst Fichtenholz), Schild „Angebot A“ davor. |
-| Zettelhaufen B | x 7, z 3 | ebenso, „Angebot B“ (die Lösung) |
-| Zettelhaufen C | x 9, z −3 | ebenso, „Angebot C“ |
+| Zettelhaufen A | x 4, z −3 | Auf einem Tisch (`myname:desk`, zwei Blöcke breit bis x 5; sonst Fichtenholz), Schild „Angebot A“ davor. |
+| Zettelhaufen B | x 6, z 3 | ebenso, „Angebot B“ (die Lösung) |
+| Zettelhaufen C | x 8, z −3 | ebenso, „Angebot C“ |
 | Dozentin | x 10, z 0 | `dhsn:martina_thoenert` mit dem Tag `dhsn:housing_lecturer`, schaut zur Tür. |
 
 Danach stehst du vor der Tür und schaust in den Raum. Im Chat steht eine Zeile mit der Lösung und dem Befehl zum Zurücksetzen. Ein erneuter Aufruf baut alles an der neuen Position neu auf (die Dozentin des letzten Durchlaufs wird am Tag erkannt und ersetzt) und setzt die Quest zurück.

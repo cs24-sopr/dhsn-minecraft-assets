@@ -37,12 +37,21 @@ function placeSign(dimension, location, text, direction = 0) {
     sign.setWaxed(true);
 }
 
+/**
+ * Places a desk. myname:desk is a multi block of two parts side by side (part 0 at `location`, part 1 one block to
+ * the east); a script has to place both parts itself, otherwise only half a desk (or none) is visible.
+ * Falls back to a plank block if the desk cannot be placed.
+ */
 function placeDesk(dimension, location) {
+    const east = { x: location.x + 1, y: location.y, z: location.z };
     try {
-        dimension.setBlockType(location, DESK);
+        for (const [part, at] of [[0, location], [1, east]]) {
+            dimension.setBlockPermutation(at, BlockPermutation.resolve(DESK, { "minecraft:cardinal_direction": "east", "minecraft:multi_block_part": part }));
+        }
     } catch (error) {
         console.warn(`[housing-test] Could not place ${DESK}, using ${DESK_FALLBACK} instead: ${error}`);
         dimension.setBlockType(location, DESK_FALLBACK);
+        dimension.setBlockType(east, DESK_FALLBACK);
     }
 }
 
@@ -73,7 +82,8 @@ function buildScene(player) {
     fill(at(12, 1, -2), at(12, 2, 2), "minecraft:black_concrete");
 
     // --- Three desks with a pile of paper each, a sign in front of each desk. ---
-    const desks = [at(5, 0, -3), at(7, 0, 3), at(9, 0, -3)];
+    // Each desk is two blocks wide (x and x + 1); the pile lies on its western half.
+    const desks = [at(4, 0, -3), at(6, 0, 3), at(8, 0, -3)];
     const piles = desks.map((desk) => ({ x: desk.x, y: desk.y + 1, z: desk.z }));
     desks.forEach((desk, index) => {
         placeDesk(dimension, desk);
