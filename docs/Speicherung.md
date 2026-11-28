@@ -26,6 +26,7 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (per Befehlsblock gesetzt) | **bleibt** |
 | Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
+| Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |

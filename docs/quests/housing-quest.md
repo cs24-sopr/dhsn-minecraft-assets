@@ -81,6 +81,7 @@ All need cheats and have to be run by a player.
 | `/scriptevent dhsn:quest_test_housing_clear` | Deletes the test layout. |
 | `/scriptevent dhsn:quest_reset_housing` | Deletes the progress (ECTS already given stay). |
 | `/scriptevent dhsn:quest_housing_state` | Step, offers seen, mistakes, layout source, requirement. |
+| `/scriptevent dhsn:quest_housing_requirement` | Counts "Operation Erstsemester" as finished for this quest only, to test in the real map (starts the quest right away if you are in the room). `… off` undoes it. Saved in `dhsn:housing_requirement_override`, deleted by `dhsn:map_cleanup`. Operation Erstsemester itself is not changed. |
 
 ## Testing
 

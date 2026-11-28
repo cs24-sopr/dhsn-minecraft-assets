@@ -42,6 +42,6 @@ Sind beide Ecken und alle drei Zettelhaufen gesetzt, ist das Layout **sofort akt
 ## 4. Prüfen
 
 1. `/scriptevent dhsn:quest_housing_state` zeigt „Layout (Setup-Menü)“ und ob die Voraussetzung „Operation Erstsemester“ erfüllt ist.
-2. Ohne fertiges „Operation Erstsemester“ startet die Quest nicht. Zum Ausprobieren in der Map erst „Operation Erstsemester“ spielen.
+2. Ohne fertiges „Operation Erstsemester“ startet die Quest nicht. Zum Ausprobieren in der Map entweder erst „Operation Erstsemester“ spielen oder `/scriptevent dhsn:quest_housing_requirement` eingeben: Dann gilt die Voraussetzung nur für diese Quest als erfüllt (rückgängig mit `… off`, `dhsn:map_cleanup` löscht es ebenfalls).
 3. Raum verlassen und wieder betreten: Die Dozentin spricht dich an. Alle Schritte stehen unter [Testing](housing-quest.md#testing).
 4. Zum Schluss `/scriptevent dhsn:quest_reset_housing`, damit die Map ohne Fortschritt ausgeliefert wird (oder `/scriptevent dhsn:map_cleanup confirm` für alle Quests).

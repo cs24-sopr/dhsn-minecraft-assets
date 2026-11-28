@@ -185,6 +185,10 @@ const MAP_LAYOUT_PROPERTY = "dhsn:housing_map_layout";
 const RESET_COMMAND = "dhsn:quest_reset_housing";
 const STATE_COMMAND = "dhsn:quest_housing_state";
 const TEST_CLEAR_COMMAND = "dhsn:quest_test_housing_clear";
+// Marks the requirement "Operation Erstsemester" as fulfilled for this quest only (for testing in the real map);
+// "off" undoes it. Saved in the world; /scriptevent dhsn:map_cleanup deletes it, so the handed-out map keeps the check.
+const REQUIREMENT_COMMAND = "dhsn:quest_housing_requirement";
+const REQUIREMENT_PROPERTY = "dhsn:housing_requirement_override";
 
 // Hook for what follows the quest. Called once when the quest is finished.
 function onQuestFinished(player) {}
@@ -213,6 +217,7 @@ function isOwnProgram() {
 
 function hasRequirement(layout) {
     if (!REQUIRE_OPERATION_FRESHMAN || layout.ignoreRequirement) return true;
+    if (world.getDynamicProperty(REQUIREMENT_PROPERTY) === true) return true;
     try {
         return readMrsSommerDialogResult()?.confirmed === true;
     } catch {
@@ -648,8 +653,8 @@ export function resetHousing() {
     updateQuestlog();
 }
 
-system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-    if (![RESET_COMMAND, STATE_COMMAND, TEST_CLEAR_COMMAND].includes(id)) return;
+system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
+    if (![RESET_COMMAND, STATE_COMMAND, TEST_CLEAR_COMMAND, REQUIREMENT_COMMAND].includes(id)) return;
     if (sourceEntity?.typeId !== "minecraft:player") return;
     const player = /** @type {import("@minecraft/server").Player} */ (sourceEntity);
 
@@ -671,5 +676,19 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
             applyLayout();
             chat(player, "Layout des Testaufbaus gelöscht. Es gelten wieder die Werte des Setup-Menüs oder LAYOUT aus dem Code.");
             break;
+        case REQUIREMENT_COMMAND: {
+            // /scriptevent dhsn:quest_housing_requirement [off]
+            if (message.trim() === "off") {
+                world.setDynamicProperty(REQUIREMENT_PROPERTY, undefined);
+                chat(player, "Voraussetzung „Operation Erstsemester“ für Auf Wohnungssuche wird wieder geprüft.");
+                break;
+            }
+            world.setDynamicProperty(REQUIREMENT_PROPERTY, true);
+            chat(player, "Voraussetzung „Operation Erstsemester“ für Auf Wohnungssuche gilt als erfüllt. Rückgängig: /scriptevent dhsn:quest_housing_requirement off");
+            // Already in the room: start right away instead of walking out and in again.
+            const layout = getLayout();
+            if (layout && isInRoom(player, layout) && !readState()) enterRoom(player, layout);
+            break;
+        }
     }
 });
