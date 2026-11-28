@@ -13,7 +13,7 @@ import { readMrsSommerDialogResult, readPlayerCourse } from "./operation-freshma
 // 2. The player moves freely in the room. Right-clicking one of the three piles of paper shows one of the three
 //    apartment offers. Right-clicking the lecturer offers to show the customer profile again or to answer.
 //    Leaving the room ends the quest for now; it starts again when the player comes back.
-// 3. The answer is typed in (letter or number of the apartment). Wrong: the lecturer asks to think again.
+// 3. The answer is typed in (letter of the apartment: A, B or C). Wrong: the lecturer asks to think again.
 //    Right: she explains the solution, says goodbye, and the player gets ECTS (fewer after wrong answers).
 // The game is single player: the progress is stored once per world.
 // Commands: see the bottom of this file. Documentation: docs/quests/housing-quest.md
@@ -70,7 +70,7 @@ export const QUEST_ECTS = ECTS_BY_MISTAKES[0];
 // Ticks between entering the room and the lecturer speaking, so the player is inside first.
 const GREETING_DELAY = 15;
 
-// The three apartment offers, in the order of the piles. The answer is the letter or the number (1 = A, 2 = B, 3 = C).
+// The three apartment offers, in the order of the piles. The answer is the letter.
 const OFFERS = [
     { letter: "A", title: "Wohnung A – Am Stadtpark", area: "68 m²", rooms: "2", rent: "720 €", balcony: "Ja", transport: "Mittel" },
     { letter: "B", title: "Wohnung B – Im Zentrum", area: "62 m²", rooms: "2", rent: "750 €", balcony: "Nein", transport: "Sehr gut" },
@@ -143,10 +143,10 @@ const TEXTS = {
         + "Wohnungsangebot A\nWohnungsangebot B\nWohnungsangebot C",
     answerIntroButton: "Antwort eingeben",
     answerTitle: "Ihre Antwort",
-    answerLabel: "Bitte geben Sie den korrekten Buchstaben (A, B, C) oder die korrekte Zahl (1, 2, 3) an.",
+    answerLabel: "Bitte geben Sie den korrekten Buchstaben an (A, B oder C).",
     answerPlaceholder: "z. B. A",
     // Not in the document.
-    answerUnreadable: "Das habe ich nicht verstanden. Bitte nennen Sie den Buchstaben (A, B, C) oder die Zahl (1, 2, 3) der Wohnung.",
+    answerUnreadable: "Das habe ich nicht verstanden. Bitte nennen Sie den Buchstaben der Wohnung (A, B oder C).",
     wrong:
         "Hmm, bist du dir da sicher? Ich glaube, du solltest dir die Anforderungen von Leon noch einmal genauer ansehen. "
         + "Nicht jede Wohnung, die auf den ersten Blick attraktiv erscheint, ist automatisch die richtige Wahl. "
@@ -226,15 +226,12 @@ function isInRoom(player, layout) {
 }
 
 /**
- * Reads the answer: "b", "B", "2", "Wohnung B", "Angebot 2" all mean offer B.
+ * Reads the answer: "b", "B", "Wohnung B", "Angebot B" all mean offer B. Numbers are not accepted.
  * @returns {string | undefined} The letter of the offer, or undefined if the input is not an offer.
  */
 export function parseAnswer(text) {
     const value = String(text ?? "").trim().toUpperCase().replace(/^(WOHNUNG|ANGEBOT)\s*/, "").replace(/[.)]$/, "");
-    const byLetter = OFFERS.find((offer) => offer.letter === value);
-    if (byLetter) return byLetter.letter;
-    const number = Number(value);
-    return Number.isInteger(number) && number >= 1 && number <= OFFERS.length ? OFFERS[number - 1].letter : undefined;
+    return OFFERS.find((offer) => offer.letter === value)?.letter;
 }
 
 function ectsFor(mistakes) {

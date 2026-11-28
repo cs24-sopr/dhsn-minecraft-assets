@@ -14,7 +14,7 @@ The dialog texts are taken word for word from the quest document; only the page 
 | Introduction | reads four pages | Greeting and exercise (adapted when the player chose Immobilienwirtschaft in "Operation Erstsemester"), the customer profile, the task. After the last page the step is `explore`. Closing the dialog early keeps `intro`; a click on the lecturer shows it again. |
 | Offers | right-clicks a pile of paper | Shows offer A, B or C (living space, rooms, cold rent, balcony, transport). The questlog counts the offers seen ("Wohnungsangebote ansehen (2/3)"). Seeing them is not required to answer. |
 | Lecturer | right-clicks the lecturer | "Na, wobei kann ich Ihnen noch weiterhelfen?": show the customer profile again, give an answer, or keep looking. |
-| Answer | reads the question, then types the letter or number | `A`/`B`/`C` or `1`/`2`/`3`, also "Wohnung B" or "Angebot 2". Unreadable: asked again. Wrong: "Hmm, bist du dir da sicher? …", the mistake is counted, the player keeps looking. |
+| Answer | reads the question, then types the letter | `A`/`B`/`C` (any case), also "Wohnung B" or "Angebot B". Numbers are not accepted. Unreadable: asked again. Wrong: "Hmm, bist du dir da sicher? …", the mistake is counted, the player keeps looking. |
 | Solved | answers `B` | The lecturer explains the solution on three pages and says goodbye; ECTS in the chat and the action bar (fewer after mistakes, see below), "Quest abgeschlossen" in the chat, the questlog entry disappears. |
 | Leave | walks out of the room before solving | The progress is deleted ("Die Übung … beginnt von vorn, wenn du wiederkommst."). Entering again starts from the introduction; mistakes count from zero again. |
 
@@ -91,6 +91,6 @@ All need cheats and have to be run by a player.
 5. Click the lecturer, "Bitte beschreiben Sie mir nochmal das Kundenprofil.": the profile, then the menu again.
 6. "Ich habe eine Antwort.", type `x`: asked again. Type `A`: "Hmm, bist du dir da sicher?". `/scriptevent dhsn:quest_housing_state` shows one mistake.
 7. Walk out of the room: chat message, questlog entry gone, state "nicht begonnen". Walk in again: introduction from the start.
-8. Answer `2` (or `b`, `Wohnung B`): explanation, goodbye, "Quest abgeschlossen", 5 ECTS (4 after one mistake, 3 after more).
+8. Answer `B` (or `b`, `Wohnung B`): explanation, goodbye, "Quest abgeschlossen", 5 ECTS (4 after one mistake, 3 after more).
 9. Click the lecturer and a pile again: short lines only, no ECTS.
 10. In a world without the test setup and without a finished "Operation Erstsemester": entering the room does nothing, the lecturer says to come back later.
