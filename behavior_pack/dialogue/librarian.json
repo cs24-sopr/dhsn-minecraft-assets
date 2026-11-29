@@ -1,0 +1,18 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:npc_dialogue": {
+        "scenes": [
+            {
+                "scene_tag": "dhsn_librarian_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:librarian.name"
+                        }
+                    ]
+                },
+                "text": "Hello!"
+            }
+        ]
+    }
+}
