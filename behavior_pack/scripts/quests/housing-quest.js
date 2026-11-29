@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
-import { addEcts } from "../ects.js";
+import { addEcts, getEcts, MAX_ECTS } from "../ects.js";
 import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { createArea, isInArea } from "../events/area.js";
 import { questlog } from "../questlog.js";
@@ -69,6 +69,8 @@ export const QUEST_ECTS = ECTS_BY_MISTAKES[0];
 
 // Ticks between entering the room and the lecturer speaking, so the player is inside first.
 const GREETING_DELAY = 15;
+// How often (once per second) the greeting is tried again while another dialog of the quest is open.
+const GREETING_RETRIES = 30;
 
 // The three apartment offers, in the order of the piles. The answer is the letter.
 const OFFERS = [
@@ -500,25 +502,44 @@ async function askAnswer(player) {
     return true;
 }
 
-/** Gives the ECTS once and announces the end of the quest. */
+/**
+ * Gives the ECTS once, then announces the end of the quest.
+ * "rewarded" is saved only after the ECTS count in the world really went up (or was already full), so a reward that
+ * failed (e.g. the player left during the last pages) stays pending and is given later: on the next join or the next
+ * click on the lecturer. The ECTS are saved in the world, so a successful credit is seen by the check and never repeated.
+ * Chat, action bar and the hook come after the credit and cannot stop it.
+ */
 function finish(player, ects) {
     const state = readState();
     if (state?.step !== "done" || state.rewarded) return;
-    writeState({ ...state, rewarded: true });
-    chat(player, TEXTS.questFinished);
-    chat(player, TEXTS.ectsReward(ects));
-    // The document wants the ECTS on the screen.
-    try {
-        player.onScreenDisplay.setActionBar(`+${ects} ECTS`);
-    } catch {
-        // Only decoration.
-    }
+    if (!player.isValid) return; // Left the world: given on the next join.
+
+    const before = getEcts(player);
     try {
         addEcts(player, ects);
     } catch (error) {
-        console.warn(`[housing] Could not give the ECTS: ${error}`);
+        // addEcts saves the ECTS before it writes to the chat, so a failing message does not mean a failed credit.
+        console.warn(`[housing] addEcts failed: ${error}`);
     }
-    onQuestFinished(player);
+    if (!(getEcts(player) > before || before >= MAX_ECTS)) {
+        console.warn("[housing] The ECTS were not credited; trying again on the next join or click on the lecturer.");
+        return;
+    }
+    writeState({ ...state, rewarded: true });
+
+    try {
+        chat(player, TEXTS.questFinished);
+        chat(player, TEXTS.ectsReward(ects));
+        // The document wants the ECTS on the screen.
+        player.onScreenDisplay.setActionBar(`+${ects} ECTS`);
+    } catch {
+        // The player left in the meantime; the ECTS are already given.
+    }
+    try {
+        onQuestFinished(player);
+    } catch (error) {
+        console.warn(`[housing] onQuestFinished failed: ${error}`);
+    }
 }
 
 function talkToLecturer(player) {
@@ -555,6 +576,11 @@ function readOffer(player, index) {
         chat(player, TEXTS.pileDone);
         return;
     }
+    if (state.step === "intro") {
+        // The offers open only after the introduction. A click on a pile before that starts (or repeats) it.
+        greet(player);
+        return;
+    }
     if (!state.seen.includes(offer.letter)) {
         state.seen.push(offer.letter);
         writeState(state);
@@ -583,9 +609,21 @@ function enterRoom(player, layout) {
         startQuest();
     }
     // The lecturer speaks to the player as soon as they are inside.
-    system.runTimeout(() => {
-        if (readState()?.step === "intro" && isInRoom(player, layout)) inDialog(player, () => introduce(player));
-    }, GREETING_DELAY);
+    system.runTimeout(() => greet(player), GREETING_DELAY);
+}
+
+/**
+ * The lecturer starts the introduction, as long as the step is "intro" and the player is in the room. If another
+ * dialog of this quest is open, it tries again after it closed (for up to GREETING_RETRIES seconds).
+ */
+function greet(player, attempt = 0) {
+    const layout = getLayout();
+    if (!layout || !player.isValid || readState()?.step !== "intro" || !isInRoom(player, layout)) return;
+    if (playersInDialog.has(player.id)) {
+        if (attempt < GREETING_RETRIES) system.runTimeout(() => greet(player, attempt + 1), 20);
+        return;
+    }
+    inDialog(player, () => introduce(player));
 }
 
 function leaveRoom(player) {
@@ -635,6 +673,8 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     system.runTimeout(() => {
         const layout = getLayout();
         const state = readState();
+        // Solved, but the ECTS are still pending (e.g. the player left during the last pages).
+        if (state?.step === "done" && !state.rewarded && player.isValid) finish(player, ectsFor(state.mistakes));
         if (!state || state.step === "done") return;
         if (!layout || !isInRoom(player, layout)) {
             writeState(undefined);

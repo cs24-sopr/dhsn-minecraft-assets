@@ -12,7 +12,7 @@ The dialog texts are taken word for word from the quest document; only the page 
 | --- | --- | --- |
 | Enter | walks into seminar room 209 | Only once "Operation Erstsemester" is finished (Frau Sommer's dialog is confirmed). The quest starts (step `intro`), the questlog shows "Auf Wohnungssuche: Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)", and after 15 ticks the lecturer speaks. |
 | Introduction | reads four pages | Greeting and exercise (adapted when the player chose Immobilienwirtschaft in "Operation Erstsemester"), the customer profile, the task. After the last page the step is `explore`. Closing the dialog early keeps `intro`; a click on the lecturer shows it again. |
-| Offers | right-clicks a pile of paper | Shows offer A, B or C (living space, rooms, cold rent, balcony, transport). The questlog counts the offers seen ("Wohnungsangebote ansehen (2/3)"). Seeing them is not required to answer. |
+| Offers | right-clicks a pile of paper | Shows offer A, B or C (living space, rooms, cold rent, balcony, transport). The questlog counts the offers seen ("Wohnungsangebote ansehen (2/3)"). Seeing them is not required to answer. The offers open only after the introduction; a click on a pile before that starts the introduction. If another dialog of the quest is open when the greeting is due, it is tried again once per second. |
 | Lecturer | right-clicks the lecturer | "Na, wobei kann ich Ihnen noch weiterhelfen?": show the customer profile again, give an answer, or keep looking. |
 | Answer | reads the question, then types the letter | `A`/`B`/`C` (any case), also "Wohnung B" or "Angebot B". Numbers are not accepted. Unreadable: asked again. Wrong: "Hmm, bist du dir da sicher? …", the mistake is counted, the player keeps looking. |
 | Solved | answers `B` | The lecturer explains the solution on three pages and says goodbye; ECTS in the chat and the action bar (fewer after mistakes, see below), "Quest abgeschlossen" in the chat, the questlog entry disappears. |
@@ -21,7 +21,7 @@ The dialog texts are taken word for word from the quest document; only the page 
 - **No failure**: any number of answers is possible.
 - **After solving**: the lecturer only says a short line, the piles say that Leon already found his apartment. Entering the room does nothing.
 - **Leaving the world inside the room**: the quest goes on after joining. Joining outside the room with an unfinished quest deletes the progress, like leaving.
-- **Solved, but the player left during the last pages**: the state is already `done`; the ECTS are given on the next click on the lecturer.
+- **ECTS are never lost**: the state is `done` before the last pages, but `rewarded` is saved only after the ECTS count in the world went up. If the player left during the last pages (or the credit failed), the ECTS stay pending and are given on the next join or click on the lecturer. Chat and action bar come after the credit, so a failing message cannot stop it, and a credit that worked is never repeated.
 
 ### The offers
 
