@@ -69,8 +69,6 @@ export const QUEST_ECTS = ECTS_BY_MISTAKES[0];
 
 // Ticks between entering the room and the lecturer speaking, so the player is inside first.
 const GREETING_DELAY = 15;
-// How often (once per second) the greeting is tried again while another dialog of the quest is open.
-const GREETING_RETRIES = 30;
 
 // The three apartment offers, in the order of the piles. The answer is the letter.
 const OFFERS = [
@@ -137,6 +135,7 @@ const TEXTS = {
     // Not in the document.
     pileNotYet: "Lauter Zettel mit Wohnungsangeboten. Prof. Thönert erklärt dir sicher gleich, was es damit auf sich hat.",
     pileDone: "Die Wohnungsangebote. Leon hat seine Wohnung ja schon gefunden.",
+    pileBeforeIntro: "Prof. Thönert möchte dir erst erklären, worum es geht. Hör ihr zu, dann kannst du dir die Angebote ansehen.",
     // Phase 3: the answer.
     answerIntro:
         "Wie schön. Sie haben sich also die drei Wohnungsangebote genauer angesehen und eine Entscheidung getroffen.\n"
@@ -577,8 +576,8 @@ function readOffer(player, index) {
         return;
     }
     if (state.step === "intro") {
-        // The offers open only after the introduction. A click on a pile before that starts (or repeats) it.
-        greet(player);
+        // The offers open only after the introduction, so no offer can be open when the lecturer starts speaking.
+        chat(player, TEXTS.pileBeforeIntro);
         return;
     }
     if (!state.seen.includes(offer.letter)) {
@@ -609,21 +608,9 @@ function enterRoom(player, layout) {
         startQuest();
     }
     // The lecturer speaks to the player as soon as they are inside.
-    system.runTimeout(() => greet(player), GREETING_DELAY);
-}
-
-/**
- * The lecturer starts the introduction, as long as the step is "intro" and the player is in the room. If another
- * dialog of this quest is open, it tries again after it closed (for up to GREETING_RETRIES seconds).
- */
-function greet(player, attempt = 0) {
-    const layout = getLayout();
-    if (!layout || !player.isValid || readState()?.step !== "intro" || !isInRoom(player, layout)) return;
-    if (playersInDialog.has(player.id)) {
-        if (attempt < GREETING_RETRIES) system.runTimeout(() => greet(player, attempt + 1), 20);
-        return;
-    }
-    inDialog(player, () => introduce(player));
+    system.runTimeout(() => {
+        if (readState()?.step === "intro" && isInRoom(player, layout)) inDialog(player, () => introduce(player));
+    }, GREETING_DELAY);
 }
 
 function leaveRoom(player) {
