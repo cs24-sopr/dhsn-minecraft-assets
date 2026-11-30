@@ -55,7 +55,7 @@ Text changes against the description (see the plan): "drei" → "fünf" password
 
 ## Lucas
 
-Lucas (`dhsn:ersti_coach`, the Ersti-Coach of "Operation Erstsemester"; name tag "Lucas", his dialogs are titled "Lucas (mit c)") is spawned next to the player when the quest is accepted and gets the tag `dhsn:net_threat_lucas`. He follows with the follow behavior the entity already has (`dhsn:start_following`, follows players with the tag `dhsn:lucas_follow_target`). If he is more than 20 blocks away (stuck), the script puts him next to the player. At the end, after a reset or cleanup he is removed and the follow tag is taken from the player again (only if this quest gave it; "Operation Erstsemester" uses the same tag).
+Lucas (`dhsn:ersti_coach`, the Ersti-Coach of "Operation Erstsemester"; name tag and dialog title "Lucas (mit c)"; the reconcile sets the name again, because an NPC entity sets its default name "NPC" shortly after spawning) is spawned next to the player when the quest is accepted and gets the tag `dhsn:net_threat_lucas`. He follows with the follow behavior the entity already has (`dhsn:start_following`, follows players with the tag `dhsn:lucas_follow_target`). If he is more than 20 blocks away (stuck), the script puts him next to the player. At the end, after a reset or cleanup he is removed and the follow tag is taken from the player again (only if this quest gave it; "Operation Erstsemester" uses the same tag).
 
 Right-clicking Lucas: in tasks 1, 2 and 4 the hint of the description ("Hilfestellung Lucas"), which counts for the ECTS; in the other tasks a short line without effect.
 
