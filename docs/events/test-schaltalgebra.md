@@ -34,7 +34,7 @@ Ersetzt die Räume, solange das Building-Team sie noch nicht gebaut hat (`projec
 
 4. Im Chat steht eine Kurzfassung.
 
-Das Layout wird **in der Welt gespeichert** (`dhsn:schaltalgebra_test_layout`) und hat Vorrang vor den per Befehlsblock gesetzten Werten und vor `LAYOUT` im Code, bis es mit `/scriptevent dhsn:quest_test_schaltalgebra_clear` gelöscht wird. Die Positionen der Ersatz-Schaltung (Hebel und Sockel) stehen ebenfalls in der Welt (`dhsn:schaltalgebra_test_substitute`), damit sie nach `/reload` und Neustart weiterläuft; der Clear-Befehl löscht auch sie.
+Das Layout wird **in der Welt gespeichert** (`dhsn:schaltalgebra_test_layout`) und hat Vorrang vor den Werten aus dem [Setup-Menü](../setup-menu.md) und vor `LAYOUT` im Code, bis es mit `/scriptevent dhsn:quest_test_schaltalgebra_clear` gelöscht wird oder im Setup-Menü etwas gespeichert wird. Die Positionen der Ersatz-Schaltung (Hebel und Sockel) stehen ebenfalls in der Welt (`dhsn:schaltalgebra_test_substitute`), damit sie nach `/reload` und Neustart weiterläuft; der Clear-Befehl löscht auch sie.
 
 ## Ersatz-Schaltung
 
