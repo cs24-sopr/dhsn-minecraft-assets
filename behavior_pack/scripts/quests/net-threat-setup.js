@@ -114,7 +114,7 @@ function openMenu(player, note) {
                 run: () => setBlock(player, `server_${letter.toLowerCase()}`, (typeId) => typeId === SERVER_BLOCKS[letter], SERVER_BLOCKS[letter], `Server ${letter}`),
             });
             const entries = [
-                { text: `${mark(count === 1)}Dozentin (NPC ansehen)`, run: () => setLecturer(player) },
+                { text: `${mark(count === 1)}Raum 111: Dozentin (NPC ansehen)`, run: () => setLecturer(player) },
                 { text: `${mark(values.lecturer_home)}Raum 111: Platz der Dozentin (Position + Blick)`, run: () => setPlace(player, "lecturer_home", "Platz der Dozentin in Raum 111") },
                 { text: `${mark(values.lecturer_office)}Raum 108: Platz der Dozentin (Position + Blick)`, run: () => setPlace(player, "lecturer_office", "Platz der Dozentin in Raum 108") },
                 { text: `${mark(values.mail)}Raum 108: Ausgedruckte E-Mail (ansehen)`, run: () => setBlock(player, "mail", anyBlock, "ein Block", "Ausgedruckte E-Mail") },

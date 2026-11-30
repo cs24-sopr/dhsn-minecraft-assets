@@ -135,40 +135,56 @@ export async function showForm(player, form) {
 
 /**
  * @typedef {object} MenuEntry
- * @property {string} text Button text.
- * @property {() => string | undefined | Promise<string | undefined>} run What the button does. Returns a note for
- *     the top of the menu, or "close" to close the menu.
+ * @property {string} text Button text. Starts with mark(...) for a place: "✘" (not set yet) or "✔".
+ * @property {() => string | undefined | Promise<string | undefined>} run What the button does. Returns a message for
+ *     the chat, or "close" / undefined for none.
  */
 
 // Players with an open menu, per menu id.
 const openMenus = new Set();
 
+const NOT_SET = mark(false);
+
 /**
- * A setup menu: every click runs an entry and shows the menu again with the result at the top, until it is
- * closed. `render` is called before every showing, so ✔ / ✘ are always current.
+ * The buttons in the order of the menu: the places that are not set yet (✘) first, then the others, each part in
+ * the order the quest gives (by room). Decision of the user (30.11.2026).
+ * @param {MenuEntry[]} entries
+ */
+function sortEntries(entries) {
+    const open = entries.filter((entry) => entry.text.startsWith(NOT_SET));
+    return [...open, ...entries.filter((entry) => !open.includes(entry))];
+}
+
+/**
+ * A setup menu: shows the buttons once; a click runs the entry, the menu closes and the result is written to the
+ * chat (yellow). The compass opens it again. `render` is called on every opening, so ✔ / ✘ are always current.
+ * `note` is shown at the top, e.g. after a command.
  * @param {import("@minecraft/server").Player} player
  * @param {{ id: string, title: string, render: () => { lines: string[], entries: MenuEntry[] }, note?: string }} menu
  */
 export async function runMenu(player, { id, title, render, note }) {
     const key = `${id}:${player.id}`;
-    if (!note && openMenus.has(key)) return;
+    if (openMenus.has(key)) return;
     openMenus.add(key);
     rememberMenu(player, id);
     try {
-        for (;;) {
-            const { lines, entries } = render();
-            const hint = menus.length > 1 ? ["§7Andere Quest einrichten: Schleichen + Rechtsklick mit dem Kompass.§r"] : [];
-            const body = note ? [`§e${note}§r`, "", ...lines, ...hint] : [...lines, ...hint];
-            const form = new ActionFormData().title(title).body(body.join("\n"));
-            for (const entry of entries) form.button(entry.text);
+        const { lines, entries } = render();
+        const ordered = sortEntries(entries);
+        const hint = menus.length > 1 ? ["§7Andere Quest einrichten: Schleichen + Rechtsklick mit dem Kompass.§r"] : [];
+        const body = note ? [`§e${note}§r`, "", ...lines, ...hint] : [...lines, ...hint];
+        const form = new ActionFormData().title(title).body(body.join("\n"));
+        for (const entry of ordered) form.button(entry.text);
 
-            const response = await showForm(player, form);
-            if (!response || response.selection === undefined) return;
+        const response = await showForm(player, form);
+        if (!response || response.selection === undefined) return;
 
-            const entry = entries[response.selection];
-            const result = await runEntry(player, entry);
-            if (result === "close") return;
-            note = result;
+        const result = await runEntry(player, ordered[response.selection]);
+        if (result && result !== "close") {
+            try {
+                player.sendMessage(`§e${result}`);
+            } catch {
+                // The player left.
+            }
         }
     } finally {
         openMenus.delete(key);
@@ -176,8 +192,7 @@ export async function runMenu(player, { id, title, render, note }) {
 }
 
 /**
- * Runs the action of a button. An error does not close the menu: it is written to the chat in yellow (and to the
- * content log), and the menu shows a short note.
+ * Runs the action of a button. An error is written to the chat in yellow (and to the content log).
  * @param {import("@minecraft/server").Player} player
  * @param {MenuEntry} entry
  * @returns {Promise<string | undefined>}
@@ -194,7 +209,7 @@ async function runEntry(player, entry) {
         } catch {
             // The player left.
         }
-        return `Fehler bei „${button}“, siehe Chat.`;
+        return undefined;
     }
 }
 

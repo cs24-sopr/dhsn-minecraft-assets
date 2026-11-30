@@ -55,7 +55,7 @@ Text changes against the description (see the plan): "drei" → "fünf" password
 
 ## Lucas
 
-Lucas (`dhsn:ersti_coach`, the Ersti-Coach of "Operation Erstsemester", name "Lucas (mit c)") is spawned next to the player when the quest is accepted and gets the tag `dhsn:net_threat_lucas`. He follows with the follow behavior the entity already has (`dhsn:start_following`, follows players with the tag `dhsn:lucas_follow_target`). If he is more than 20 blocks away (stuck), the script puts him next to the player. At the end, after a reset or cleanup he is removed and the follow tag is taken from the player again (only if this quest gave it; "Operation Erstsemester" uses the same tag).
+Lucas (`dhsn:ersti_coach`, the Ersti-Coach of "Operation Erstsemester"; name tag "Lucas", his dialogs are titled "Lucas (mit c)") is spawned next to the player when the quest is accepted and gets the tag `dhsn:net_threat_lucas`. He follows with the follow behavior the entity already has (`dhsn:start_following`, follows players with the tag `dhsn:lucas_follow_target`). If he is more than 20 blocks away (stuck), the script puts him next to the player. At the end, after a reset or cleanup he is removed and the follow tag is taken from the player again (only if this quest gave it; "Operation Erstsemester" uses the same tag).
 
 Right-clicking Lucas: in tasks 1, 2 and 4 the hint of the description ("Hilfestellung Lucas"), which counts for the ECTS; in the other tasks a short line without effect.
 
@@ -69,7 +69,7 @@ No coordinates in the code: everything is set with the setup menu (`/scriptevent
 
 | Value (`dhsn:net_threat_map_layout`) | Menu button |
 | --- | --- |
-| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Dozentin (NPC ansehen); only `dhsn:tanaka_yasuko`, the asset of Lovelace (`#133`) |
+| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Raum 111: Dozentin (NPC ansehen); only `dhsn:tanaka_yasuko`, the asset of Lovelace (`#133`) |
 | `lecturer_home`, `lecturer_office`, `lecturer_server_room` | Platz der Dozentin in 111 / 108 / 110 (position + view) |
 | `mail`, `note` | Ausgedruckte E-Mail, Passwort-Zettel: **any block** the player looks at, also without collision (e.g. `dhsn:pile_of_papers_2`, `dhsn:postit`) |
 | `server_room` (+ `server_room_corners`) | Raum 110: Ecke 1 / 2 (floor level; 1 below to 3 above the feet) |

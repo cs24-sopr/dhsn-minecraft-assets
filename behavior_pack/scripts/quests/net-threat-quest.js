@@ -67,7 +67,8 @@ const LECTURER_NAME = "Prof. Dr. Ada Lovelace";
 // He follows players with FOLLOW_TAG (the follow_mob filter in ersti_coach.behavior.json, as in Operation Erstsemester).
 const LUCAS_ENTITY = "dhsn:ersti_coach";
 const LUCAS_TAG = "dhsn:net_threat_lucas";
-const LUCAS_NAME = "Lucas (mit c)";
+const LUCAS_NAME = "Lucas (mit c)"; // title of his dialogs, as in Operation Erstsemester
+const LUCAS_NAMETAG = "Lucas"; // the name above his head (decision of the user, 30.11.2026)
 const FOLLOW_TAG = "dhsn:lucas_follow_target";
 // Marks players this quest gave FOLLOW_TAG, so only those lose it again (Operation Erstsemester uses the same tag).
 const OWN_FOLLOW_TAG = "dhsn:net_threat_follow";
@@ -513,7 +514,9 @@ function updateQuestlog() {
         if (index < current) lines.push(`§a${TEXTS.goals[task]}§r`);
         if (index === current) lines.push(TEXTS.goals[task]);
     });
-    lines.push(`§7${state.phase === "server" || state.phase === "firewall" ? TEXTS.whereServerRoom : TEXTS.whereOffice}§r`);
+    // Where Lovelace actually stands (she changes the room only after the button of her last page).
+    const room = state.lecturerAt ?? roomForPhase(state.phase);
+    if (room !== "home") lines.push(`§7${room === "serverRoom" ? TEXTS.whereServerRoom : TEXTS.whereOffice}§r`);
     if (questlogEntry) questlogEntry.lines = lines;
     else questlogEntry = questlog.createEntry({ title: TEXTS.questTitle, lines, order: 5 });
 }
@@ -595,7 +598,7 @@ function placeLucas(layout, state, player) {
         if (!lucas) {
             lucas = player.dimension.spawnEntity(LUCAS_ENTITY, beside);
             lucas.addTag(LUCAS_TAG);
-            lucas.nameTag = LUCAS_NAME;
+            lucas.nameTag = LUCAS_NAMETAG;
             lucas.triggerEvent("dhsn:start_following");
         } else if (distance(lucas.location, player.location) > LUCAS_MAX_DISTANCE) {
             lucas.teleport(beside);

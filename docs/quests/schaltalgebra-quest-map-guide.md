@@ -33,7 +33,7 @@ Die Map läuft im **Abenteuermodus**, beide Räume müssen in **einer Dimension*
 /scriptevent dhsn:schaltalgebra_setup
 ```
 
-Du bekommst einen **Kompass „Quest-Setup“**, und das Menü der Schaltalgebra öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das Menü, das du zuletzt geöffnet hast. Derselbe Kompass dient auch der [Bibliothek](library-quest-map-guide.md), „[Das Erwachen](awakening-quest-map-guide.md)“, „[Auf Wohnungssuche](housing-quest-map-guide.md)“ und „[Gefahr aus dem Netz](net-threat-quest-map-guide.md)“: Mit **Schleichen + Rechtsklick** wählst du die Quest. Mehrere können gleichzeitig einrichten: Jeder Kompass merkt sich sein eigenes Menü, die gesetzten Orte gelten für alle. Jeder Klick speichert sofort, ✔ und ✘ zeigen, was fehlt. Zum Laufen das Menü schließen und mit dem Kompass neu öffnen.
+Du bekommst einen **Kompass „Quest-Setup“**, und das Menü der Schaltalgebra öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das Menü, das du zuletzt geöffnet hast. Derselbe Kompass dient auch der [Bibliothek](library-quest-map-guide.md), „[Das Erwachen](awakening-quest-map-guide.md)“, „[Auf Wohnungssuche](housing-quest-map-guide.md)“ und „[Gefahr aus dem Netz](net-threat-quest-map-guide.md)“: Mit **Schleichen + Rechtsklick** wählst du die Quest. Mehrere können gleichzeitig einrichten: Jeder Kompass merkt sich sein eigenes Menü, die gesetzten Orte gelten für alle. Jeder Klick speichert sofort; danach schließt sich das Menü, das Ergebnis steht gelb im Chat. Oben im Menü stehen die Punkte, die noch fehlen (✘), darunter die erledigten (✔). Für den nächsten Punkt den Kompass wieder benutzen.
 
 ## 3. Orte setzen
 
@@ -102,7 +102,7 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Questlog bleibt nach dem Lösen grün / verschwindet nicht | Rätselraum-Bereich falsch; Ecken neu setzen. |
 | Lampe im Hochschulraum bleibt nach dem Lösen aus | Der Bereich war nicht geladen; sie geht an, sobald man in der Nähe ist. Sonst „Aufbau prüfen“. |
 | Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Schaltalgebra“ wählen, oder den Befehl `dhsn:schaltalgebra_setup` nutzen. |
-| Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Das Menü bleibt offen: näher hingehen und erneut klicken. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
+| Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Näher hingehen und den Knopf erneut wählen. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
 
 ## 8. Was noch Platzhalter ist
 

@@ -35,7 +35,7 @@ Die Map läuft im **Abenteuermodus**, alles muss in **einer Dimension** liegen. 
 /scriptevent dhsn:net_threat_setup
 ```
 
-Du bekommst den **Kompass „Quest-Setup“**, und das Menü öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das zuletzt geöffnete Menü, **Schleichen + Rechtsklick** wählt die Quest. Jeder Klick speichert sofort, ✔ und ✘ zeigen, was fehlt. Zum Laufen das Menü schließen und mit dem Kompass neu öffnen.
+Du bekommst den **Kompass „Quest-Setup“**, und das Menü öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das zuletzt geöffnete Menü, **Schleichen + Rechtsklick** wählt die Quest. Jeder Klick speichert sofort; danach schließt sich das Menü, das Ergebnis steht gelb im Chat. Oben im Menü stehen die Punkte, die noch fehlen (✘), darunter die erledigten (✔). Für den nächsten Punkt den Kompass wieder benutzen.
 
 ## 3. Orte setzen
 
@@ -43,7 +43,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 
 | Knopf | So geht’s |
 | --- | --- |
-| Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:tanaka_yasuko` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
+| Raum 111: Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:tanaka_yasuko` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
 | Raum 111: Platz der Dozentin (Position + Blick) | Wo sie vor und nach der Quest steht. Sie geht sofort dorthin. |
 | Raum 108: Platz der Dozentin (Position + Blick) | Wo sie während der Fragen steht, z. B. neben dem Arbeitsplatz. |
 | Raum 108: Ausgedruckte E-Mail (ansehen) | Den Block ansehen, der die Mail ist. **Jeder Block** geht, auch einer ohne Kollision (Papierstapel). |
@@ -107,7 +107,7 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Problem | Ursache |
 | --- | --- |
 | Lovelace spricht nicht | Layout unvollständig (Menü zeigt ✘), kein NPC mit Tag, oder man ist nicht nah genug an ihrem Platz in 111. „Aufbau prüfen“. |
-| Lovelace heißt „Tanaka Yasuko“ / steht am falschen Ort | Sie hat den Tag nicht, oder ihr Platz ist nicht geladen. Im Menü „Dozentin (NPC ansehen)“; sie geht hin, sobald der Bereich geladen ist. |
+| Lovelace heißt „Tanaka Yasuko“ / steht am falschen Ort | Sie hat den Tag nicht, oder ihr Platz ist nicht geladen. Im Menü „Raum 111: Dozentin (NPC ansehen)“; sie geht hin, sobald der Bereich geladen ist. |
 | Server B geht nicht aus / A geht aus | Server falsch gesetzt (Buchstabe), oder die Sperre greift im Spiel nicht. „Aufbau prüfen“; sonst dem Coding-Team melden. |
 | Lucas bleibt hängen | Ist er mehr als 20 Blöcke weg, setzt ihn die Quest neben den Spieler. |
 | Hebel zählt nicht | Er war schon an: einmal aus- und wieder einschalten. |

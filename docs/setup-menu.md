@@ -20,6 +20,8 @@ Vorhandene Menüs:
 - **Rechtsklick mit dem Kompass** öffnet das Menü, das **dieser Spieler** zuletzt geöffnet hat (egal ob per Befehl oder Kompass).
 - **Schleichen + Rechtsklick** zeigt eine Auswahl aller angemeldeten Menüs („Welche Quest willst du einrichten?“, das letzte ist mit „(zuletzt)“ markiert). Die Auswahl kommt auch, solange noch kein Menü geöffnet wurde. Ist nur ein Menü angemeldet, öffnet es immer direkt.
 - Jedes Menü zeigt unten den Hinweis zum Wechseln, sobald mehr als ein Menü angemeldet ist.
+- **Ein Klick, ein Punkt:** Nach jedem Knopf schließt sich das Menü, das Ergebnis steht gelb im Chat. Für den nächsten Punkt den Kompass wieder benutzen (Entscheidung des Users, 30.11.2026).
+- **Offene Punkte oben:** Punkte, die noch fehlen (✘), stehen oben, darunter die erledigten (✔). Innerhalb beider Teile bleibt die Reihenfolge der Quest (nach Raum geordnet).
 - **Kompass in der Hand:** Ein Rechtsklick auf einen Block oder ein NPC öffnet nur das Menü. Truhen öffnen sich nicht, Knöpfe und Hebel werden nicht gedrückt, NPCs der Quests sprechen nicht (`isSetupCompass` in `util/setup-menu.js`; die Quests und `onBlockInteract` ignorieren solche Klicks). So kann man auch direkt vor einem NPC oder Block das Menü öffnen, z. B. um ihn danach anzusehen und zu setzen.
 - **Mehrere Spieler gleichzeitig:** Jeder Spieler hat sein eigenes zuletzt geöffnetes Menü. Es wird **am Spieler** gespeichert (`dhsn:setup_menu_last` als Dynamic Property des Spielers). So kann z. B. einer die Bibliothek und ein anderer „Das Erwachen“ einrichten, ohne dass der Kompass des anderen umspringt.
 - **Die Orte der Quests** speichert weiterhin die Quest **in der Welt** (z. B. `dhsn:library_map_layout`, `dhsn:awakening_setup`). Alle Spieler sehen und ändern also dieselben Werte; es gilt der zuletzt gespeicherte Wert.
@@ -52,7 +54,7 @@ registerSetupMenu({ id: "meine_quest", title: "Meine Quest", open: (player) => o
 
 | Teil | Zweck |
 | --- | --- |
-| `runMenu(player, { id, title, render, note })` | Menü-Schleife: Knopf → Aktion → Ergebnis oben anzeigen → Menü wieder zeigen, bis eine Aktion `"close"` zurückgibt. `render` läuft vor jedem Anzeigen, ✔ / ✘ sind also immer aktuell. Wirft eine Aktion einen Fehler, bleibt das Menü offen: Die Fehlermeldung steht gelb im Chat (und im Content-Log), oben im Menü ein kurzer Hinweis. Dasselbe Menü öffnet sich pro Spieler nur einmal. Merkt sich `id` am Spieler als zuletzt geöffnetes Menü; `id` muss deshalb dieselbe sein wie bei `registerSetupMenu`. |
+| `runMenu(player, { id, title, render, note })` | Zeigt das Menü einmal: Knopf → Aktion → Menü schließt sich, die Rückgabe der Aktion steht gelb im Chat (`"close"` oder nichts: keine Meldung). Die Knöpfe, deren Text mit `mark(false)` (✘) beginnt, stehen oben, danach die übrigen, jeweils in der Reihenfolge der Quest. `render` läuft bei jedem Öffnen, ✔ / ✘ sind also immer aktuell; `note` steht oben (z. B. nach einem Befehl). Wirft eine Aktion einen Fehler, steht die Fehlermeldung gelb im Chat (und im Content-Log). Dasselbe Menü öffnet sich pro Spieler nur einmal. Merkt sich `id` am Spieler als zuletzt geöffnetes Menü; `id` muss deshalb dieselbe sein wie bei `registerSetupMenu`. |
 | `registerSetupMenu({ id, title, open })` | Menü für die Kompass-Auswahl anmelden. |
 | `giveSetupCompass(player)` | Kompass geben (nicht doppelt). |
 | `showForm(player, form)` | Formular anzeigen; ist der Chat noch offen, wird es einige Sekunden lang neu versucht. |

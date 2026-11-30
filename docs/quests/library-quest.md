@@ -321,7 +321,7 @@ In the finished map, the library area and the highscore sign are set **in the ga
 /scriptevent dhsn:library_setup
 ```
 
-Right-clicking the compass reopens the menu the player opened last; sneaking + right-click shows the choice of all quests. If a button fails, the menu stays open and the error is written to the chat in yellow.
+Right-clicking the compass reopens the menu the player opened last; sneaking + right-click shows the choice of all quests. After a click the menu closes and the result is written to the chat in yellow; places not set yet (✘) are listed first. If a button fails, the error is written to the chat in yellow.
 
 | Button | What is saved |
 | --- | --- |

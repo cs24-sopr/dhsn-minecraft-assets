@@ -38,7 +38,7 @@ Der Testaufbau **baut nur die Räume**. Wo Lovelace steht, wo Mail, Zettel, Moni
 4. Du bekommst den **Kompass „Quest-Setup“**. Im Chat steht, was zu setzen ist. Sind schon Orte gespeichert, steht dort ein Hinweis: dann im Menü **Alles löschen** und neu setzen.
 5. „Operation Erstsemester“ gilt in dieser Welt als erledigt (`dhsn:net_threat_requirement_override`), damit man nicht erst die ganze Quest spielen muss. Den Studierendenausweis braucht man trotzdem: Er liegt in der Kiste.
 
-Ein erneuter Aufbau ersetzt das Test-NPC und setzt den Quest-Stand zurück. Den Tag musst du dann im Menü neu setzen („Dozentin (NPC ansehen)“).
+Ein erneuter Aufbau ersetzt das Test-NPC und setzt den Quest-Stand zurück. Den Tag musst du dann im Menü neu setzen („Raum 111: Dozentin (NPC ansehen)“).
 
 ## Orte mit dem Setup-Menü setzen
 
@@ -46,7 +46,7 @@ Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick �
 
 | Knopf im Menü | Im Testaufbau |
 | --- | --- |
-| Dozentin (NPC ansehen) | das NPC in Raum 111 |
+| Raum 111: Dozentin (NPC ansehen) | das NPC in Raum 111 |
 | Raum 111: Platz der Dozentin (Position + Blick) | z. B. x 8 in der Mitte von 111, Blick zur Tür |
 | Raum 108: Platz der Dozentin (Position + Blick) | z. B. x 15 in 108, Blick zum Arbeitsplatz |
 | Raum 108: Ausgedruckte E-Mail (ansehen) | Papierstapel auf dem Tisch |
