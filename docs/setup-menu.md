@@ -12,6 +12,7 @@ Vorhandene Menüs:
 | Bibliothek | `/scriptevent dhsn:library_setup` | `quests/library-setup.js` | [library-quest-map-guide.md](quests/library-quest-map-guide.md) |
 | Auf Wohnungssuche | `/scriptevent dhsn:housing_setup` | `quests/housing-setup.js` | [housing-quest-map-guide.md](quests/housing-quest-map-guide.md) |
 | Schaltalgebra | `/scriptevent dhsn:schaltalgebra_setup` | `quests/schaltalgebra-setup.js` | [schaltalgebra-quest-map-guide.md](quests/schaltalgebra-quest-map-guide.md) |
+| Gefahr aus dem Netz | `/scriptevent dhsn:net_threat_setup` | `quests/net-threat-setup.js` | [net-threat-quest-map-guide.md](quests/net-threat-quest-map-guide.md) |
 
 ## Ein Kompass für alle Quests
 
@@ -19,6 +20,7 @@ Vorhandene Menüs:
 - **Rechtsklick mit dem Kompass** öffnet das Menü, das **dieser Spieler** zuletzt geöffnet hat (egal ob per Befehl oder Kompass).
 - **Schleichen + Rechtsklick** zeigt eine Auswahl aller angemeldeten Menüs („Welche Quest willst du einrichten?“, das letzte ist mit „(zuletzt)“ markiert). Die Auswahl kommt auch, solange noch kein Menü geöffnet wurde. Ist nur ein Menü angemeldet, öffnet es immer direkt.
 - Jedes Menü zeigt unten den Hinweis zum Wechseln, sobald mehr als ein Menü angemeldet ist.
+- **Kompass in der Hand:** Ein Rechtsklick auf einen Block oder ein NPC öffnet nur das Menü. Truhen öffnen sich nicht, Knöpfe und Hebel werden nicht gedrückt, NPCs der Quests sprechen nicht (`isSetupCompass` in `util/setup-menu.js`; die Quests und `onBlockInteract` ignorieren solche Klicks). So kann man auch direkt vor einem NPC oder Block das Menü öffnen, z. B. um ihn danach anzusehen und zu setzen.
 - **Mehrere Spieler gleichzeitig:** Jeder Spieler hat sein eigenes zuletzt geöffnetes Menü. Es wird **am Spieler** gespeichert (`dhsn:setup_menu_last` als Dynamic Property des Spielers). So kann z. B. einer die Bibliothek und ein anderer „Das Erwachen“ einrichten, ohne dass der Kompass des anderen umspringt.
 - **Die Orte der Quests** speichert weiterhin die Quest **in der Welt** (z. B. `dhsn:library_map_layout`, `dhsn:awakening_setup`). Alle Spieler sehen und ändern also dieselben Werte; es gilt der zuletzt gespeicherte Wert.
 - `/scriptevent dhsn:map_cleanup` und `/scriptevent dhsn:progress` betreffen nur Werte der Welt. Das gemerkte Menü am Spieler bleibt, es ist harmlos (nur die Wahl des Kompasses).
@@ -57,8 +59,9 @@ registerSetupMenu({ id: "meine_quest", title: "Meine Quest", open: (player) => o
 | `confirm(player, title, body, yes, no)` | Rückfrage, `true` beim ersten Knopf. |
 | `feetBlock(player)` | Block, in dem die Füße stehen. |
 | `lookedBlock(player, accepts, what, options)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen). |
+| `lookedEntity(player, accepts, what)` | Entity (z. B. NPC), die der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Für Quests, deren NPC einen Tag bekommt. |
 | `lookPoint(player)` | Punkt 10 Blöcke in Blickrichtung (für „wohin schauen“). |
 | `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |
 | `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
 
-Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`).
+Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`, bei „Gefahr aus dem Netz“ `setNetThreatMapValues`).

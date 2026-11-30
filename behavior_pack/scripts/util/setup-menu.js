@@ -79,6 +79,20 @@ export function lookedBlock(player, accepts, what, options = {}) {
 export const LOOK_RANGE = LOOK_DISTANCE;
 
 /**
+ * The entity the player looks at (not the player), e.g. an NPC that gets the tag of a quest.
+ * @param {import("@minecraft/server").Player} player
+ * @param {(typeId: string) => boolean} [accepts] Allowed entity types; all if omitted.
+ * @param {string} [what] Name of the expected entity for the error text.
+ * @returns {{ entity?: import("@minecraft/server").Entity, error?: string }}
+ */
+export function lookedEntity(player, accepts = () => true, what = "NPC") {
+    const hit = player.getEntitiesFromViewDirection({ maxDistance: LOOK_DISTANCE }).find((h) => h.entity.id !== player.id);
+    if (!hit) return { error: `Du schaust auf keinen NPC (max. ${LOOK_DISTANCE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.` };
+    if (!accepts(hit.entity.typeId)) return { error: `Du schaust auf ${hit.entity.typeId}, erwartet: ${what}.` };
+    return { entity: hit.entity };
+}
+
+/**
  * A box from two corner blocks. The height is added: `below` blocks below the lower corner,
  * `above` blocks above the upper corner.
  * @param {{ a?: import("@minecraft/server").Vector3, b?: import("@minecraft/server").Vector3 } | undefined} corners
@@ -288,7 +302,34 @@ async function openFromCompass(player) {
     }
 }
 
+/**
+ * True if the item is the compass "Quest-Setup". Quests use it to ignore clicks on their NPCs and blocks while the
+ * player holds the compass, so the compass always opens the menu.
+ * @param {import("@minecraft/server").ItemStack | undefined} itemStack
+ */
+export function isSetupCompass(itemStack) {
+    return itemStack?.typeId === ITEM_TYPE && itemStack.nameTag === ITEM_NAME;
+}
+
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
-    if (itemStack.typeId !== ITEM_TYPE || itemStack.nameTag !== ITEM_NAME) return;
+    if (!isSetupCompass(itemStack)) return;
     openFromCompass(source);
+});
+
+// With the compass in the hand, right-clicking a block or an entity does nothing else (no chest opens, no button is
+// pressed, no NPC talks): it opens the menu, like a right-click into the air. runMenu and the choice ignore a second
+// opening, in case the game also sends itemUse.
+world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+    if (!isSetupCompass(event.itemStack)) return;
+    event.cancel = true;
+    if (!event.isFirstEvent) return;
+    const player = event.player;
+    system.run(() => openFromCompass(player));
+});
+
+world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
+    if (!isSetupCompass(event.itemStack)) return;
+    event.cancel = true;
+    const player = event.player;
+    system.run(() => openFromCompass(player));
 });

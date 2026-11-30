@@ -33,7 +33,7 @@ Die Map läuft im **Abenteuermodus**, beide Räume müssen in **einer Dimension*
 /scriptevent dhsn:schaltalgebra_setup
 ```
 
-Du bekommst einen **Kompass „Quest-Setup“**, und das Menü der Schaltalgebra öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das Menü, das du zuletzt geöffnet hast. Derselbe Kompass dient auch der [Bibliothek](library-quest-map-guide.md), „[Das Erwachen](awakening-quest-map-guide.md)“ und „[Auf Wohnungssuche](housing-quest-map-guide.md)“: Mit **Schleichen + Rechtsklick** wählst du die Quest. Mehrere können gleichzeitig einrichten: Jeder Kompass merkt sich sein eigenes Menü, die gesetzten Orte gelten für alle. Jeder Klick speichert sofort, ✔ und ✘ zeigen, was fehlt. Zum Laufen das Menü schließen und mit dem Kompass neu öffnen.
+Du bekommst einen **Kompass „Quest-Setup“**, und das Menü der Schaltalgebra öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das Menü, das du zuletzt geöffnet hast. Derselbe Kompass dient auch der [Bibliothek](library-quest-map-guide.md), „[Das Erwachen](awakening-quest-map-guide.md)“, „[Auf Wohnungssuche](housing-quest-map-guide.md)“ und „[Gefahr aus dem Netz](net-threat-quest-map-guide.md)“: Mit **Schleichen + Rechtsklick** wählst du die Quest. Mehrere können gleichzeitig einrichten: Jeder Kompass merkt sich sein eigenes Menü, die gesetzten Orte gelten für alle. Jeder Klick speichert sofort, ✔ und ✘ zeigen, was fehlt. Zum Laufen das Menü schließen und mit dem Kompass neu öffnen.
 
 ## 3. Orte setzen
 

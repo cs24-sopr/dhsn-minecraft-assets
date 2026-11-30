@@ -28,6 +28,9 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
+| Fortschritt „Gefahr aus dem Netz“ (Aufgabe, Fehler, Hinweise, gelesene Mail/Zettel) | `dhsn:quest_net_threat` | gelöscht |
+| Voraussetzung „Operation Erstsemester“ für „Gefahr aus dem Netz“ übersprungen (Test) | `dhsn:net_threat_requirement_override` | gelöscht |
+| Orte von „Gefahr aus dem Netz“ in der fertigen Map | `dhsn:net_threat_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:net_threat_setup`) | **bleibt** |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
 | Einstellungen der fertigen Map | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`) | **bleibt** |

@@ -93,8 +93,9 @@ Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte le
 | Aushilfe in der Bibliothek | `project#91` | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`) | angebunden; die Challenge danach gibt keine ECTS |
 | Schaltalgebra | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`) | angebunden, einmalig beim Lösen des Rätsels |
 | Auf Wohnungssuche | `#124` | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`) | angebunden, einmalig beim Lösen |
+| Gefahr aus dem Netz | `dhsn-minecraft-assets#142` | 2 je Aufgabe, 1 mit Hinweis von Lucas oder nach mehr als 2 Fehlern: 6 bis 12 (Platzhalter, Ende von `net-threat-logic.js`) | angebunden, einmalig beim Abschluss |
 | … | | | |
-| **Summe** | | **20 / 180** | |
+| **Summe** | | **32 / 180** (höchstens) | |
 
 ## Testen
 

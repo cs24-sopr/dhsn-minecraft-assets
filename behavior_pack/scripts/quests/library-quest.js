@@ -7,6 +7,7 @@ import { changeShelfContents, DHSN_SHELF_TYPES } from "../events/shelf-contents.
 import { addEcts } from "../ects.js";
 import { questlog } from "../questlog.js";
 import { takeOverPerPlayerValue } from "../util/storage.js";
+import { isSetupCompass } from "../util/setup-menu.js";
 
 // Library quest "Aushilfe in der Bibliothek", played in rounds (see ROUNDS):
 // 1. The player talks to the librarian, accepts a round and gets that round's books: for every
@@ -1024,6 +1025,7 @@ export function clearLibraryTestSetup() {
 // The librarian is an NPC entity; cancel its default NPC screen and show our dialog instead.
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     if (event.target.typeId !== LIBRARIAN) return;
+    if (isSetupCompass(event.itemStack)) return; // the click belongs to the setup menu
 
     event.cancel = true;
     const player = event.player;
