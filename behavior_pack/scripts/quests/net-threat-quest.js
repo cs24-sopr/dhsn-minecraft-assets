@@ -273,8 +273,6 @@ export const TEXTS = {
     done: "Schön, Sie wiederzusehen! Campus Dual ist dank Ihrer Hilfe wieder sicher.",
     ectsReward: (ects) => `Dafür bekommst du ${ects} ECTS.`,
     questFinished: "Quest abgeschlossen: Gefahr aus dem Netz",
-    reset: "Gefahr aus dem Netz wurde zurückgesetzt.",
-    noLayout: "Kein Layout: Die Quest kennt die Karte noch nicht. Einrichten mit /scriptevent dhsn:net_threat_setup.",
 };
 
 // Saved in the world, once per world (single player), see docs/Speicherung.md.
@@ -282,14 +280,10 @@ const STATE_PROPERTY = "dhsn:quest_net_threat";
 // Set by the setup menu; ends with _map_layout, so /scriptevent dhsn:map_cleanup keeps it.
 const MAP_LAYOUT_PROPERTY = "dhsn:net_threat_map_layout";
 // Marks the requirement "Operation Erstsemester" as fulfilled for this quest only (the test setup sets it; for
-// testing in the real map: /scriptevent dhsn:quest_net_threat_requirement). The student ID is still needed.
+// testing in the real map: button in the setup menu). The student ID is still needed.
 // /scriptevent dhsn:map_cleanup deletes it, so the handed-out map keeps the check.
 const REQUIREMENT_PROPERTY = "dhsn:net_threat_requirement_override";
 
-const RESET_COMMAND = "dhsn:quest_reset_net_threat";
-const STATE_COMMAND = "dhsn:quest_net_threat_state";
-const SKIP_COMMAND = "dhsn:quest_net_threat_skip";
-const REQUIREMENT_COMMAND = "dhsn:quest_net_threat_requirement";
 
 // Values the setup menu saves and their names in the menu. The layout is complete when all of them are set.
 export const MAP_VALUES = {
@@ -1068,8 +1062,10 @@ world.afterEvents.worldLoad.subscribe(() => applyLayout());
 system.runInterval(() => reconcile(), RECONCILE_INTERVAL);
 
 // --------------------------------------------------
-// COMMANDS
+// TOOLS FOR THE SETUP MENU
 // --------------------------------------------------
+// The quest has no commands of its own: resetting, the state, jumping to a task and skipping the requirement are
+// buttons in the setup menu (quests/net-threat-setup.js). Decision of the user (30.11.2026).
 
 /**
  * Throws away the progress (ECTS already given stay): server B on, lever off, Lovelace back to 111, Lucas gone.
@@ -1084,53 +1080,55 @@ export function resetNetThreat() {
     applyLayout();
 }
 
-system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
-    if (![RESET_COMMAND, STATE_COMMAND, SKIP_COMMAND, REQUIREMENT_COMMAND].includes(id)) return;
-    if (sourceEntity?.typeId !== "minecraft:player") return;
-    const player = /** @type {import("@minecraft/server").Player} */ (sourceEntity);
+/** The phases of the quest, in order, for "Zu einer Aufgabe springen". */
+export const NET_THREAT_PHASES = PHASES;
 
-    switch (id) {
-        case RESET_COMMAND:
-            resetNetThreat();
-            chat(player, TEXTS.reset);
-            break;
-        case STATE_COMMAND: {
-            const state = readState();
-            chat(player, state
-                ? `Gefahr aus dem Netz: ${state.phase}${state.phase === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}, Fehler: ${JSON.stringify(state.mistakes)}, Hinweise: ${Object.keys(state.hints).join(", ") || "keine"}, Mail gelesen: ${state.readMail ? "ja" : "nein"}, Zettel gelesen: ${state.readNote ? "ja" : "nein"}, ECTS bei Abschluss: ${gradeEcts(state)}`
-                : "Gefahr aus dem Netz: nicht begonnen");
-            const missing = getMissingNetThreatMapValues();
-            chat(player, missing.length === 0 ? "Layout: Setup-Menü, vollständig." : `${TEXTS.noLayout} Es fehlt: ${missing.join(", ")}`);
-            chat(player, `Dozentin: ${findLecturers().length} NPC mit Tag. Voraussetzung Operation Erstsemester: ${requirementOverridden() ? "übersprungen (Test)" : "wird geprüft"}.`);
-            break;
-        }
-        case SKIP_COMMAND: {
-            // /scriptevent dhsn:quest_net_threat_skip <phase>: jumps to a task, for testing (mail and note count as read).
-            const phase = /** @type {QuestState["phase"]} */ (message.trim());
-            if (!PHASES.includes(phase)) {
-                chat(player, `Phase unbekannt. Möglich: ${PHASES.join(", ")}`);
-                break;
-            }
-            const before = readState();
-            writeState({ mistakes: {}, hints: {}, ...before, phase, readMail: true, readNote: true, greetedServerRoom: false, lecturerAt: roomForPhase(phase), rewarded: phase === "done" ? before?.rewarded ?? false : undefined });
-            applyLayout();
-            chat(player, `Gefahr aus dem Netz: Phase ${phase}.`);
-            break;
-        }
-        case REQUIREMENT_COMMAND:
-            // /scriptevent dhsn:quest_net_threat_requirement [off]
-            if (message.trim() === "off") {
-                world.setDynamicProperty(REQUIREMENT_PROPERTY, undefined);
-                chat(player, "Voraussetzung „Operation Erstsemester“ für Gefahr aus dem Netz wird wieder geprüft.");
-            } else {
-                world.setDynamicProperty(REQUIREMENT_PROPERTY, true);
-                chat(player, "Voraussetzung „Operation Erstsemester“ für Gefahr aus dem Netz gilt als erfüllt (der Ausweis wird weiter geprüft). Rückgängig: /scriptevent dhsn:quest_net_threat_requirement off");
-            }
-            break;
-    }
-});
+/** @returns {string | undefined} The current phase, or undefined if the quest has not started. */
+export function getNetThreatPhase() {
+    return readState()?.phase;
+}
+
+/** @returns {string} The state of the quest as text, for the button "Quest-Stand anzeigen". */
+export function describeNetThreatState() {
+    const state = readState();
+    const lines = [
+        state
+            ? `Gefahr aus dem Netz: ${state.phase}${state.phase === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}, Fehler: ${JSON.stringify(state.mistakes)}, Hinweise: ${Object.keys(state.hints).join(", ") || "keine"}, Mail gelesen: ${state.readMail ? "ja" : "nein"}, Zettel gelesen: ${state.readNote ? "ja" : "nein"}, ECTS bei Abschluss: ${gradeEcts(state)}`
+            : "Gefahr aus dem Netz: nicht begonnen",
+    ];
+    const missing = getMissingNetThreatMapValues();
+    lines.push(missing.length === 0 ? "Layout vollständig." : `Es fehlt: ${missing.join(", ")}`);
+    lines.push(`Dozentin: ${findLecturers().length} NPC mit Tag. Voraussetzung Operation Erstsemester: ${requirementOverridden() ? "übersprungen (Test)" : "wird geprüft"}.`);
+    return lines.join("\n");
+}
+
+/**
+ * Jumps to a phase, for testing: mail and note count as read, Lovelace stands in the room of that phase.
+ * @param {string} name One of NET_THREAT_PHASES.
+ */
+export function skipNetThreatTo(name) {
+    const phase = /** @type {QuestState["phase"]} */ (name);
+    if (!PHASES.includes(phase)) return;
+    const before = readState();
+    writeState({ mistakes: {}, hints: {}, ...before, phase, readMail: true, readNote: true, greetedServerRoom: false, lecturerAt: roomForPhase(phase), rewarded: phase === "done" ? before?.rewarded ?? false : undefined });
+    applyLayout();
+}
+
+/** @returns {boolean} Whether "Operation Erstsemester" is skipped for this quest (testing). */
+export function isNetThreatRequirementSkipped() {
+    return requirementOverridden();
+}
+
+/**
+ * Skips "Operation Erstsemester" for this quest (testing; the student ID is still needed) or checks it again.
+ * Saved in the world; /scriptevent dhsn:map_cleanup deletes it, so the handed-out map keeps the check.
+ * @param {boolean} skipped
+ */
+export function setNetThreatRequirementSkipped(skipped) {
+    world.setDynamicProperty(REQUIREMENT_PROPERTY, skipped ? true : undefined);
+}
 
 /** Marks "Operation Erstsemester" as done for this quest (test setup). */
 export function skipNetThreatRequirement() {
-    world.setDynamicProperty(REQUIREMENT_PROPERTY, true);
+    setNetThreatRequirementSkipped(true);
 }

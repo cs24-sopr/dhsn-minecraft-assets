@@ -91,7 +91,7 @@ At the start of task 5 the quest switches all four servers on and the firewall l
 
 Shared with other study quests in [util/student-id.js](../../behavior_pack/scripts/util/student-id.js): "Operation Erstsemester" is finished (Frau Sommer's dialog confirmed) **and** the player carries the student ID (`dhsn:studierendenausweis`). Otherwise Lovelace says what is missing. Checking both means nobody can skip "Operation Erstsemester", and a lost student ID can later be replaced at the study office (logic still to come).
 
-For tests, `/scriptevent dhsn:quest_net_threat_requirement` skips "Operation Erstsemester" for this world (the ID is still needed); `off` undoes it. The test setup sets it.
+For tests, the setup menu button "Test: Operation Erstsemester überspringen" skips "Operation Erstsemester" for this world (the ID is still needed); the same button checks it again. The test setup sets it.
 
 ## Progress storage
 
@@ -107,14 +107,23 @@ Derived, not saved: Lovelace's place, Lucas, the questlog entry, which servers a
 
 ## Commands
 
+Everything is done in the setup menu (decision of the user, 30.11.2026); the quest has no commands of its own. Only two commands remain, to get there:
+
 | Command | Effect |
 | --- | --- |
 | `/scriptevent dhsn:net_threat_setup` | Compass "Quest-Setup" and the setup menu of this quest. |
-| `/scriptevent dhsn:quest_reset_net_threat` | Resets the progress: server B on, lever off, Lovelace back to 111, Lucas leaves. ECTS already given stay. |
-| `/scriptevent dhsn:quest_net_threat_state` | Phase, mistakes, hints, ECTS so far, layout, lecturer, requirement in the chat. |
-| `/scriptevent dhsn:quest_net_threat_skip <phase>` | Jumps to a phase (`phishing`, `oldPassword`, `newPassword`, `caesar`, `server`, `firewall`, `done`) for testing; mail and note count as read. |
-| `/scriptevent dhsn:quest_net_threat_requirement [off]` | Skips "Operation Erstsemester" for this world (testing). |
 | `/scriptevent dhsn:quest_test_net_threat` | Test setup, see [test-net-threat.md](../events/test-net-threat.md). |
+
+Tools in the setup menu (instead of commands):
+
+| Button | Effect |
+| --- | --- |
+| Aufbau prüfen | Missing places, wrong blocks, places outside the server room, number of NPCs with the lecturer tag. |
+| Quest-Stand anzeigen | Phase, mistakes, hints, mail/note read, ECTS at the end, layout, lecturer, requirement. |
+| Quest-Stand zurücksetzen | Resets the progress (with confirmation): server B on, lever off, Lovelace back to 111, Lucas leaves. ECTS already given stay. |
+| Test: zu einer Aufgabe springen | Jumps to a phase (1 Phishing … 6 Firewall, Abgeschlossen) for testing; mail and note count as read, Lovelace stands in the right room. |
+| Test: Operation Erstsemester überspringen / wieder prüfen | Skips the requirement "Operation Erstsemester" for this world (testing) or checks it again. `dhsn:map_cleanup` deletes the skip. |
+| Alles löschen | Deletes all places (with confirmation). |
 
 ## Testing
 

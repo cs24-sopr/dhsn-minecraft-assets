@@ -57,12 +57,15 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 | Aufbau prüfen | Zeigt, was fehlt, und prüft: richtige Server und Hebel an ihren Plätzen, Platz der Dozentin in 110 und alles vom Serverraum liegt im Bereich, die anderen Plätze außerhalb, genau ein NPC mit dem Tag. |
 | Quest-Stand zurücksetzen | Löscht den Fortschritt: Server B an, Hebel aus, Lovelace zurück nach 111, Lucas geht. Schon vergebene ECTS bleiben. |
 | Alles löschen | Löscht alle Orte (mit Rückfrage). Der Tag an Lovelace bleibt. |
+| Quest-Stand anzeigen | Zeigt im Chat: Aufgabe, Fehler, Hinweise, ECTS bei Abschluss, was fehlt, Dozentin, Voraussetzung. |
+| Test: zu einer Aufgabe springen | Nur zum Testen: springt zu einer Aufgabe (Mail und Zettel gelten als gelesen, Lovelace steht im passenden Raum). |
+| Test: Operation Erstsemester überspringen / wieder prüfen | Nur zum Testen: Die Voraussetzung gilt für diese Quest als erfüllt (der Ausweis wird weiter geprüft). |
 
 Sind alle 12 Werte gesetzt, ist die Quest **sofort aktiv** (oben im Menü grün).
 
 ## 4. Testen
 
-Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Quest-Stand zurücksetzen** und **Aufbau prüfen**. Ein Studierendenausweis: `/give @s dhsn:studierendenausweis`. Ohne fertiges „Operation Erstsemester“ startet die Quest nicht; zum Ausprobieren `/scriptevent dhsn:quest_net_threat_requirement` (gilt nur für diese Quest, rückgängig mit `… off`, `dhsn:map_cleanup` löscht es auch).
+Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Quest-Stand zurücksetzen** und **Aufbau prüfen**. Ein Studierendenausweis: `/give @s dhsn:studierendenausweis`. Ohne fertiges „Operation Erstsemester“ startet die Quest nicht; zum Ausprobieren im Menü **Test: Operation Erstsemester überspringen** (gilt nur für diese Quest; derselbe Knopf schaltet es zurück, `dhsn:map_cleanup` löscht es auch).
 
 **Ohne fertige Map üben** (z. B. in einer flachen Testwelt): `/scriptevent dhsn:quest_test_net_threat` baut die drei Räume und gibt den Kompass. Die Orte setzt du dort genauso mit dem Menü. Details und Lösungen: [test-net-threat.md](../events/test-net-threat.md).
 
@@ -85,7 +88,7 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | 15 | Danach Server anklicken | Sie lassen sich wieder frei schalten. |
 | 16 | Mittendrin Welt verlassen und neu betreten | Stand bleibt, Lovelace und Lucas am richtigen Ort. |
 
-Abkürzungen (brauchen Cheats): `dhsn:quest_net_threat_state` zeigt den Stand; `dhsn:quest_reset_net_threat` setzt zurück; `dhsn:quest_net_threat_skip <Phase>` springt zu einer Aufgabe.
+Alles Weitere geht über das Menü, die Quest hat keine eigenen Befehle: **Quest-Stand anzeigen**, **Quest-Stand zurücksetzen**, **Test: zu einer Aufgabe springen**.
 
 ## 5. Testaufbau nicht mitliefern
 
@@ -95,7 +98,7 @@ Das Setup-Menü darf bleiben. Du kannst `quests/net-threat-setup.js` samt Import
 
 ## 6. Map sauber ausliefern
 
-1. Stand zurücksetzen: `/scriptevent dhsn:quest_reset_net_threat` (Server B an, Hebel aus, Lovelace in 111, Lucas weg).
+1. Stand zurücksetzen: im Menü **Quest-Stand zurücksetzen** (Server B an, Hebel aus, Lovelace in 111, Lucas weg).
 2. Alles andere Gespeicherte (Fortschritt, Testdaten, übersprungene Voraussetzung) löschen, die Orte aus dem Menü bleiben: `/scriptevent dhsn:map_cleanup confirm`.
 3. Prüfen: `/scriptevent dhsn:progress` zeigt `dhsn:net_threat_map_layout`; das Menü zeigt kein ✘.
 4. Welt neu betreten. Wenn möglich: frische Kopie der Map als neuer Spieler öffnen und die Quest einmal durchspielen.

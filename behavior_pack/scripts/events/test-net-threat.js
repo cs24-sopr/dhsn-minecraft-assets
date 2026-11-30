@@ -141,7 +141,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     say(" 2. Lovelace ansehen; in 111, 108 und 110 je ihren Platz (hinstellen, Blick zur Tür); in 108 E-Mail (Papierstapel) und Zettel ansehen.");
     say(" 3. In 110: Ecke 1 und 2 innen in gegenüberliegenden Ecken, Monitor, Server A–D, Hebel hinter Server D.");
     say(" 4. „Aufbau prüfen“, Menü schließen, Ausweis aus der Kiste nehmen, zu Lovelace in Raum 111 gehen.");
-    say(" „Operation Erstsemester“ gilt in dieser Welt als erledigt. Neu starten: /scriptevent dhsn:quest_reset_net_threat");
+    say(" „Operation Erstsemester“ gilt in dieser Welt als erledigt. Neu starten: im Menü „Quest-Stand zurücksetzen“.");
     if (Object.keys(getNetThreatMapValues()).length > 0) {
         say("Achtung: Es sind schon Orte gespeichert (z. B. von einem früheren Aufbau). Im Menü „Alles löschen“ und neu setzen.");
     }

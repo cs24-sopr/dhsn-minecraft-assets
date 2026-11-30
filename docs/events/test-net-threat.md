@@ -59,16 +59,21 @@ Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick �
 
 Danach **Aufbau prüfen**: Es muss „Alles gesetzt und geprüft“ erscheinen. Menü schließen, Ausweis aus der Kiste nehmen, zu Lovelace gehen.
 
-## Test-Befehle
+## Befehle und Test-Knöpfe
+
+Es gibt nur zwei Befehle, alles andere geht über das Setup-Menü:
 
 | Befehl | Wirkung |
 | --- | --- |
 | `/scriptevent dhsn:quest_test_net_threat` | Baut den Testaufbau (neu) auf, gibt den Kompass, setzt den Quest-Stand zurück. Setzt keine Orte. |
 | `/scriptevent dhsn:net_threat_setup` | Kompass und Setup-Menü. |
-| `/scriptevent dhsn:quest_reset_net_threat` | Quest-Stand zurück: Server B an, Hebel aus, Lovelace in 111, Lucas geht. |
-| `/scriptevent dhsn:quest_net_threat_state` | Stand im Chat (Phase, Fehler, Hinweise, ECTS bei Abschluss). |
-| `/scriptevent dhsn:quest_net_threat_skip <Phase>` | Springt zu `phishing`, `oldPassword`, `newPassword`, `caesar`, `server`, `firewall` oder `done`. |
-| `/scriptevent dhsn:quest_net_threat_requirement off` | „Operation Erstsemester“ wird wieder geprüft. |
+
+| Knopf im Menü | Wirkung |
+| --- | --- |
+| Quest-Stand anzeigen | Stand im Chat (Aufgabe, Fehler, Hinweise, ECTS bei Abschluss). |
+| Quest-Stand zurücksetzen | Server B an, Hebel aus, Lovelace in 111, Lucas geht. |
+| Test: zu einer Aufgabe springen | Springt zu einer der sechs Aufgaben oder zu „Abgeschlossen“. |
+| Test: Operation Erstsemester überspringen / wieder prüfen | Schaltet die Voraussetzung für diese Welt aus bzw. wieder ein. |
 
 ## Lösungen zum Testen
 

@@ -1,15 +1,22 @@
 import { system, world } from "@minecraft/server";
-import { boxOf, confirm, feetBlock, format, giveSetupCompass, lookedBlock, lookedEntity, lookPoint, mark, registerSetupMenu, runMenu, vec } from "../util/setup-menu.js";
+import { ActionFormData } from "@minecraft/server-ui";
+import { boxOf, confirm, feetBlock, format, giveSetupCompass, lookedBlock, lookedEntity, lookPoint, mark, registerSetupMenu, runMenu, showForm, vec } from "../util/setup-menu.js";
 import {
     LECTURER_ENTITY,
     LECTURER_TAG,
     SERVER_BLOCKS,
+    NET_THREAT_PHASES,
     checkNetThreatMapValues,
     clearNetThreatMapValues,
+    describeNetThreatState,
     getMissingNetThreatMapValues,
     getNetThreatMapValues,
+    getNetThreatPhase,
+    isNetThreatRequirementSkipped,
     resetNetThreat,
     setNetThreatMapValues,
+    setNetThreatRequirementSkipped,
+    skipNetThreatTo,
 } from "./net-threat-quest.js";
 
 // Setup menu for the quest "Gefahr aus dem Netz": the places in rooms 111, 108 and 110 and the lecturer are entered in
@@ -17,7 +24,8 @@ import {
 //   /scriptevent dhsn:net_threat_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking the
 //                                        compass opens the menu opened last, sneaking + right-click offers all quests.
 // The values are saved in the world (dhsn:net_threat_map_layout, see setNetThreatMapValues in the quest); the lecturer
-// is a tag on the NPC. The general parts (compass, forms, positions, boxes) are shared: util/setup-menu.js.
+// is a tag on the NPC. The quest has no other commands: state, reset, jumping to a task and skipping the requirement
+// "Operation Erstsemester" (for tests) are buttons of this menu. The general parts (compass, forms, positions, boxes) are shared: util/setup-menu.js.
 // Documentation: docs/quests/net-threat-quest-map-guide.md
 
 const SETUP_COMMAND = "dhsn:net_threat_setup";
@@ -84,6 +92,41 @@ async function resetProgress(player) {
     return "Quest-Stand zurückgesetzt.";
 }
 
+// The phases for "Zu einer Aufgabe springen", with their names in the menu.
+const PHASE_NAMES = {
+    phishing: "1 Phishing-Mail",
+    oldPassword: "2 Altes Passwort",
+    newPassword: "3 Neues Passwort",
+    caesar: "4 Caesar",
+    server: "5 Server",
+    firewall: "6 Firewall",
+    done: "Abgeschlossen",
+};
+
+/** Jumps to a task, for testing (mail and note count as read). */
+async function jumpToPhase(player) {
+    const current = getNetThreatPhase();
+    const form = new ActionFormData()
+        .title("Zu einer Aufgabe springen")
+        .body("Nur zum Testen: Der Stand springt auf die gewählte Aufgabe, Mail und Zettel gelten als gelesen, die Dozentin steht im passenden Raum.");
+    for (const phase of NET_THREAT_PHASES) form.button(`${PHASE_NAMES[phase] ?? phase}${phase === current ? " §7(jetzt)§r" : ""}`);
+    form.button("Abbrechen");
+    const response = await showForm(player, form);
+    const phase = NET_THREAT_PHASES[response?.selection ?? -1];
+    if (!phase) return "Nichts geändert.";
+    skipNetThreatTo(phase);
+    return `Gefahr aus dem Netz: jetzt bei „${PHASE_NAMES[phase] ?? phase}“.`;
+}
+
+/** Skips "Operation Erstsemester" for this quest (testing) or checks it again. */
+function toggleRequirement() {
+    const skip = !isNetThreatRequirementSkipped();
+    setNetThreatRequirementSkipped(skip);
+    return skip
+        ? "„Operation Erstsemester“ gilt für diese Quest als erledigt (nur zum Testen; der Ausweis wird weiter geprüft). /scriptevent dhsn:map_cleanup setzt es zurück."
+        : "„Operation Erstsemester“ wird wieder geprüft.";
+}
+
 async function clearAll(player) {
     if (!(await confirm(player, "Alles löschen?", "Alle gesetzten Orte von „Gefahr aus dem Netz“ werden gelöscht. Der Tag an der Dozentin bleibt.", "Ja, löschen"))) return "Nichts gelöscht.";
     clearNetThreatMapValues();
@@ -129,7 +172,10 @@ function openMenu(player, note) {
                 server("D"),
                 { text: `${mark(values.lever)}Raum 110: Firewall-Hebel (ansehen)`, run: () => setBlock(player, "lever", (typeId) => typeId === "minecraft:lever", "Hebel", "Firewall-Hebel") },
                 { text: "Aufbau prüfen", run: () => checkSetup() },
+                { text: "Quest-Stand anzeigen", run: () => describeNetThreatState() },
                 { text: "Quest-Stand zurücksetzen", run: () => resetProgress(player) },
+                { text: "Test: zu einer Aufgabe springen", run: () => jumpToPhase(player) },
+                { text: `Test: Operation Erstsemester ${isNetThreatRequirementSkipped() ? "wieder prüfen" : "überspringen"}`, run: () => toggleRequirement() },
                 { text: "Alles löschen", run: () => clearAll(player) },
                 { text: "Schließen", run: () => "close" },
             ];
