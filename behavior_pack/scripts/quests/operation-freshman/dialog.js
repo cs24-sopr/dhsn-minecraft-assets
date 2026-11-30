@@ -68,39 +68,36 @@ function highlight(text) {
 /** @type {LucasDialogPage[]} Ordered pages used by the dialogue. */
 const lucasDialogPages = [
     {
-        text: 'Halt, halt! Nicht so schnell, Erstsemester! Herzlich Willkommen an unserer Dualen Hochschule Sachsen in Leipzig! Schön, dass du es bis hierher geschafft hast. Das ist schon mal eine Leistung, die man nicht unterschätzen sollte.',
+        text: `Halt, halt! Nicht so schnell, Erstsemester! Herzlich willkommen an der Dualen Hochschule Sachsen in Leipzig! Ich bin ${highlight('Lucas (mit c)')}, dein Ersti-Coach und persönlicher Wegweiser durch den Hochschulalltag. Und glaub mir: Hier gibt es einiges zu entdecken!`,
     },
     {
-        text: `Ich bin ${highlight('Lucas (mit c)')}, dein Ersti-Coach und sozusagen dein ganz persönlicher Wegweiser durch den Hochschulalltag. Und glaub mir, ich habe einiges zu zeigen! Bevor du dich allerdings direkt ins Getümmel stürzt, sollten wir ein paar Dinge klären.`,
+        text: 'Bevor du loslegst, noch ein paar Hinweise: Auf deinem Weg über den Campus warten in verschiedenen Etagen, Räumen und Bereichen spannende Aufgaben auf dich. Also halte Augen und Ohren offen, sei hilfsbereit und bleib neugierig!',
     },
     {
-        text: 'Dafür zunächst ein paar organisatorische Hinweise:\nAuf deinem Weg über den Campus wirst du in verschiedenen Etagen, in Räumen und Gebieten die eine oder andere Aufgabe entdecken, die dir unseren Hochschulalltag näherbringen soll.',
+        text: 'Und wer weiß - vielleicht wartet hinter der nächsten Ecke schon deine nächste Quest! Natürlich kannst du den Campus auch ganz frei erkunden. Schließlich gehört zum Studium nicht nur das Lernen, sondern auch das Entdecken!',
     },
     {
-        text: 'Halte also stets Augen und Ohren offen und sei hilfsbereit! Es gibt jede Menge zu entdecken, zu lernen und natürlich auch zu erleben.',
-    },
-    {
-        text: 'Und wer weiß, vielleicht wartet hinter der nächsten Ecke schon deine nächste Quest! Ansonsten kannst du dich natürlich auch völlig frei auf unserem Campus bewegen. Schließlich gehört zum Studium nicht nur das Lernen, sondern auch das Entdecken!',
-    },
-    {
-        text: 'Aber Moment mal! Jetzt habe ich dich schon die ganze Zeit vollgequatscht und noch nicht einmal, wie du heißt!\nAlso, wie darf ich dich nennen?',
+        text: 'Aber Moment mal! Jetzt habe ich dich ganz vergessen zu fragen, wie du eigentlich heißt. Also, wie darf ich dich nennen?',
         show: ['name'],
     },
     {
-        text: `Wie schön dich kennenzulernen ${highlight('{{playerName}}')}. Und sag mal, für welchen Studiengang hast du dich eigentlich entschieden?`,
+        text: `Schön, dich kennenzulernen, ${highlight('{{playerName}}')}! Und welchen Studiengang hast du gewählt?`,
         show: ['course'],
     },
     {
-        text: 'Ach wie genial! Dann sind wir ja tatsächlich im selben Studiengang! Ich bin sogar bereits im 5. Semester.  Du kannst dir also vorstellen, dass ich hier mittlerweile den ein oder anderen Winkel kenne. Wenn du also mal Fragen hast oder irgendwo nicht weiterkommst, kannst du jederzeit zu mir kommen. Ich helfe dir gerne weiter.',
+        text: 'Ach, wie genial! Dann sind wir ja tatsächlich im selben Studiengang! Ich bin sogar schon im 5. Semester und kenne mich hier mittlerweile bestens aus. Wenn du also Fragen hast oder mal nicht weiterkommst, kannst du jederzeit zu mir kommen.',
     },
     {
-        text: `So! Und jetzt will ich dich auch gar nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes solltest du deinen Studentenausweis bei der Studienorganisation in ${highlight('Raum {{mrsSommerRoom}}')} abholen.`,
+        text: 'Ich helfe dir gerne weiter!',
     },
     {
-        text: 'Ach und bevor ich es vergesse: Hier, nimm diesen Gebäudeplan! Damit findest du dich auf dem Campus hoffentlich etwas leichter zurecht. Und vielleicht entdeckst du dabei ja auch schon den einen oder anderen Ort, den ich dir noch gar nicht gezeigt habe.',
+        text: `So! Jetzt will ich dich aber nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes holst du deinen Studentenausweis bei der Studienorganisation in ${highlight('Raum {{mrsSommerRoom}}')}.`,
     },
     {
-        text: `Also dann, ${highlight('{{playerName}}')}: Ich wünsche dir einen fantastischen Studienstart und ganz viel Spaß an der DHSN. Und denk dran: Immer schön neugierig bleiben!`,
+        text: 'Ach, und fast hätte ich es vergessen: Hier, ein Gebäudeplan für dich! Damit findest du dich hoffentlich leichter zurecht und entdeckst vielleicht sogar ein paar Orte, die ich dir noch gar nicht gezeigt habe.',
+    },
+    {
+        text: `Also dann, ${highlight('{{playerName}}')}: Ich wünsche dir einen fantastischen Studienstart an der DHSN! Bleib neugierig und hab ganz viel Spaß!`,
     },
 ]
 
