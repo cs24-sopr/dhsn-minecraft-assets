@@ -22,7 +22,7 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | --- | --- | --- |
 | Quest-Fortschritt | `dhsn:quest_library`, `dhsn:ects`, `dhsn:quest_schaltalgebra` | gelöscht |
 | Redstone-Block unter der Schaltalgebra-Lampe: Ort und ursprünglicher Block | `dhsn:schaltalgebra_lamp_power` | **bleibt** (gehört zur Map, per `keepOnCleanup`) |
-| Testaufbau der Schaltalgebra | `dhsn:schaltalgebra_test_layout`, `dhsn:schaltalgebra_test_substitute` | gelöscht |
+| Testaufbau der Schaltalgebra (Ersatz-Schaltung; `dhsn:schaltalgebra_test_layout` nur aus älteren Versionen) | `dhsn:schaltalgebra_test_substitute`, `dhsn:schaltalgebra_test_layout` | gelöscht |
 | Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:schaltalgebra_setup`) | **bleibt** |
 | Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
@@ -45,7 +45,7 @@ Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte d
 
 ### Vor dem Ausliefern der Map
 
-Wer in der Map-Welt testet, hinterlässt dort Fortschritt, Bestzeiten, Regal-Zähler und Testaufbauten. **Testaufbauten haben Vorrang vor den Map-Einstellungen** und würden z. B. die echte Bibliothek außer Kraft setzen. Deshalb vor dem Ausliefern:
+Wer in der Map-Welt testet, hinterlässt dort Fortschritt, Bestzeiten, Regal-Zähler und Testaufbauten. **Testaufbauten haben Vorrang vor den Map-Einstellungen** und würden z. B. die echte Bibliothek außer Kraft setzen. (Ausnahme: Der Testaufbau der Schaltalgebra speichert keine Orte, dort setzt man sie auch im Test mit dem Setup-Menü.) Deshalb vor dem Ausliefern:
 
 1. `/scriptevent dhsn:progress`: prüfen, was gespeichert ist.
 2. `/scriptevent dhsn:map_cleanup confirm`

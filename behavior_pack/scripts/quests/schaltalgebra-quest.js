@@ -41,10 +41,9 @@ import { keepOnCleanup, parseJson, takeOverPerPlayerValue } from "../util/storag
 
 // The real positions in the map. In the finished map they are set in the game with the setup menu instead:
 //   /scriptevent dhsn:schaltalgebra_setup   (compass "Quest-Setup", see quests/schaltalgebra-setup.js)
-// Undefined until the building team has built the rooms (project#174); until then the quest only works
-// with the test setup (dhsn:quest_test_schaltalgebra), which saves its own layout in the world.
-// Order of precedence: test setup, then the setup menu, then this constant.
-// Saving in the setup menu removes a saved test setup, so the last saved one always applies.
+// Undefined until the building team has built the rooms (project#174). The test setup
+// (dhsn:quest_test_schaltalgebra) only builds rooms; their places are set with the setup menu as well.
+// Order of precedence: the setup menu, then this constant.
 /** @type {Layout | undefined} */
 const LAYOUT = undefined;
 
@@ -91,7 +90,9 @@ const LAMP_POWER_PROPERTY = "dhsn:schaltalgebra_lamp_power";
 keepOnCleanup(LAMP_POWER_PROPERTY);
 // Older versions saved only the block type, without the position; taken over once (see readLampPower).
 const OLD_LAMP_BASE_PROPERTY = "dhsn:schaltalgebra_lamp_base";
-const TEST_LAYOUT_PROPERTY = "dhsn:schaltalgebra_test_layout";
+// Earlier test setups saved their own layout here, which took precedence over the setup menu. It is no
+// longer read; the setup menu, the test clear command and dhsn:map_cleanup remove it.
+const OLD_TEST_LAYOUT_PROPERTY = "dhsn:schaltalgebra_test_layout";
 const MAP_LAYOUT_PROPERTY = "dhsn:schaltalgebra_map_layout";
 
 const RESET_COMMAND = "dhsn:quest_reset_schaltalgebra";
@@ -130,9 +131,9 @@ function readJson(id) {
     return parseJson(id, world.getDynamicProperty(id));
 }
 
-/** The layout of the test setup, otherwise the one of the setup menu, otherwise LAYOUT. */
+/** The layout of the setup menu, otherwise LAYOUT. */
 function getLayout() {
-    return /** @type {Layout | undefined} */ (readJson(TEST_LAYOUT_PROPERTY)) ?? mapLayout() ?? LAYOUT;
+    return mapLayout() ?? LAYOUT;
 }
 
 function getDimension(layout) {
@@ -205,15 +206,15 @@ export function getMissingSchaltalgebraMapValues() {
 }
 
 /**
- * Saves values of the setup menu (merged into the saved ones; undefined deletes a value). A saved test setup
- * is removed, so the menu values apply. The lamp in the lecture room follows at once (e.g. a moved lamp).
+ * Saves values of the setup menu (merged into the saved ones; undefined deletes a value). A test layout of
+ * earlier versions is removed. The lamp in the lecture room follows at once (e.g. a moved lamp).
  * @param {Record<string, any>} changes
  */
 export function setSchaltalgebraMapValues(changes) {
     const values = { ...readMapValues(), ...changes };
     for (const key of Object.keys(values)) if (values[key] === undefined) delete values[key];
     world.setDynamicProperty(MAP_LAYOUT_PROPERTY, Object.keys(values).length > 0 ? JSON.stringify(values) : undefined);
-    world.setDynamicProperty(TEST_LAYOUT_PROPERTY, undefined);
+    world.setDynamicProperty(OLD_TEST_LAYOUT_PROPERTY, undefined);
     reconcile();
 }
 
@@ -225,7 +226,6 @@ export function clearSchaltalgebraMapValues() {
 
 /** @returns {string | undefined} Where the active layout comes from, for the setup menu. */
 export function getSchaltalgebraLayoutSource() {
-    if (readJson(TEST_LAYOUT_PROPERTY)) return "Testaufbau";
     if (mapLayout()) return "Setup-Menü";
     return LAYOUT ? "LAYOUT im Code" : undefined;
 }
@@ -712,14 +712,6 @@ export function resetSchaltalgebraQuest(player) {
     chat(player, TEXTS.reset);
 }
 
-/**
- * Saves the layout of the test setup in the world; it takes precedence over the setup menu values and LAYOUT.
- * @param {Layout} layout
- */
-export function setSchaltalgebraTestLayout(layout) {
-    world.setDynamicProperty(TEST_LAYOUT_PROPERTY, JSON.stringify(layout));
-}
-
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     if (![RESET_COMMAND, STATE_COMMAND, SOLVE_COMMAND, TEST_CLEAR_COMMAND].includes(id)) return;
     if (sourceEntity?.typeId !== "minecraft:player") return;
@@ -734,15 +726,15 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
             const status = state ? `${state.status}${state.status === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}` : "nicht begonnen";
             const lamp = isStartLampOn();
             chat(player, `Schaltalgebra: ${status}, Lampe im Hochschulraum: ${lamp === undefined ? "nicht geladen" : lamp ? "an" : "aus"}`);
-            chat(player, `Layout: ${getSchaltalgebraLayoutSource() ?? "fehlt (Testaufbau, Setup-Menü /scriptevent dhsn:schaltalgebra_setup oder LAYOUT im Code)"}`);
+            chat(player, `Layout: ${getSchaltalgebraLayoutSource() ?? "fehlt (Setup-Menü /scriptevent dhsn:schaltalgebra_setup oder LAYOUT im Code)"}`);
             break;
         }
         case SOLVE_COMMAND:
             solve(player, { force: true });
             break;
         case TEST_CLEAR_COMMAND:
-            world.setDynamicProperty(TEST_LAYOUT_PROPERTY, undefined);
-            chat(player, "Test-Layout der Schaltalgebra gelöscht. Es gelten wieder die Werte aus dem Setup-Menü oder LAYOUT aus dem Code.");
+            world.setDynamicProperty(OLD_TEST_LAYOUT_PROPERTY, undefined);
+            chat(player, "Ersatz-Schaltung des Schaltalgebra-Tests ausgeschaltet. Die Orte aus dem Setup-Menü bleiben (löschen: im Menü „Alles löschen“).");
             break;
     }
 });

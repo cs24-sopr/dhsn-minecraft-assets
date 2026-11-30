@@ -4,6 +4,8 @@ Datei: [test-schaltalgebra.js](../../behavior_pack/scripts/events/test-schaltalg
 
 Ersetzt die Räume, solange das Building-Team sie noch nicht gebaut hat (`project#174`). **Er gehört nicht zur ausgelieferten Map.** Der Befehl startet nichts und ändert den Quest-Stand nicht.
 
+Der Testaufbau **baut nur die Räume**. Wo Knöpfe, Lampen, Hebel und Ankunftspunkte sind, setzt du selbst mit dem [Setup-Menü](../setup-menu.md), genau wie in der echten Map. So übt der Test auch das Einrichten.
+
 ## Testumgebung
 
 - **Flache Welt**, **Abenteuermodus** (wie die Map), **Cheats an**.
@@ -32,9 +34,26 @@ Ersetzt die Räume, solange das Building-Team sie noch nicht gebaut hat (`projec
 | Rückkehr-Knopf | x 14, zwei Blöcke südlich | Schild „Zurück“ dahinter. |
 | Schild mit Test-Lösung | x 22, drei Blöcke südlich | `A UND (NICHT B) UND C UND D` |
 
-4. Im Chat steht eine Kurzfassung.
+4. Du bekommst den **Kompass „Quest-Setup“**. Im Chat steht, was zu setzen ist. Sind schon Orte gespeichert (z. B. von einem früheren Aufbau), steht dort ein Hinweis: dann im Menü **Alles löschen** und neu setzen.
 
-Das Layout wird **in der Welt gespeichert** (`dhsn:schaltalgebra_test_layout`) und hat Vorrang vor den Werten aus dem [Setup-Menü](../setup-menu.md) und vor `LAYOUT` im Code, bis es mit `/scriptevent dhsn:quest_test_schaltalgebra_clear` gelöscht wird oder im Setup-Menü etwas gespeichert wird. Die Positionen der Ersatz-Schaltung (Hebel und Sockel) stehen ebenfalls in der Welt (`dhsn:schaltalgebra_test_substitute`), damit sie nach `/reload` und Neustart weiterläuft; der Clear-Befehl löscht auch sie.
+Die Positionen der Ersatz-Schaltung (Hebel und Sockel) stehen in der Welt (`dhsn:schaltalgebra_test_substitute`), damit sie nach `/reload` und Neustart weiterläuft. Der Testaufbau speichert **keine** Orte für die Quest.
+
+## Orte mit dem Setup-Menü setzen
+
+Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick → „Schaltalgebra“, oder `/scriptevent dhsn:schaltalgebra_setup`). „Ansehen“ heißt: erst den Block anschauen, dann das Menü öffnen. Ausführlich: [Anleitung für das Map-Team](../quests/schaltalgebra-quest-map-guide.md#3-orte-setzen).
+
+| Knopf im Menü | Im Testaufbau |
+| --- | --- |
+| Hochschulraum: Startknopf (ansehen) | Steinknopf auf der Lampe (x 4) |
+| Hochschulraum: Lampe (ansehen) | die Redstone-Lampe darunter |
+| Hochschulraum: Rückkehrpunkt (Position + Blick) | z. B. x 2 im Hochschulraum, Blick zur Lampe |
+| Rätselraum: Ankunft (Position + Blick) | z. B. x 14 im Rätselraum, Blick zu den Schaltern |
+| Rätselraum: Ecke 1 / Ecke 2 (am Boden) | innen in zwei gegenüberliegenden Ecken des Rätselraums (x 13 und x 24) |
+| Rätselraum: Rückkehr-Knopf (ansehen) | Knopf beim Schild „Zurück“ |
+| Rätselraum: Ziel-Lampe (ansehen) | Lampe auf dem Sockel (x 23) |
+| Rätselraum: Hebel 1–4 (ansehen) | Schalter A–D, Reihenfolge egal |
+
+Danach **Aufbau prüfen**: Es muss „Alles gesetzt und geprüft“ erscheinen. Menü schließen, dann die Quest spielen.
 
 ## Ersatz-Schaltung
 
@@ -49,8 +68,9 @@ Die Quest merkt davon nichts. Sie prüft nur, ob die Ziel-Lampe leuchtet, genau 
 
 | Befehl | Wirkung |
 | --- | --- |
-| `/scriptevent dhsn:quest_test_schaltalgebra` | Baut den Testaufbau an der aktuellen Position (neu) auf. |
-| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Löscht das gespeicherte Layout und schaltet die Ersatz-Schaltung ab. Die Blöcke bleiben stehen. |
+| `/scriptevent dhsn:quest_test_schaltalgebra` | Baut den Testaufbau an der aktuellen Position (neu) auf und gibt den Kompass. Setzt keine Orte. |
+| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Schaltet die Ersatz-Schaltung ab. Die Blöcke und die Orte aus dem Setup-Menü bleiben (Orte löschen: im Menü „Alles löschen“). |
+| `/scriptevent dhsn:schaltalgebra_setup` | Kompass und Setup-Menü der Schaltalgebra. |
 | `/scriptevent dhsn:quest_reset_schaltalgebra` | Setzt den Quest-Stand zurück (einmal pro Welt), Lampe im Hochschulraum aus. |
 | `/scriptevent dhsn:quest_schaltalgebra_state` | Stand im Chat. |
 | `/scriptevent dhsn:quest_schaltalgebra_solve` | Löst das Rätsel ohne Schaltung. |
@@ -66,7 +86,9 @@ Kompletter Neustart:
 /scriptevent dhsn:quest_test_schaltalgebra
 ```
 
-Ein Aufbau an einer anderen Stelle lässt den alten stehen. Er zählt aber nicht mehr, weil das gespeicherte Layout auf den neuen zeigt.
+Danach im Setup-Menü **Alles löschen** und alle Orte neu setzen. An derselben Stelle neu aufgebaut, stimmen die alten Orte noch; „Aufbau prüfen“ zeigt es.
+
+Ein Aufbau an einer anderen Stelle lässt den alten stehen. Die Quest nutzt weiter die Orte im Setup-Menü, bis du sie neu setzt; die Ersatz-Schaltung arbeitet schon mit den neuen Hebeln.
 
 ## Ablauf und Checkliste
 

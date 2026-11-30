@@ -55,7 +55,7 @@ At the top of `schaltalgebra-quest.js`:
 
 | Constant | Meaning |
 | --- | --- |
-| `LAYOUT` | All positions in the map (see below). `undefined` until the rooms exist. Usually not needed: in the finished map the positions are set with the setup menu (see [Setting up the finished map](#setting-up-the-finished-map-setup-menu)). The test setup saves its own layout, which takes precedence. |
+| `LAYOUT` | All positions in the map (see below). `undefined` until the rooms exist. Usually not needed: in the finished map the positions are set with the setup menu (see [Setting up the finished map](#setting-up-the-finished-map-setup-menu)). The test setup only builds rooms; its places are set with the menu as well. |
 | `REQUIRED_ITEM` | `dhsn:studierendenausweis`. `undefined` switches the check off. |
 | `QUEST_ECTS` | ECTS for solving, **placeholder 10**. All quests together should give 180 ([docs/Ects.md](../Ects.md), German). |
 | `TELEPORT_DELAY` | Ticks between button and teleport (20; a stone button stays pressed for 20 ticks). |
@@ -97,7 +97,7 @@ In the finished map, the positions are set **in the game with the setup menu** (
 | Alles löschen | deletes all values of the menu; a lit lamp in the lecture room is switched off |
 
 - **Saved in the world** as `dhsn:schaltalgebra_map_layout`; it travels with the map file and survives `/scriptevent dhsn:map_cleanup`. As soon as all 11 values are set, the quest is active.
-- **Order of precedence:** test setup → setup menu → `LAYOUT` in the code. Saving anything in the menu removes a saved test layout, so the last saved one always applies. The test setup does not delete the menu values.
+- **Order of precedence:** setup menu → `LAYOUT` in the code. The test setup does not save places; it builds rooms, and the places are set with the menu, like in the real map. Earlier test setups saved their own layout (`dhsn:schaltalgebra_test_layout`); it is no longer read and is removed by saving in the menu, by the test clear command and by `dhsn:map_cleanup`.
 - **Moving the lamp** while the quest is done: the redstone block below the old lamp is removed and the new lamp is powered (see [Lamp in the lecture room](#lamp-in-the-lecture-room)).
 - The command block commands of earlier versions (`dhsn:schaltalgebra_set`, `dhsn:schaltalgebra_layout`, `dhsn:schaltalgebra_layout_clear`) were removed. Values they saved have the same format and keep working; the menu shows them.
 
@@ -117,7 +117,7 @@ In the world (the map):
 | `dhsn:quest_schaltalgebra` | `{ "status": "started" }` or `{ "status": "done", "rewarded": true/false }`; none = not started. **Once per world** (single player), see [Speicherung](../Speicherung.md) (German). |
 | `dhsn:schaltalgebra_lamp_power` | where the script put the redstone block below the lamp and which block was there before: `{ dimension, location, base }`; only while the lamp is switched on; belongs to the map and survives `dhsn:map_cleanup` |
 | `dhsn:schaltalgebra_map_layout` | positions set with the setup menu (finished map) |
-| `dhsn:schaltalgebra_test_layout` | layout of the test setup (only while testing) |
+| `dhsn:schaltalgebra_test_substitute` | levers and pedestal of the substitute circuit of the test setup (only while testing) |
 
 Older versions stored the progress per player (`dhsn:quest_schaltalgebra:<player id>`) and the lamp in a separate flag (`dhsn:schaltalgebra_lamp_on`). The progress is taken over when read (a finished one is preferred); the old lamp flag is deleted on world load. `dhsn:schaltalgebra_lamp_base` (only the block type, without position) is taken over into `dhsn:schaltalgebra_lamp_power` with the position of the current lamp, if a redstone block is there.
 
@@ -131,12 +131,12 @@ The questlog entry is derived from the saved state and the player's position: sh
 | `/scriptevent dhsn:quest_schaltalgebra_state` | Status and lamp in the chat. |
 | `/scriptevent dhsn:quest_schaltalgebra_solve` | Solves the puzzle without a circuit (testing). |
 | `/scriptevent dhsn:quest_test_schaltalgebra` | Test setup, see [test-schaltalgebra.md](../events/test-schaltalgebra.md). |
-| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Removes the saved test layout. |
+| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Switches the substitute circuit of the test setup off. The places of the setup menu stay. |
 | `/scriptevent dhsn:schaltalgebra_setup` | Gives the compass "Quest-Setup" and opens the setup menu of the quest (finished map). |
 
 ## Testing
 
-Test environment: flat world, adventure mode, cheats on, DHSN packs active, content log on. Run `/scriptevent dhsn:quest_test_schaltalgebra` and follow the playtest checklist in the plan (`notizen/schaltalgebra/plan_schaltalgebra.md`, not in the repository) or these steps:
+Test environment: flat world, adventure mode, cheats on, DHSN packs active, content log on. Run `/scriptevent dhsn:quest_test_schaltalgebra`, then set all places with the setup menu (compass, see [test-schaltalgebra.md](../events/test-schaltalgebra.md#orte-mit-dem-setup-menü-setzen)) and run "Aufbau prüfen". Then follow the playtest checklist in the plan (`notizen/schaltalgebra/plan_schaltalgebra.md`, not in the repository) or these steps:
 
 1. Press the button on the lamp without a student ID: hint, no teleport.
 2. Take the student ID from the chest in the corner of the lecture room (or `/give @s dhsn:studierendenausweis`), press again: the lamp lights briefly, fade, teleport; questlog entry.
@@ -152,6 +152,6 @@ Test environment: flat world, adventure mode, cheats on, DHSN packs active, cont
 - **Not tested in game yet.** Checked with `node --check`, `tsc` and a logic test with a mocked `@minecraft/server`.
 - **Very fast solution:** a player who lights the target lamp within the first ~0.5 s after arriving is taken as "lit from before" (the first check only records the lamp). Switching one lever off and on again counts then.
 - **Lever reset:** whether a lever switched by script (`setPermutation`) updates the circuit has to be checked in game. If not, the reset has no visible effect and the player switches the levers themselves; a lamp that stays lit from before still does not count as a solution.
-- **Rooms not built yet:** until `project#174` is done, the quest only works with the test setup.
+- **Rooms not built yet:** until `project#174` is done, the quest only works with the test setup (its places set with the setup menu).
 - **Single player:** progress, lamp and puzzle room exist once per world. With several players, whoever solves the puzzle solves it for the world, and an arriving player switches the levers off for everyone.
 - **Placeholders:** texts and ECTS amount.

@@ -56,14 +56,14 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 
 Regeln:
 
-- Sind alle 11 Werte gesetzt, ist die Quest **sofort aktiv**. Ein vorher gespeicherter Testaufbau wird beim Speichern im Menü gelöscht.
+- Sind alle 11 Werte gesetzt, ist die Quest **sofort aktiv**.
 - Wird die Lampe im Hochschulraum neu gesetzt, nachdem die Quest gelöst war, räumt das Skript den Redstone-Block unter der alten Lampe weg und schaltet die neue an.
 
 ## 4. Testen
 
 Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Quest-Stand zurücksetzen** und **Aufbau prüfen**. Ein Studierendenausweis: `/give @s dhsn:studierendenausweis`.
 
-**Ohne fertige Map üben** (z. B. in einer flachen Testwelt): `/scriptevent dhsn:quest_test_schaltalgebra` baut beide Räume mit einer Ersatz-Schaltung. Details: [test-schaltalgebra.md](../events/test-schaltalgebra.md).
+**Ohne fertige Map üben** (z. B. in einer flachen Testwelt): `/scriptevent dhsn:quest_test_schaltalgebra` baut beide Räume mit einer Ersatz-Schaltung und gibt den Kompass. Die Orte setzt du dort genauso mit dem Menü wie in der echten Map. Details: [test-schaltalgebra.md](../events/test-schaltalgebra.md).
 
 | # | Prüfen | Erwartung |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Abkürzungen (brauchen Cheats): `dhsn:quest_schaltalgebra_state` zeigt den Stand
 
 ## 5. Testaufbau nicht mitliefern
 
-Der Befehl `dhsn:quest_test_schaltalgebra` **baut Test-Räume und setzt deren Layout** (es hat Vorrang vor dem Menü). In der echten Map darf er nie laufen. Lösch dafür `behavior_pack/scripts/events/test-schaltalgebra.js` und die Import-Zeile dazu in `behavior_pack/scripts/main.js`. Lief er doch: `/scriptevent dhsn:quest_test_schaltalgebra_clear` oder im Menü irgendeinen Ort neu setzen.
+Der Befehl `dhsn:quest_test_schaltalgebra` **baut Test-Räume** und überschreibt dabei alle Blöcke an der Stelle, an der man steht. Orte setzt er nicht. In der echten Map darf er nie laufen. Lösch dafür `behavior_pack/scripts/events/test-schaltalgebra.js` und die Import-Zeile dazu in `behavior_pack/scripts/main.js`. Lief er doch: `/scriptevent dhsn:quest_test_schaltalgebra_clear` schaltet die Ersatz-Schaltung ab; die zerstörten Blöcke muss das Bau-Team wiederherstellen.
 
 Das Setup-Menü darf bleiben. Du kannst `quests/schaltalgebra-setup.js` samt Import auch löschen, wenn alles fertig ist; die gespeicherten Orte gelten weiter.
 
@@ -100,7 +100,6 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Lösung wird nicht erkannt | Ziel-Lampe falsch gesetzt, oder sie leuchtete schon bei der Ankunft (dann einen Hebel aus und wieder an). |
 | Zählt schon beim Betreten als gelöst | Die Schaltung lässt die Ziel-Lampe bei allen Hebeln aus leuchten. Schaltung prüfen. |
 | Questlog bleibt nach dem Lösen grün / verschwindet nicht | Rätselraum-Bereich falsch; Ecken neu setzen. |
-| Es gelten fremde Werte | Ein Testaufbau wurde zuletzt gespeichert: im Menü einen Ort neu setzen. |
 | Lampe im Hochschulraum bleibt nach dem Lösen aus | Der Bereich war nicht geladen; sie geht an, sobald man in der Nähe ist. Sonst „Aufbau prüfen“. |
 | Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Schaltalgebra“ wählen, oder den Befehl `dhsn:schaltalgebra_setup` nutzen. |
 | Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Das Menü bleibt offen: näher hingehen und erneut klicken. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
