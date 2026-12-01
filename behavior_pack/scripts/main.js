@@ -23,3 +23,4 @@ import './events/test-schaltalgebra.js' // test setup for the Schaltalgebra ques
 import './events/test-housing.js' // test setup for the housing quest, NOT part of the real map
 import './server.js'
 import './quests/operation-freshman/index.js'
+import './quests/number-chaos/index.js'
