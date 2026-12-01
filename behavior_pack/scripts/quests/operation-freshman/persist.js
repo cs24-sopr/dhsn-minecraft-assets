@@ -149,18 +149,21 @@ function isEntryZoneConfig(value) {
 }
 
 /**
- * Reads a setup JSON value without replacing malformed stored data.
+ * Reads setup JSON, treating malformed JSON or a wrong storage type as unset.
+ * Invalid saved data is not overwritten by reading it. Storage access failures
+ * still propagate instead of being mistaken for missing configuration.
  * @param {string} propertyId World property to read.
- * @returns {unknown} Parsed value, or undefined when absent.
- * @throws {Error} If world storage fails or the saved value is malformed.
+ * @returns {unknown} Parsed value, or undefined when absent or malformed.
+ * @throws {Error} If world storage cannot be read.
  */
 function readSetupValue(propertyId) {
     const value = world.getDynamicProperty(propertyId)
-    if (value === undefined) return undefined
-    if (typeof value !== 'string') {
-        throw new Error(`Ungültige Einrichtung: ${propertyId}`)
+    if (typeof value !== 'string') return undefined
+    try {
+        return JSON.parse(value)
+    } catch {
+        return undefined
     }
-    return JSON.parse(value)
 }
 
 /**
@@ -175,18 +178,14 @@ export function isSetupConfigProperty(propertyId) {
 /**
  * Reads the independently saved Frau Sommer placement for one office.
  * @param {113 | 114} room Office to read.
- * @returns {MrsSommerPlacement | undefined} Saved placement, or undefined if absent.
- * @throws {Error} If the room is unsupported, storage fails, or data is malformed.
+ * @returns {MrsSommerPlacement | undefined} Saved placement, or undefined if absent or invalid.
+ * @throws {Error} If the room is unsupported or world storage cannot be read.
  */
 export function readMrsSommerConfig(room) {
     const propertyId = MRS_SOMMER_CONFIG_PROPERTIES[room]
     if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Sommer.')
     const value = readSetupValue(propertyId)
-    if (value === undefined) return undefined
-    if (!isMrsSommerPlacement(value)) {
-        throw new Error(`Ungültige Einrichtung: ${propertyId}`)
-    }
-    return value
+    return isMrsSommerPlacement(value) ? value : undefined
 }
 
 /**
@@ -208,15 +207,14 @@ export function writeMrsSommerConfig(room, placement) {
 /**
  * Reads entrance corner settings, including unfinished entrances.
  * Earlier completed volumes are converted to corners without changing their bounds.
- * @returns {EntryZoneConfig[]} Saved settings, or an empty array if absent.
- * @throws {Error} If storage fails or saved zones are malformed.
+ * An invalid list counts as empty. Invalid entries remain as unset entrance slots;
+ * valid corners of partial entries are retained when their dimension is present.
+ * @returns {EntryZoneConfig[]} Saved settings with invalid fields treated as unset.
+ * @throws {Error} If world storage cannot be read.
  */
 export function readEntryZones() {
     const value = readSetupValue(ENTRY_ZONES_PROPERTY)
-    if (value === undefined) return []
-    if (!Array.isArray(value)) {
-        throw new Error(`Ungültige Einrichtung: ${ENTRY_ZONES_PROPERTY}`)
-    }
+    if (!Array.isArray(value)) return []
     return value.map((entry) => {
         if (isEntryZoneConfig(entry)) return entry
         if (isEntryZone(entry) && entry.to.y - entry.from.y >= 2) {
@@ -226,8 +224,27 @@ export function readEntryZones() {
                 b: { ...entry.to, y: entry.to.y - 2 },
             }
         }
-        throw new Error(`Ungültige Einrichtung: ${ENTRY_ZONES_PROPERTY}`)
+        return readPartialEntryZone(entry)
     })
+}
+
+/**
+ * Recovers valid modern corner fields without trusting invalid or legacy entries.
+ * Corners without a valid dimension are unset together because their world
+ * location cannot be established. The saved entrance slot is kept for editing.
+ * @param {unknown} value Saved entrance value to inspect.
+ * @returns {EntryZoneConfig} Recoverable fields, or an empty entrance.
+ */
+function readPartialEntryZone(value) {
+    if (!isRecord(value) || 'from' in value || 'to' in value) return {}
+    if (typeof value.dimensionId !== 'string' || value.dimensionId.length === 0) {
+        return {}
+    }
+    /** @type {EntryZoneConfig} */
+    const entry = { dimensionId: value.dimensionId }
+    if (isPosition(value.a)) entry.a = value.a
+    if (isPosition(value.b)) entry.b = value.b
+    return entry
 }
 
 /**

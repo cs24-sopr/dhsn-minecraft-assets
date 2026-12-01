@@ -101,6 +101,8 @@ Die Konfigurationen überstehen sowohl den Quest-Reset als auch die allgemeine M
 
 Bereits gespeicherte Eingänge im früheren Format mit `from`/`to` werden beim Lesen in Eckdaten umgewandelt; ihre Auslösebereiche bleiben dabei gleich.
 
+Ungültiges JSON oder ein falscher Datentyp in den Konfigurationswerten gilt beim Lesen als nicht gesetzt. Eine ungültige Sommer-Platzierung wird als fehlend angezeigt; eine ungültige Eingangsliste gilt als leer. Einzelne fehlerhafte Eingänge bleiben als bearbeitbare, unvollständige Einträge erhalten. Gültige Ecken werden beibehalten, sofern ihre Dimension vorhanden ist; ungültige Ecken gelten als nicht gesetzt. Dadurch bleibt das Menü einschließlich „Konfiguration löschen“ erreichbar. Lesen überschreibt die gespeicherten Werte nicht; gültige neue Einstellungen werden erst durch eine Menüaktion gespeichert. Fehler beim Zugriff auf den Weltspeicher werden weiterhin gemeldet.
+
 | Datei | Aufgabe |
 | --- | --- |
 | [index.js](../../behavior_pack/scripts/quests/operation-freshman/index.js) | Menü laden, Start beim Beitritt/Skriptneuladen einplanen und beim Verlassen aufräumen. |

@@ -160,7 +160,8 @@ async function startQuest(player) {
  * refresh. Start/reset applies them and starts a fresh quest run.
  * @param {import('@minecraft/server').Player} player Builder opening the form.
  * @returns {Promise<void>} Resolves when the form closes or the player leaves.
- * @throws {Error} If stored configuration cannot be read or is malformed.
+ * Invalid saved configuration is displayed as unset and can be replaced or deleted.
+ * @throws {Error} If world storage cannot be read.
  */
 export function openSetupMenu(player) {
     return runMenu(player, {
