@@ -1,7 +1,6 @@
 import { ItemStack, world } from '@minecraft/server'
 import { onEnterTerritory } from '../../events/index.js'
 
-import { TRIGGER_ZONES } from './config.js'
 import * as Dialog from './dialog.js'
 import * as Persist from './persist.js'
 import { questlog } from '../../questlog.js'
@@ -28,6 +27,14 @@ export async function stopQuest() {
  * @property {string} dimensionId Dimension containing the zone.
  * @property {import('@minecraft/server').Vector3} from First corner block, inclusive.
  * @property {import('@minecraft/server').Vector3} to Opposite corner block, inclusive.
+ */
+
+/**
+ * Complete, validated map configuration captured at the start of one quest run.
+ * Menu edits are persisted separately and affect subsequent starts only.
+ * @typedef {object} QuestConfig
+ * @property {Record<113 | 114, import('./persist.js').MrsSommerPlacement>} mrsSommer Office placements by room.
+ * @property {QuestZone[]} zones Configured entrance volumes; at least one is required.
  */
 
 /**
@@ -81,13 +88,12 @@ async function sequenceInitialLucasDialog(player, lucas, run) {
 /**
  * Waits for an entrance, then runs the initial approach and dialogue attempt.
  * Entrance listeners are removed on entry, disconnect, or registration failure.
+ * @param {QuestConfig} config Configuration snapshot supplying the entrance zones.
  * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves when the initial dialogue completes or is cancelled.
  * @throws {Error} If no player remains, zone setup fails, or the sequence fails.
  */
-async function stepInitialLucasDialog(run) {
-    const zones = TRIGGER_ZONES.zones
-
+async function stepInitialLucasDialog(config, run) {
     /** @type {Array<() => void>} Cleanup callbacks for the entrance listeners. */
     const unsubscribers = []
 
@@ -138,7 +144,7 @@ async function stepInitialLucasDialog(run) {
             unsubscribers.push(() =>
                 world.afterEvents.playerLeave.unsubscribe(onPlayerLeave)
             )
-            for (const zone of zones) {
+            for (const zone of config.zones) {
                 unsubscribers.push(
                     onEnterTerritory(
                         {
@@ -203,16 +209,16 @@ async function stepCompletedSummerDialog(run) {
 /**
  * Resumes the single-player quest at its saved world checkpoint.
  * An absent dialogue result means Lucas has not opened his conversation yet.
- * Does nothing until entrance zones have been configured. Repeated calls share
- * the current run instead of registering duplicate listeners or questlog entries.
- * @returns {Promise<void>} Resolves after the implemented steps, or immediately without configuration.
+ * Repeated calls share the current run instead of registering duplicate listeners
+ * or questlog entries. Restarting with new settings requires stopping the old run.
+ * @param {QuestConfig} config Complete configuration snapshot validated by the caller.
+ * @returns {Promise<void>} Resolves after the implemented steps or cancellation.
  * @throws {Error} If storage, entrance monitoring, or a quest step fails.
  */
-export function initializeQuest() {
+export function initializeQuest(config) {
     if (activeQuest) return activeQuest.task
-    if (TRIGGER_ZONES.zones.length === 0) return Promise.resolve()
     const run = new QuestRun()
-    const task = runQuest(run).finally(() => {
+    const task = runQuest(config, run).finally(() => {
         if (activeQuest?.run === run) activeQuest = undefined
     })
     activeQuest = { run, task }
@@ -221,11 +227,12 @@ export function initializeQuest() {
 
 /**
  * Executes one quest run and removes its questlog entry on every exit path.
+ * @param {QuestConfig} config Map configuration captured when the run starts.
  * @param {QuestRun} run Cancellation scope for the quest's asynchronous steps.
  * @returns {Promise<void>} Resolves on completion or intentional cancellation.
  * @throws {Error} If a non-cancellation quest failure occurs.
  */
-async function runQuest(run) {
+async function runQuest(config, run) {
     const firstLine = 'mit dem Ersti-Coach Lucas (mit c) gesprochen'
 
     const questlogEntry = questlog.createEntry({
@@ -240,7 +247,7 @@ async function runQuest(run) {
             !lucasDialogResult ||
             (!lucasDialogResult.confirmed && !Persist.readSelectedLucasId())
         ) {
-            await stepInitialLucasDialog(run)
+            await stepInitialLucasDialog(config, run)
         }
 
         if (!Persist.readLucasDialogResult()?.confirmed) {
@@ -249,7 +256,7 @@ async function runQuest(run) {
         run.check()
 
         const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
-        Utils.spawnMrsSommer(mrsSommerRoom)
+        Utils.spawnMrsSommer(config.mrsSommer[mrsSommerRoom])
 
         const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
         questlogEntry.lines = [`§a${firstLine}§r`, secondLine]

@@ -32,7 +32,10 @@ const SETUP_CONFIG_PROPERTIES = new Set([
 
 /**
  * Saved Frau Sommer placement for one office, including its dimension.
- * @typedef {import('./config.js').MrsSommerSpawn & { dimensionId: string }} MrsSommerPlacement
+ * @typedef {object} MrsSommerPlacement
+ * @property {import('@minecraft/server').Vector3} position Spawn coordinates.
+ * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
+ * @property {string} dimensionId Dimension containing this office.
  */
 
 /**

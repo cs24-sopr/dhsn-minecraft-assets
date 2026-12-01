@@ -5,7 +5,6 @@ import {
     world,
 } from '@minecraft/server'
 
-import * as Config from './config.js'
 import * as Persist from './persist.js'
 
 /**
@@ -694,18 +693,18 @@ export async function walkTo(
 
 /**
  * Reuses or spawns Frau Sommer, then applies the configured study office position and rotation.
- * @param {'113' | '114'} room Study office room whose placement to use.
+ * @param {import('./persist.js').MrsSommerPlacement} placement Office placement from the active run's configuration.
  * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Sommer entity.
  * @throws {Error} If querying, spawning, or configuring the entity fails.
  */
-export function spawnMrsSommer(room) {
-    const dimension = world.getDimension(Config.MRS_SOMMER.dimensionId)
+export function spawnMrsSommer(placement) {
+    const dimension = world.getDimension(placement.dimensionId)
 
     const existingSommer = dimension.getEntities({
         type: 'dhsn:studienorganisation',
     })[0]
 
-    const { position, rotation } = Config.MRS_SOMMER.spawn[room]
+    const { position, rotation } = placement
 
     const sommer =
         existingSommer ??

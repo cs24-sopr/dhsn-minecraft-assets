@@ -1,6 +1,5 @@
 import { world } from '@minecraft/server'
 import { boxOf } from '../../util/setup-menu.js'
-import { configureQuest } from './config.js'
 import * as Persist from './persist.js'
 import { initializeQuest, stopQuest } from './quest.js'
 import { initializeLucasCleanup } from './utils.js'
@@ -9,14 +8,13 @@ import { initializeLucasCleanup } from './utils.js'
 let restarting = false
 
 /**
- * Applies the world's saved setup and starts the quest from its first checkpoint.
- * Both offices must share a dimension, as required by the runtime configuration.
- * Missing configuration is reported before changing the current run or progress.
- * @param {import('@minecraft/server').Player} player Builder requesting the start.
- * @returns {Promise<void>} Resolves after the new entrance listeners are armed.
- * @throws {Error} If setup is incomplete or invalid, or restarting fails.
+ * Reads and validates a complete configuration snapshot for one quest run.
+ * Incomplete corners, missing offices, and unknown dimensions are rejected before
+ * the current run or its progress can be changed. Both offices share a dimension.
+ * @returns {import('./quest.js').QuestConfig} Independent configuration read from world storage.
+ * @throws {Error} If settings are missing, malformed, or reference invalid dimensions.
  */
-export async function restartConfiguredQuest(player) {
+export function readQuestConfig() {
     const sommer113 = Persist.readMrsSommerConfig(113)
     const sommer114 = Persist.readMrsSommerConfig(114)
     if (!sommer113 || !sommer114) {
@@ -36,14 +34,28 @@ export async function restartConfiguredQuest(player) {
         }
         return { dimensionId: entry.dimensionId, ...bounds }
     })
-    await restartQuest(
-        player,
-        {
-            dimensionId: sommer113.dimensionId,
-            spawn: { 113: sommer113, 114: sommer114 },
-        },
-        zones
-    )
+    if (zones.length === 0) {
+        throw new Error('Bitte mindestens einen Eingang hinzufügen.')
+    }
+    const dimensionIds = new Set([
+        sommer113.dimensionId,
+        sommer114.dimensionId,
+        ...zones.map((zone) => zone.dimensionId),
+    ])
+    for (const dimensionId of dimensionIds) world.getDimension(dimensionId)
+
+    return { mrsSommer: { 113: sommer113, 114: sommer114 }, zones }
+}
+
+/**
+ * Starts a fresh quest using a validated snapshot of the world's saved settings.
+ * @param {import('@minecraft/server').Player} player Builder requesting the start.
+ * @returns {Promise<void>} Resolves after the new entrance listeners are armed.
+ * @throws {Error} If setup is incomplete or invalid, or restarting fails.
+ */
+export async function restartConfiguredQuest(player) {
+    const config = readQuestConfig()
+    await restartQuest(player, config)
 }
 
 /**
@@ -52,18 +64,13 @@ export async function restartConfiguredQuest(player) {
  * The nearest existing Lucas is selected on entry; NPCs and prior rewards are not
  * recreated or removed by the reset. Later quest failures are reported in chat.
  * @param {import('@minecraft/server').Player} player Builder requesting the reset.
- * @param {import('./config.js').MrsSommerConfig} sommer Office placements to apply.
- * @param {import('./quest.js').QuestZone[]} zones Entrance zones to apply.
+ * @param {import('./quest.js').QuestConfig} config Validated configuration for this run.
  * @returns {Promise<void>} Resolves after cleanup and registration of the new run.
  * @throws {Error} If a reset is in progress, setup is incomplete, or storage/API access fails.
  */
-async function restartQuest(player, sommer, zones) {
+async function restartQuest(player, config) {
     if (restarting) throw new Error('Die Quest wird bereits neu gestartet.')
-    if (zones.length === 0) {
-        throw new Error('Bitte mindestens einen Eingang hinzufügen.')
-    }
-    world.getDimension(sommer.dimensionId)
-    const dimensions = [...new Set(zones.map((zone) => zone.dimensionId))].map(
+    const dimensions = [...new Set(config.zones.map((zone) => zone.dimensionId))].map(
         (dimensionId) => world.getDimension(dimensionId)
     )
     if (
@@ -84,15 +91,14 @@ async function restartQuest(player, sommer, zones) {
             throw new Error('Der Spieler ist nicht mehr verfügbar.')
         }
         Persist.resetQuestProgress()
-        configureQuest(sommer, zones)
         initializeLucasCleanup()
-        void initializeQuest().catch((error) => {
+        void initializeQuest(config).catch((error) => {
             const message = error instanceof Error ? error.message : String(error)
             console.error(`[Operation Erstsemester]: ${message}`)
             if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
         })
         player.sendMessage(
-            `§aOperation Erstsemester gestartet/zurückgesetzt (${zones.length} Eingänge). Betritt einen Eingang, um zu beginnen.`
+            `§aOperation Erstsemester gestartet/zurückgesetzt (${config.zones.length} Eingänge). Betritt einen Eingang, um zu beginnen.`
         )
     } finally {
         restarting = false
