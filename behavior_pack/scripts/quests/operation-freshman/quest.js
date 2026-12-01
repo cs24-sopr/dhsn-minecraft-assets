@@ -6,6 +6,21 @@ import * as Dialog from './dialog.js'
 import * as Persist from './persist.js'
 import { questlog } from '../../questlog.js'
 import * as Utils from './utils.js'
+import { QuestRun } from './run.js'
+
+/** @type {{ run: QuestRun, task: Promise<void> } | undefined} Single active run. */
+let activeQuest
+
+/**
+ * Cancels and awaits the current run, including listener, form, and effect cleanup.
+ * @returns {Promise<void>} Resolves when no old run can write progress anymore.
+ */
+export async function stopQuest() {
+    const active = activeQuest
+    if (!active) return
+    active.run.cancel()
+    await active.task.catch(() => {})
+}
 
 /**
  * A quest entry zone, independent of how its coordinates were obtained.
@@ -19,12 +34,14 @@ import * as Utils from './utils.js'
  * Runs Lucas's initial approach and one dialogue attempt inside the effect stack.
  * @param {import('@minecraft/server').Player} player Player
  * @param {import('@minecraft/server').Entity} lucas Lucas
+ * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves when the initial conversation closes and effects end.
  * @throws {Error} If the approach, dialogue, or an effect fails.
  */
-async function sequenceInitialLucasDialog(player, lucas) {
+async function sequenceInitialLucasDialog(player, lucas, run) {
     await Utils.freezeUntil(player, async () => {
         await Utils.onGround(player)
+        run.check()
 
         return Utils.withEffectStack({
             effects: [
@@ -37,17 +54,25 @@ async function sequenceInitialLucasDialog(player, lucas) {
                     ),
             ],
             action: async () => {
+                run.check()
                 await Promise.all([
                     Utils.hop(lucas, 0.35),
                     Utils.turnToPlayer(player, lucas, 20),
                 ])
+                run.check()
 
                 // TODO better error handling
-                await Utils.walkTo(lucas, player, 2.5, 20 * 20).then((result) =>
-                    result.expect('arrived', 'Lucas did not arrive')
-                )
+                const stopWatching = run.onCancel(Utils.cancelLucasWalks)
+                try {
+                    await Utils.walkTo(lucas, player, 2.5, 20 * 20).then((result) =>
+                        result.expect('arrived', 'Lucas did not arrive')
+                    )
+                } finally {
+                    stopWatching()
+                }
+                run.check()
 
-                await Dialog.initialLucasDialog(player)
+                await Dialog.initialLucasDialog(player, run)
             },
         })
     })
@@ -56,10 +81,11 @@ async function sequenceInitialLucasDialog(player, lucas) {
 /**
  * Waits for an entrance, then runs the initial approach and dialogue attempt.
  * Entrance listeners are removed on entry, disconnect, or registration failure.
+ * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves when the initial dialogue completes or is cancelled.
  * @throws {Error} If no player remains, zone setup fails, or the sequence fails.
  */
-async function stepInitialLucasDialog() {
+async function stepInitialLucasDialog(run) {
     const zones = TRIGGER_ZONES.zones
 
     /** @type {Array<() => void>} Cleanup callbacks for the entrance listeners. */
@@ -78,6 +104,9 @@ async function stepInitialLucasDialog() {
 
     try {
         participants = await new Promise((resolve, reject) => {
+            unsubscribers.push(
+                run.onCancel(() => reject(new Error('Entrance wait cancelled.')))
+            )
             /**
              * Claims the first usable zone before any asynchronous dialogue work.
              * Missing coaches leave the listeners active for a later zone entry.
@@ -127,26 +156,30 @@ async function stepInitialLucasDialog() {
         stopListening()
     }
 
-    await sequenceInitialLucasDialog(participants.player, participants.lucas)
+    run.check()
+    await sequenceInitialLucasDialog(participants.player, participants.lucas, run)
 }
 
 /**
  * Waits for interaction retries until Lucas's dialogue is confirmed.
+ * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves after dialogue completion.
  * @throws {Error} If waiting for dialogue completion fails.
  */
-async function stepCompletedLucasDialog() {
-    await Dialog.completedLucasDialog()
+async function stepCompletedLucasDialog(run) {
+    await Dialog.completedLucasDialog(run)
 }
 
 /**
  * Waits for Frau Sommer's dialogue to complete, then gives the personalized student ID.
  * If the inventory is full, the ID is dropped at the player's location.
+ * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves after dialogue completion and reward delivery.
  * @throws {Error} If the dialogue fails, the player leaves, the saved name is missing, or inventory or storage access fails.
  */
-async function stepCompletedSummerDialog() {
-    await Dialog.completedMrsSommerDialog()
+async function stepCompletedSummerDialog(run) {
+    await Dialog.completedMrsSommerDialog(run)
+    run.check()
 
     const name = Persist.readPlayerName()
     if (!name) throw new Error('Player name is missing for the student ID.')
@@ -170,13 +203,29 @@ async function stepCompletedSummerDialog() {
 /**
  * Resumes the single-player quest at its saved world checkpoint.
  * An absent dialogue result means Lucas has not opened his conversation yet.
- * Does nothing until entrance zones have been configured by the start command.
+ * Does nothing until entrance zones have been configured. Repeated calls share
+ * the current run instead of registering duplicate listeners or questlog entries.
  * @returns {Promise<void>} Resolves after the implemented steps, or immediately without configuration.
  * @throws {Error} If storage, entrance monitoring, or a quest step fails.
  */
-export async function initializeQuest() {
-    if (TRIGGER_ZONES.zones.length === 0) return
+export function initializeQuest() {
+    if (activeQuest) return activeQuest.task
+    if (TRIGGER_ZONES.zones.length === 0) return Promise.resolve()
+    const run = new QuestRun()
+    const task = runQuest(run).finally(() => {
+        if (activeQuest?.run === run) activeQuest = undefined
+    })
+    activeQuest = { run, task }
+    return task
+}
 
+/**
+ * Executes one quest run and removes its questlog entry on every exit path.
+ * @param {QuestRun} run Cancellation scope for the quest's asynchronous steps.
+ * @returns {Promise<void>} Resolves on completion or intentional cancellation.
+ * @throws {Error} If a non-cancellation quest failure occurs.
+ */
+async function runQuest(run) {
     const firstLine = 'mit dem Ersti-Coach Lucas (mit c) gesprochen'
 
     const questlogEntry = questlog.createEntry({
@@ -184,28 +233,34 @@ export async function initializeQuest() {
         lines: [firstLine],
     })
 
-    const lucasDialogResult = Persist.readLucasDialogResult()
-    // Older unfinished saves have dialogue progress but no selected coach yet.
-    if (
-        !lucasDialogResult ||
-        (!lucasDialogResult.confirmed && !Persist.readSelectedLucasId())
-    ) {
-        await stepInitialLucasDialog()
+    try {
+        const lucasDialogResult = Persist.readLucasDialogResult()
+        // Older unfinished saves have dialogue progress but no selected coach yet.
+        if (
+            !lucasDialogResult ||
+            (!lucasDialogResult.confirmed && !Persist.readSelectedLucasId())
+        ) {
+            await stepInitialLucasDialog(run)
+        }
+
+        if (!Persist.readLucasDialogResult()?.confirmed) {
+            await stepCompletedLucasDialog(run)
+        }
+        run.check()
+
+        const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
+        Utils.spawnMrsSommer(mrsSommerRoom)
+
+        const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
+        questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
+
+        if (!Persist.readMrsSommerDialogResult()?.confirmed) {
+            await stepCompletedSummerDialog(run)
+        }
+    } catch (error) {
+        if (!run.cancelled) throw error
+    } finally {
+        run.cancel()
+        questlog.removeEntry(questlogEntry)
     }
-
-    if (!Persist.readLucasDialogResult()?.confirmed) {
-        await stepCompletedLucasDialog()
-    }
-
-    const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
-    Utils.spawnMrsSommer(mrsSommerRoom)
-
-    const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
-    questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
-
-    if (!Persist.readMrsSommerDialogResult()?.confirmed) {
-        await stepCompletedSummerDialog()
-    }
-
-    questlog.removeEntry(questlogEntry)
 }

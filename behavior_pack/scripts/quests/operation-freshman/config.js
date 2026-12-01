@@ -37,9 +37,9 @@ export const MRS_SOMMER = {
 export const TRIGGER_ZONES = { zones: [] }
 
 /**
- * Applies discovered debug placements for the current script session.
- * @param {MrsSommerConfig} sommer Discovered office placements.
- * @param {import('./quest.js').QuestZone[]} zones Discovered entrance volumes.
+ * Applies saved map settings or discovered debug placements for the current session.
+ * @param {MrsSommerConfig} sommer Office placements to apply.
+ * @param {import('./quest.js').QuestZone[]} zones Entrance volumes to apply.
  * @returns {void}
  */
 export function configureQuest(sommer, zones) {

@@ -5,11 +5,9 @@ import {
     CustomCommandStatus,
     SignSide,
     system,
-    world,
 } from '@minecraft/server'
-import * as Config from './config.js'
-import { initializeQuest } from './quest.js'
-import { initializeLucasCleanup } from './utils.js'
+import { restartQuest } from './control.js'
+import { resetQuestProgress } from './persist.js'
 
 /**
  * Registers operator-only quest commands during script startup.
@@ -51,25 +49,12 @@ export function registerDebugCommands(event) {
  * Validates debug markers, applies configuration, clears progress, and starts the quest.
  * Existing Lucas NPCs remain available for nearest-coach selection.
  * @param {import('@minecraft/server').Player} player Operator in the test area.
- * @returns {Promise<void>} Resolves after the quest finishes or a failure is reported.
+ * @returns {Promise<void>} Resolves after the quest starts or a failure is reported.
  */
 async function setupQuestEnvironment(player) {
     try {
         const { sommer, zones } = discoverQuestSetup(player)
-        if (
-            player.dimension.getEntities({ type: 'dhsn:ersti_coach' }).length === 0
-        ) {
-            throw new Error(
-                'Bitte mindestens einen Lucas im Testbereich platzieren.'
-            )
-        }
-        Config.configureQuest(sommer, zones)
-        resetPersist()
-        initializeLucasCleanup()
-        player.sendMessage(
-            `Operation Erstsemester neu eingerichtet: Räume 113 und 114, ${zones.length} Goldblock-Trigger. Die Quest ist bereit.`
-        )
-        await initializeQuest()
+        await restartQuest(player, sommer, zones)
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)
@@ -80,16 +65,12 @@ async function setupQuestEnvironment(player) {
 }
 
 /**
- * Clears all Operation Erstsemester world dynamic properties for debug setup.
+ * Clears Operation Erstsemester progress for debug setup, preserving map settings.
  * @returns {void}
  * @throws {Error} If reading or clearing world storage fails.
  */
 export function resetPersist() {
-    for (const propertyId of world.getDynamicPropertyIds()) {
-        if (propertyId.startsWith('dhsn:operation_freshman_')) {
-            world.setDynamicProperty(propertyId, undefined)
-        }
-    }
+    resetQuestProgress()
 }
 
 /** @type {import('@minecraft/server').Vector3} Temporary scan radius around the operator. */

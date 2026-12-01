@@ -15,6 +15,235 @@ const MRS_SOMMER_DIALOG_PROPERTY = 'dhsn:operation_freshman_mrs_sommer_dialog'
 /** @type {string} Persistent entity ID of the Lucas selected by the first zone entry. */
 const SELECTED_LUCAS_PROPERTY = 'dhsn:operation_freshman_selected_lucas'
 
+/** @type {Record<113 | 114, string>} Separate world layout properties by office. */
+const MRS_SOMMER_CONFIG_PROPERTIES = {
+    113: 'dhsn:operation_freshman_mrs_sommer_113_map_layout',
+    114: 'dhsn:operation_freshman_mrs_sommer_114_map_layout',
+}
+
+/** @type {string} World layout property containing all entrance zones. */
+const ENTRY_ZONES_PROPERTY = 'dhsn:operation_freshman_zones_map_layout'
+
+/** @type {Set<string>} Map configuration keys preserved by quest progress resets. */
+const SETUP_CONFIG_PROPERTIES = new Set([
+    ...Object.values(MRS_SOMMER_CONFIG_PROPERTIES),
+    ENTRY_ZONES_PROPERTY,
+])
+
+/**
+ * Saved Frau Sommer placement for one office, including its dimension.
+ * @typedef {import('./config.js').MrsSommerSpawn & { dimensionId: string }} MrsSommerPlacement
+ */
+
+/**
+ * One entrance's independently editable corner settings, including unfinished ones.
+ * @typedef {object} EntryZoneConfig
+ * @property {string} [dimensionId] Dimension shared by both corners.
+ * @property {import('@minecraft/server').Vector3} [a] First corner at feet level.
+ * @property {import('@minecraft/server').Vector3} [b] Second corner at feet level.
+ */
+
+/**
+ * Checks whether a value is a non-array object.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is Record<string, unknown>} Whether properties can be inspected.
+ */
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Checks saved coordinates for finite numeric components.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is import('@minecraft/server').Vector3} Whether it is a position.
+ */
+function isPosition(value) {
+    return (
+        isRecord(value) &&
+        typeof value.x === 'number' &&
+        Number.isFinite(value.x) &&
+        typeof value.y === 'number' &&
+        Number.isFinite(value.y) &&
+        typeof value.z === 'number' &&
+        Number.isFinite(value.z)
+    )
+}
+
+/**
+ * Validates a saved office placement without accessing entities or dimensions.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is MrsSommerPlacement} Whether the placement is complete.
+ */
+function isMrsSommerPlacement(value) {
+    return (
+        isRecord(value) &&
+        typeof value.dimensionId === 'string' &&
+        value.dimensionId.length > 0 &&
+        isPosition(value.position) &&
+        isRecord(value.rotation) &&
+        typeof value.rotation.x === 'number' &&
+        Number.isFinite(value.rotation.x) &&
+        typeof value.rotation.y === 'number' &&
+        Number.isFinite(value.rotation.y)
+    )
+}
+
+/**
+ * Validates a saved entrance volume with ordered, inclusive corners.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is import('./quest.js').QuestZone} Whether the zone is complete.
+ */
+function isEntryZone(value) {
+    return (
+        isRecord(value) &&
+        typeof value.dimensionId === 'string' &&
+        value.dimensionId.length > 0 &&
+        isPosition(value.from) &&
+        isPosition(value.to) &&
+        value.from.x <= value.to.x &&
+        value.from.y <= value.to.y &&
+        value.from.z <= value.to.z
+    )
+}
+
+/**
+ * Validates an entrance's optional corners and their shared dimension.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is EntryZoneConfig} Whether it is a valid partial setup.
+ */
+function isEntryZoneConfig(value) {
+    if (!isRecord(value) || 'from' in value || 'to' in value) return false
+    if (value.a !== undefined && !isPosition(value.a)) return false
+    if (value.b !== undefined && !isPosition(value.b)) return false
+    const hasDimension =
+        typeof value.dimensionId === 'string' && value.dimensionId.length > 0
+    if (value.a !== undefined || value.b !== undefined) return hasDimension
+    return value.dimensionId === undefined || hasDimension
+}
+
+/**
+ * Reads a setup JSON value without replacing malformed stored data.
+ * @param {string} propertyId World property to read.
+ * @returns {unknown} Parsed value, or undefined when absent.
+ * @throws {Error} If world storage fails or the saved value is malformed.
+ */
+function readSetupValue(propertyId) {
+    const value = world.getDynamicProperty(propertyId)
+    if (value === undefined) return undefined
+    if (typeof value !== 'string') {
+        throw new Error(`Ungültige Einrichtung: ${propertyId}`)
+    }
+    return JSON.parse(value)
+}
+
+/**
+ * Identifies map settings that a quest progress reset must preserve.
+ * @param {string} propertyId World property name.
+ * @returns {boolean} Whether the property belongs to the saved setup.
+ */
+export function isSetupConfigProperty(propertyId) {
+    return SETUP_CONFIG_PROPERTIES.has(propertyId)
+}
+
+/**
+ * Reads the independently saved Frau Sommer placement for one office.
+ * @param {113 | 114} room Office to read.
+ * @returns {MrsSommerPlacement | undefined} Saved placement, or undefined if absent.
+ * @throws {Error} If the room is unsupported, storage fails, or data is malformed.
+ */
+export function readMrsSommerConfig(room) {
+    const propertyId = MRS_SOMMER_CONFIG_PROPERTIES[room]
+    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Sommer.')
+    const value = readSetupValue(propertyId)
+    if (value === undefined) return undefined
+    if (!isMrsSommerPlacement(value)) {
+        throw new Error(`Ungültige Einrichtung: ${propertyId}`)
+    }
+    return value
+}
+
+/**
+ * Stores Frau Sommer's placement without changing the other office or quest progress.
+ * @param {113 | 114} room Office to configure.
+ * @param {MrsSommerPlacement} placement Position, rotation, and dimension to save.
+ * @returns {void}
+ * @throws {Error} If the room or placement is invalid, or writing storage fails.
+ */
+export function writeMrsSommerConfig(room, placement) {
+    const propertyId = MRS_SOMMER_CONFIG_PROPERTIES[room]
+    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Sommer.')
+    if (!isMrsSommerPlacement(placement)) {
+        throw new Error('Ungültige Position für Frau Sommer.')
+    }
+    world.setDynamicProperty(propertyId, JSON.stringify(placement))
+}
+
+/**
+ * Reads entrance corner settings, including unfinished entrances.
+ * Earlier completed volumes are converted to corners without changing their bounds.
+ * @returns {EntryZoneConfig[]} Saved settings, or an empty array if absent.
+ * @throws {Error} If storage fails or saved zones are malformed.
+ */
+export function readEntryZones() {
+    const value = readSetupValue(ENTRY_ZONES_PROPERTY)
+    if (value === undefined) return []
+    if (!Array.isArray(value)) {
+        throw new Error(`Ungültige Einrichtung: ${ENTRY_ZONES_PROPERTY}`)
+    }
+    return value.map((entry) => {
+        if (isEntryZoneConfig(entry)) return entry
+        if (isEntryZone(entry) && entry.to.y - entry.from.y >= 2) {
+            return {
+                dimensionId: entry.dimensionId,
+                a: entry.from,
+                b: { ...entry.to, y: entry.to.y - 2 },
+            }
+        }
+        throw new Error(`Ungültige Einrichtung: ${ENTRY_ZONES_PROPERTY}`)
+    })
+}
+
+/**
+ * Replaces entrance corner settings without changing office placements or progress.
+ * @param {EntryZoneConfig[]} zones Entrance list, including unfinished setups.
+ * @returns {void}
+ * @throws {Error} If zones are invalid or writing storage fails.
+ */
+export function writeEntryZones(zones) {
+    if (!Array.isArray(zones) || !zones.every(isEntryZoneConfig)) {
+        throw new Error('Ungültige Eingangsbereiche.')
+    }
+    world.setDynamicProperty(ENTRY_ZONES_PROPERTY, JSON.stringify(zones))
+}
+
+/**
+ * Deletes both office placements and entrance zones, preserving quest progress.
+ * @returns {void}
+ * @throws {Error} If clearing storage fails; earlier deletions may have succeeded.
+ */
+export function clearSetupConfig() {
+    for (const propertyId of SETUP_CONFIG_PROPERTIES) {
+        world.setDynamicProperty(propertyId, undefined)
+    }
+}
+
+/**
+ * Clears quest progress while preserving both office layouts and the entrance zones.
+ * The caller must stop the active quest before resetting its saved checkpoints.
+ * @returns {void}
+ * @throws {Error} If reading or clearing world storage fails.
+ */
+export function resetQuestProgress() {
+    for (const propertyId of world.getDynamicPropertyIds()) {
+        if (
+            propertyId.startsWith('dhsn:operation_freshman_') &&
+            !isSetupConfigProperty(propertyId)
+        ) {
+            world.setDynamicProperty(propertyId, undefined)
+        }
+    }
+}
+
 /**
  * Reads the selected Lucas identity, including while his chunk is unloaded.
  * @returns {string | undefined} Selected entity ID, if an entrance was claimed.

@@ -8,6 +8,7 @@ import {
 
 import * as Persist from './persist.js'
 import * as Utils from './utils.js'
+import { QuestRun } from './run.js'
 
 /**
  * German dropdown label and its persistent course identifier.
@@ -133,16 +134,19 @@ const mrsSommerDialogPages = [
  * An already confirmed dialogue returns without opening another form.
  * Only confirmed input is restored from persistent storage on a new attempt.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; a reset prevents further saved results.
  * @returns {Promise<LucasDialogResult>} Result when this attempt finishes or closes.
  * @throws {Error} If the player is invalid, storage fails, or the dialogue fails.
  */
-export async function initialLucasDialog(player) {
+export async function initialLucasDialog(player, run = new QuestRun()) {
+    run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
 
     const savedResult = Persist.readLucasDialogResult()
     if (savedResult?.confirmed) return savedResult
 
-    const result = await showLucasDialog(player, savedResult?.page ?? 0)
+    const result = await showLucasDialog(player, savedResult?.page ?? 0, run)
+    run.check()
     Persist.writeLucasDialogResult(result)
     return result
 }
@@ -152,10 +156,12 @@ export async function initialLucasDialog(player) {
  * While waiting, interaction with Lucas resumes the saved page with confirmed input.
  * Repeated interactions cannot open overlapping attempts. The listener is removed
  * when the dialogue completes or waiting fails.
+ * @param {QuestRun} [run] Cancellation scope; listeners and retries drain on reset.
  * @returns {Promise<LucasDialogResult>} Confirmed result, immediately if already finished.
  * @throws {Error} If storage or a retry fails, or no player remains while waiting.
  */
-export async function completedLucasDialog() {
+export async function completedLucasDialog(run = new QuestRun()) {
+    run.check()
     const savedResult = Persist.readLucasDialogResult()
     if (savedResult?.confirmed) return savedResult
 
@@ -173,7 +179,7 @@ export async function completedLucasDialog() {
      */
     async function retryDialog(player) {
         try {
-            if (waiting) await initialLucasDialog(player)
+            if (waiting) await initialLucasDialog(player, run)
         } catch (error) {
             retryError =
                 error instanceof Error ? error : new Error(String(error))
@@ -191,7 +197,7 @@ export async function completedLucasDialog() {
         if (event.target.typeId !== 'dhsn:ersti_coach') return
         event.cancel = true
         if (event.target.id !== Persist.readSelectedLucasId()) return
-        if (!waiting || retryActive || retryError) return
+        if (run.cancelled || !waiting || retryActive || retryError) return
 
         retryActive = true
         const player = event.player
@@ -203,6 +209,7 @@ export async function completedLucasDialog() {
     world.beforeEvents.playerInteractWithEntity.subscribe(onLucasInteraction)
     try {
         while (true) {
+            run.check()
             if (retryError) throw retryError
             const result = Persist.readLucasDialogResult()
             if (result?.confirmed) return result
@@ -218,6 +225,7 @@ export async function completedLucasDialog() {
         world.beforeEvents.playerInteractWithEntity.unsubscribe(
             onLucasInteraction
         )
+        while (retryActive) await system.waitTicks(1)
     }
 }
 
@@ -233,10 +241,12 @@ export async function completedLucasDialog() {
  * Each attempt resumes the saved page without an initial approach sequence.
  * Repeated interactions cannot open overlapping attempts. The listener is removed
  * when the dialogue completes or waiting fails.
+ * @param {QuestRun} [run] Cancellation scope; listeners and attempts drain on reset.
  * @returns {Promise<MrsSommerDialogResult>} Confirmed result, immediately if already finished.
  * @throws {Error} If storage or an attempt fails, or no player remains while waiting.
  */
-export async function completedMrsSommerDialog() {
+export async function completedMrsSommerDialog(run = new QuestRun()) {
+    run.check()
     const savedResult = Persist.readMrsSommerDialogResult()
     if (savedResult?.confirmed) return savedResult
 
@@ -255,12 +265,15 @@ export async function completedMrsSommerDialog() {
     async function runDialog(player) {
         try {
             if (!waiting) return
+            run.check()
             const result = Persist.readMrsSommerDialogResult()
             if (result?.confirmed) return
             const closedResult = await showMrsSommerDialog(
                 player,
-                result?.page ?? 0
+                result?.page ?? 0,
+                run
             )
+            run.check()
             Persist.writeMrsSommerDialogResult(closedResult)
         } catch (error) {
             dialogError =
@@ -278,7 +291,7 @@ export async function completedMrsSommerDialog() {
     function onMrsSommerInteraction(event) {
         if (event.target.typeId !== 'dhsn:studienorganisation') return
         event.cancel = true
-        if (!waiting || dialogActive || dialogError) return
+        if (run.cancelled || !waiting || dialogActive || dialogError) return
 
         dialogActive = true
         const player = event.player
@@ -292,6 +305,7 @@ export async function completedMrsSommerDialog() {
     )
     try {
         while (true) {
+            run.check()
             if (dialogError) throw dialogError
             const result = Persist.readMrsSommerDialogResult()
             if (result?.confirmed) return result
@@ -307,6 +321,7 @@ export async function completedMrsSommerDialog() {
         world.beforeEvents.playerInteractWithEntity.unsubscribe(
             onMrsSommerInteraction
         )
+        while (dialogActive) await system.waitTicks(1)
     }
 }
 
@@ -315,10 +330,16 @@ export async function completedMrsSommerDialog() {
  * Navigation saves the current page; closing does not confirm the dialogue.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
  * @param {number} [startPage=0] Zero-based page at which to open the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; closes this form on reset.
  * @returns {Promise<MrsSommerDialogResult>} Completion status and last displayed page.
  * @throws {Error} If the player is invalid, storage fails, or form setup or display fails.
  */
-export async function showMrsSommerDialog(player, startPage = 0) {
+export async function showMrsSommerDialog(
+    player,
+    startPage = 0,
+    run = new QuestRun()
+) {
+    run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
     if (
         !Number.isInteger(startPage) ||
@@ -355,7 +376,7 @@ export async function showMrsSommerDialog(player, startPage = 0) {
                 ? 'Abschließen'
                 : 'Weiter'
         )
-        if (form.isShowing()) {
+        if (form.isShowing() && !run.cancelled) {
             Persist.writeMrsSommerDialogResult({
                 confirmed: false,
                 page: pageIndex,
@@ -365,14 +386,19 @@ export async function showMrsSommerDialog(player, startPage = 0) {
 
     /** @returns {void} Displays the previous prepared page. */
     function previousPage() {
-        if (!player.isValid || !form.isShowing() || pageIndex === 0) return
+        if (
+            run.cancelled ||
+            !player.isValid ||
+            !form.isShowing() ||
+            pageIndex === 0
+        ) return
         pageIndex--
         updatePage()
     }
 
     /** @returns {void} Advances to the next page or confirms and closes the dialogue. */
     function nextPage() {
-        if (!player.isValid || !form.isShowing()) return
+        if (run.cancelled || !player.isValid || !form.isShowing()) return
         if (pageIndex < mrsSommerDialogPages.length - 1) {
             pageIndex++
             updatePage()
@@ -389,11 +415,18 @@ export async function showMrsSommerDialog(player, startPage = 0) {
         .button('Zurück', previousPage, { disabled: previousDisabled })
         .button(nextLabel, nextPage)
 
-    updatePage()
-    const closed = form.show()
-    Persist.writeMrsSommerDialogResult({ confirmed: false, page: pageIndex })
-    await closed
-    return { confirmed, page: pageIndex }
+    const stopWatching = run.onCancel(() => form.close())
+    try {
+        updatePage()
+        const closed = form.show()
+        Persist.writeMrsSommerDialogResult({ confirmed: false, page: pageIndex })
+        await closed
+        run.check()
+        return { confirmed, page: pageIndex }
+    } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
+    }
 }
 
 /**
@@ -458,10 +491,16 @@ export function replaceMarkers(text) {
  * Closing the form does not confirm the dialogue or advance the quest.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
  * @param {number} [startPage=0] Zero-based page at which to open the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; closes this form on reset.
  * @returns {Promise<LucasDialogResult>} Confirmed dialogue or an unfinished result.
  * @throws {Error} If form setup or display fails; the caller handles cleanup.
  */
-export async function showLucasDialog(player, startPage = 0) {
+export async function showLucasDialog(
+    player,
+    startPage = 0,
+    run = new QuestRun()
+) {
+    run.check()
     if (
         !Number.isInteger(startPage) ||
         startPage < 0 ||
@@ -605,7 +644,7 @@ export async function showLucasDialog(player, startPage = 0) {
         )
 
         updateCourseSelection()
-        if (form.isShowing()) {
+        if (form.isShowing() && !run.cancelled) {
             Persist.writeLucasDialogResult({
                 confirmed: false,
                 page: pageIndex,
@@ -615,7 +654,7 @@ export async function showLucasDialog(player, startPage = 0) {
 
     /** @returns {void} Displays the previous configured page. */
     function previousPage() {
-        if (!form.isShowing() || pageIndex === 0) return
+        if (run.cancelled || !form.isShowing() || pageIndex === 0) return
         pageIndex--
         updatePage()
     }
@@ -625,7 +664,7 @@ export async function showLucasDialog(player, startPage = 0) {
      * @returns {void}
      */
     function nextPage() {
-        if (!player.isValid || !form.isShowing()) return
+        if (run.cancelled || !player.isValid || !form.isShowing()) return
         const page = lucasDialogPages[pageIndex]
         const preferredName = name.getData().trim()
         const courseOption = selectedCourse()
@@ -697,13 +736,17 @@ export async function showLucasDialog(player, startPage = 0) {
     const nameChanged = name.subscribe(updateNextDisabled)
     /** @type {(value: number) => void} Listener updating the label and button as the course changes. */
     const courseChanged = course.subscribe(updateCourseSelection)
+    const stopWatching = run.onCancel(() => form.close())
     try {
         updatePage()
         const closed = form.show()
         Persist.writeLucasDialogResult({ confirmed: false, page: pageIndex })
         await closed
+        run.check()
         return { ...result, page: pageIndex }
     } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
         name.unsubscribe(nameChanged)
         course.unsubscribe(courseChanged)
     }

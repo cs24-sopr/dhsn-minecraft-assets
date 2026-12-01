@@ -48,6 +48,14 @@ export class WalkToResult {
 const activeWalks = new Map()
 
 /**
+ * Interrupts active Lucas walks so a quest reset can await their normal cleanup.
+ * @returns {void}
+ */
+export function cancelLucasWalks() {
+    for (const interruptWalk of activeWalks.values()) interruptWalk()
+}
+
+/**
  * Checks a condition once per tick
  * @param {number} timeoutTicks Server ticks until timeout
  * @param {string} timeoutMessage Error message if the condition is not reached.
