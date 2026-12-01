@@ -59,6 +59,25 @@ export async function restartConfiguredQuest(player) {
 }
 
 /**
+ * Loads the saved map settings and resumes progress when a player joins the world.
+ * It does not reset progress or require a coach's chunk to already be loaded.
+ * Existing runs are shared by initializeQuest; completed quests stay completed.
+ * @param {import('@minecraft/server').Player} player Player joining the world.
+ * @returns {void} Returns after starting the asynchronous quest, without awaiting completion.
+ * @throws {Error} If configuration, saved progress, or cleanup cannot be read/applied.
+ */
+export function resumeConfiguredQuest(player) {
+    if (restarting || !player.isValid) return
+    const config = readQuestConfig()
+    initializeLucasCleanup()
+    void initializeQuest(config).catch((error) => {
+        const message = error instanceof Error ? error.message : String(error)
+        console.error(`[Operation Erstsemester]: ${message}`)
+        if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
+    })
+}
+
+/**
  * Validates placements, stops the old run, preserves map settings while resetting
  * progress, and starts one new run without waiting for the whole quest to finish.
  * The nearest existing Lucas is selected on entry; NPCs and prior rewards are not

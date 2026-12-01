@@ -1,1 +1,64 @@
+import { system, world } from '@minecraft/server'
+import { resumeConfiguredQuest } from './control.js'
+import { stopQuest } from './quest.js'
 import './setup.js'
+
+/** @type {string | undefined} Player already scheduled for this join/session. */
+let scheduledPlayerId
+
+/** @type {number} Invalidates queued starts when the player leaves. */
+let sessionGeneration = 0
+
+/** @type {Promise<void>} Cleanup that must finish before the next join resumes. */
+let shutdown = Promise.resolve()
+
+/**
+ * Resumes once for a joining player after old listeners, dialogues, and effects end.
+ * Invalid or unfinished map setup stays inactive and is reported in the content log.
+ * A later join or the menu's start/reset action can retry after setup is corrected.
+ * @param {import('@minecraft/server').Player} player Player whose session is starting.
+ * @returns {void}
+ */
+function scheduleResume(player) {
+    if (scheduledPlayerId === player.id) return
+    scheduledPlayerId = player.id
+    const generation = sessionGeneration
+    system.run(() => {
+        void resumeAfterCleanup(player, generation)
+    })
+}
+
+/**
+ * Waits for disconnect cleanup before reading settings and starting the next run.
+ * Errors leave persistent data unchanged and are reported without opening forms.
+ * @param {import('@minecraft/server').Player} player Joining player.
+ * @param {number} generation Session generation captured when this start was queued.
+ * @returns {Promise<void>} Resolves after startup is attempted or the session expires.
+ */
+async function resumeAfterCleanup(player, generation) {
+    try {
+        await shutdown
+        if (generation !== sessionGeneration || !player.isValid) return
+        resumeConfiguredQuest(player)
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.warn(`[Operation Erstsemester startup skipped]: ${message}`)
+    }
+}
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+    if (initialSpawn) scheduleResume(player)
+})
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    if (playerId !== scheduledPlayerId) return
+    scheduledPlayerId = undefined
+    sessionGeneration += 1
+    shutdown = stopQuest()
+})
+
+// Also covers script reloads when the player is already in the world.
+system.run(() => {
+    const player = world.getAllPlayers()[0]
+    if (player) scheduleResume(player)
+})

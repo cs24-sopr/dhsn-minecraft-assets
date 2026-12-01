@@ -1,4 +1,9 @@
-import { ItemStack, world } from '@minecraft/server'
+import {
+    ItemStack,
+    LocationInUnloadedChunkError,
+    system,
+    world,
+} from '@minecraft/server'
 import { onEnterTerritory } from '../../events/index.js'
 
 import * as Dialog from './dialog.js'
@@ -177,13 +182,45 @@ async function stepCompletedLucasDialog(run) {
 }
 
 /**
- * Waits for Frau Sommer's dialogue to complete, then gives the personalized student ID.
+ * Waits for the configured office chunk before reusing or spawning Frau Sommer.
+ * Resuming elsewhere on the map must not fail because the office is unloaded.
+ * Cancellation is checked between retries, allowing reset/disconnect cleanup.
+ * @param {import('./persist.js').MrsSommerPlacement} placement Saved office placement.
+ * @param {QuestRun} run Cancellation scope of the active quest.
+ * @returns {Promise<void>} Resolves after Frau Sommer is available at her placement.
+ * @throws {Error} If cancelled, the placement is out of bounds, or NPC setup fails.
+ */
+async function stepSpawnMrsSommer(placement, run) {
+    const dimension = world.getDimension(placement.dimensionId)
+    const blockPosition = {
+        x: Math.floor(placement.position.x),
+        y: Math.floor(placement.position.y),
+        z: Math.floor(placement.position.z),
+    }
+    for (;;) {
+        run.check()
+        try {
+            if (dimension.getBlock(blockPosition)) {
+                Utils.spawnMrsSommer(placement)
+                return
+            }
+        } catch (error) {
+            if (!(error instanceof LocationInUnloadedChunkError)) throw error
+        }
+        await system.waitTicks(20)
+    }
+}
+
+/**
+ * Marks the ID handoff pending, waits for Frau Sommer's dialogue, then delivers it.
+ * The pending checkpoint allows a reload after confirmation to resume delivery.
  * If the inventory is full, the ID is dropped at the player's location.
  * @param {QuestRun} run Cancellation scope of the active quest.
  * @returns {Promise<void>} Resolves after dialogue completion and reward delivery.
  * @throws {Error} If the dialogue fails, the player leaves, the saved name is missing, or inventory or storage access fails.
  */
 async function stepCompletedSummerDialog(run) {
+    Persist.writeStudentIdDelivered(false)
     await Dialog.completedMrsSommerDialog(run)
     run.check()
 
@@ -204,6 +241,7 @@ async function stepCompletedSummerDialog(run) {
 
     const remainder = inventory.addItem(studentId)
     if (remainder) player.dimension.spawnItem(remainder, player.location)
+    Persist.writeStudentIdDelivered(true)
 }
 
 /**
@@ -211,12 +249,20 @@ async function stepCompletedSummerDialog(run) {
  * An absent dialogue result means Lucas has not opened his conversation yet.
  * Repeated calls share the current run instead of registering duplicate listeners
  * or questlog entries. Restarting with new settings requires stopping the old run.
+ * Completed quests, including older confirmed saves without a delivery checkpoint,
+ * return immediately. An explicitly pending student ID resumes its handoff.
  * @param {QuestConfig} config Complete configuration snapshot validated by the caller.
  * @returns {Promise<void>} Resolves after the implemented steps or cancellation.
  * @throws {Error} If storage, entrance monitoring, or a quest step fails.
  */
 export function initializeQuest(config) {
     if (activeQuest) return activeQuest.task
+    if (
+        Persist.readMrsSommerDialogResult()?.confirmed &&
+        Persist.readStudentIdDelivered() !== false
+    ) {
+        return Promise.resolve()
+    }
     const run = new QuestRun()
     const task = runQuest(config, run).finally(() => {
         if (activeQuest?.run === run) activeQuest = undefined
@@ -256,12 +302,18 @@ async function runQuest(config, run) {
         run.check()
 
         const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
-        Utils.spawnMrsSommer(config.mrsSommer[mrsSommerRoom])
 
         const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
         questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
 
         if (!Persist.readMrsSommerDialogResult()?.confirmed) {
+            await stepSpawnMrsSommer(config.mrsSommer[mrsSommerRoom], run)
+        }
+        run.check()
+        if (
+            !Persist.readMrsSommerDialogResult()?.confirmed ||
+            Persist.readStudentIdDelivered() === false
+        ) {
             await stepCompletedSummerDialog(run)
         }
     } catch (error) {

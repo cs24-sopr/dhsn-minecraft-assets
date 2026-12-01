@@ -15,6 +15,30 @@ const MRS_SOMMER_DIALOG_PROPERTY = 'dhsn:operation_freshman_mrs_sommer_dialog'
 /** @type {string} Persistent entity ID of the Lucas selected by the first zone entry. */
 const SELECTED_LUCAS_PROPERTY = 'dhsn:operation_freshman_selected_lucas'
 
+/** @type {string} Whether the personalized student ID has been delivered. */
+const STUDENT_ID_DELIVERED_PROPERTY = 'dhsn:operation_freshman_student_id_delivered'
+
+/**
+ * Reads the student-ID handoff checkpoint. False means delivery is still pending.
+ * Older completed saves have no checkpoint and are treated as already delivered.
+ * @returns {boolean | undefined} Delivery status, or undefined for older/unstarted saves.
+ * @throws {Error} If world storage cannot be read.
+ */
+export function readStudentIdDelivered() {
+    const value = world.getDynamicProperty(STUDENT_ID_DELIVERED_PROPERTY)
+    return typeof value === 'boolean' ? value : undefined
+}
+
+/**
+ * Saves the student-ID handoff status independently of dialogue confirmation.
+ * @param {boolean} delivered Whether the inventory/drop delivery has succeeded.
+ * @returns {void}
+ * @throws {Error} If world storage cannot be written.
+ */
+export function writeStudentIdDelivered(delivered) {
+    world.setDynamicProperty(STUDENT_ID_DELIVERED_PROPERTY, delivered)
+}
+
 /** @type {Record<113 | 114, string>} Separate world layout properties by office. */
 const MRS_SOMMER_CONFIG_PROPERTIES = {
     113: 'dhsn:operation_freshman_mrs_sommer_113_map_layout',

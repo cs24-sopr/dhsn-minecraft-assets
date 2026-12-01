@@ -823,7 +823,7 @@ function onEntityLoad(event) {
 let lucasCleanupRegistered = false
 
 /**
- * Activates Lucas cleanup when the setup menu starts or resets the quest.
+ * Activates Lucas cleanup when the quest resumes or the setup menu starts it.
  * Repeated calls keep a single entity-load subscription.
  * @returns {void}
  * @throws {Error} If registration, storage access, or entity cleanup fails.
