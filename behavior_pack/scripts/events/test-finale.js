@@ -40,7 +40,7 @@ const NPCS = [
 
 const GROUND = "minecraft:grass_block";
 const PLAZA = "minecraft:polished_andesite";
-const WALL = "minecraft:bricks";
+const WALL = "minecraft:brick_block"; // Bedrock id of bricks
 const INNER_WALL = "minecraft:white_concrete";
 const FLOOR = "minecraft:oak_planks";
 const LIGHT = "minecraft:sea_lantern";
@@ -88,7 +88,16 @@ function buildScene(player) {
 
     // A position relative to the player's block; y = 0 is the floor level the player stands on.
     const at = (dx, dy, dz) => ({ x: ox + dx, y: oy + dy, z: oz + dz });
-    const fill = (from, to, type) => dimension.fillBlocks(new BlockVolume(from, to), type);
+    // A block that cannot be placed (e.g. a wrong id) is reported in the content log and replaced by stone, so one
+    // bad block does not stop the rest of the scene from being built.
+    const fill = (from, to, type) => {
+        try {
+            dimension.fillBlocks(new BlockVolume(from, to), type);
+        } catch (error) {
+            console.warn(`[finale-test] Could not fill ${type}: ${error}`);
+            if (type !== "minecraft:stone") fill(from, to, "minecraft:stone");
+        }
+    };
 
     removeOldEntities(dimension);
 
