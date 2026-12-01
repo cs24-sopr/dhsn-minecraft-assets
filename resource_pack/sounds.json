@@ -6,7 +6,7 @@
           "hurt": {}
         }
       },
-      "dhsn:sabine_graser": {
+      "dhsn:luca_pacioli": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",
@@ -15,7 +15,7 @@
         "pitch": [0.8, 1.2],
         "volume": 1
       },
-      "dhsn:professor_tieserg": {
+      "dhsn:elisabeth_selbert": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",
@@ -24,7 +24,7 @@
         "pitch": [1.5, 1.2],
         "volume": 1
       },
-      "dhsn:prof_dr_brenner": {
+      "dhsn:alan_turing": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",
@@ -51,7 +51,7 @@
         "pitch": [0.8, 1.2],
         "volume": 1
       },
-      "dhsn:studienorganisation": {
+      "dhsn:frau_humboldt": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",
@@ -60,7 +60,7 @@
         "pitch": [0.8, 1.2],
         "volume": 1
       },
-      "dhsn:tanaka_yasuko": {
+      "dhsn:ada_lovelace": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",
@@ -78,7 +78,7 @@
         "pitch": [1.1, 1.2],
         "volume": 1
       },
-      "dhsn:martina_thoenert": {
+      "dhsn:zaha_hadid": {
         "events": {
           "death": "dig.wood",
           "hurt": "mob.villager.hit",

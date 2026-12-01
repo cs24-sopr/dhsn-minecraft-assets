@@ -5,10 +5,10 @@ import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { createArea, isInArea } from "../events/area.js";
 import { questlog } from "../questlog.js";
 import { parseJson } from "../util/storage.js";
-import { readMrsSommerDialogResult, readPlayerCourse } from "./operation-freshman/persist.js";
+import { readMrsHumboldtDialogResult, readPlayerCourse } from "./operation-freshman/persist.js";
 
 // Quest "Auf Wohnungssuche" (ticket #124), a small practical exercise of the study program Immobilienwirtschaft:
-// 1. The player enters seminar room 209. The lecturer Prof. Dr. Martina Thönert speaks to them right away:
+// 1. The player enters seminar room 209. The lecturer Prof. Dr. Zaha Hadid speaks to them right away:
 //    she explains the exercise and the customer profile of Leon Weber.
 // 2. The player moves freely in the room. Right-clicking one of the three piles of paper shows one of the three
 //    apartment offers. Right-clicking the lecturer offers to show the customer profile again or to answer.
@@ -51,11 +51,11 @@ import { readMrsSommerDialogResult, readPlayerCourse } from "./operation-freshma
 const LAYOUT = undefined;
 
 // The lecturer. Any NPC entity that carries this tag is the lecturer, so the quest does not depend on which entity
-// the build team uses (the asset is dhsn:martina_thoenert). The setup menu sets the tag, or in the world:
-//   /tag @e[type=dhsn:martina_thoenert,r=5] add dhsn:housing_lecturer
+// the build team uses (the asset is dhsn:zaha_hadid). The setup menu sets the tag, or in the world:
+//   /tag @e[type=dhsn:zaha_hadid,r=5] add dhsn:housing_lecturer
 export const LECTURER_TAG = "dhsn:housing_lecturer";
 
-// The quest is available once "Operation Erstsemester" is finished (the dialog with Frau Sommer is confirmed).
+// The quest is available once "Operation Erstsemester" is finished (the dialog with Frau Humboldt is confirmed).
 // false switches the check off.
 const REQUIRE_OPERATION_FRESHMAN = true;
 
@@ -88,8 +88,8 @@ const TEXTS = {
     objective: "Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)",
     // Not in the document: the sub-lines of the questlog.
     objOffers: (seen) => `Wohnungsangebote ansehen (${seen}/${OFFERS.length})`,
-    objAnswer: "Prof. Thönert die passende Wohnung nennen",
-    lecturerName: "Prof. Dr. Martina Thönert",
+    objAnswer: "Prof. Zaha Hadid die passende Wohnung nennen",
+    lecturerName: "Prof. Dr. Zaha Hadid",
     // Phase 1, as pages. `ownProgram`: the player chose Immobilienwirtschaft in "Operation Erstsemester".
     intro: (ownProgram) => [
         "Na, hallo! Schön, dass Sie bei mir vorbeischauen!\n"
@@ -133,9 +133,9 @@ const TEXTS = {
         + `Balkon: ${offer.balcony}\nVerkehrsanbindung: ${offer.transport}`,
     offerClose: "Weglegen",
     // Not in the document.
-    pileNotYet: "Lauter Zettel mit Wohnungsangeboten. Prof. Thönert erklärt dir sicher gleich, was es damit auf sich hat.",
+    pileNotYet: "Lauter Zettel mit Wohnungsangeboten. Prof. Zaha Hadid erklärt dir sicher gleich, was es damit auf sich hat.",
     pileDone: "Die Wohnungsangebote. Leon hat seine Wohnung ja schon gefunden.",
-    pileBeforeIntro: "Prof. Thönert möchte dir erst erklären, worum es geht. Hör ihr zu, dann kannst du dir die Angebote ansehen.",
+    pileBeforeIntro: "Prof. Zaha Hadid möchte dir erst erklären, worum es geht. Hör ihr zu, dann kannst du dir die Angebote ansehen.",
     // Phase 3: the answer.
     answerIntro:
         "Wie schön. Sie haben sich also die drei Wohnungsangebote genauer angesehen und eine Entscheidung getroffen.\n"
@@ -170,7 +170,7 @@ const TEXTS = {
     notYet: "Hallo! Schauen Sie gern wieder vorbei, wenn Sie sich eingeschrieben haben.",
     done: "Schön, Sie wiederzusehen! Leon hat sich übrigens schon gut in seiner neuen Wohnung eingelebt.",
     close: "Tschüss!",
-    left: "Du hast den Raum verlassen. Die Übung von Prof. Thönert beginnt von vorn, wenn du wiederkommst.",
+    left: "Du hast den Raum verlassen. Die Übung von Prof. Zaha Hadid beginnt von vorn, wenn du wiederkommst.",
     ectsReward: (ects) => `Dafür bekommst du ${ects} ECTS.`,
     questFinished: `Quest abgeschlossen: Auf Wohnungssuche`,
     reset: "Auf Wohnungssuche wurde zurückgesetzt.",
@@ -220,7 +220,7 @@ function hasRequirement(layout) {
     if (!REQUIRE_OPERATION_FRESHMAN || layout.ignoreRequirement) return true;
     if (world.getDynamicProperty(REQUIREMENT_PROPERTY) === true) return true;
     try {
-        return readMrsSommerDialogResult()?.confirmed === true;
+        return readMrsHumboldtDialogResult()?.confirmed === true;
     } catch {
         return false;
     }

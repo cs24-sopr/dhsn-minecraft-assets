@@ -4,6 +4,7 @@
     - [Standard Blocks](#1-for-standard-blocks-format-bedrock-block)
     - [Entities & Animated Objects](#2-for-entities--animated-objects-format-bedrock-entity)
 - [Scripts: Quest Events](#scripts-quest-events)
+- [NPC Name Changes](#npc-name-changes)
 - [Scripts: ECTS](#scripts-ects)
 - [Scripts: Saved data](#scripts-saved-data)
 - [Testing In-Game (Bedrock on Linux)](#testing-in-game-bedrock-on-linux)
@@ -189,6 +190,10 @@ Tells Minecraft how to render materials, textures, and geometry.
 Reusable building blocks for detecting what players do in quests (picking up items, items in hoppers and shelves, placing blocks, entering areas) live in `behavior_pack/scripts/events/`. See the German documentation in [docs/Events.md](docs/Events.md); the in-game test course is described in [docs/events/test.md](docs/events/test.md). The first quest built on them is the library quest, see [docs/quests/library-quest.md](docs/quests/library-quest.md). Map teams set up quests in the game with the compass "Quest-Setup" (`/scriptevent dhsn:library_setup`, `/scriptevent dhsn:awakening_setup`, `/scriptevent dhsn:housing_setup`), see [docs/setup-menu.md](docs/setup-menu.md) and [docs/quests/library-quest-map-guide.md](docs/quests/library-quest-map-guide.md) (German).
 
 The quest "Schaltalgebra" (redstone puzzle room) is described in [docs/quests/schaltalgebra-quest.md](docs/quests/schaltalgebra-quest.md), the quest "Auf Wohnungssuche" (apartment offers in seminar room 209) in [docs/quests/housing-quest.md](docs/quests/housing-quest.md).
+
+## NPC Name Changes
+
+The NPC rename history and corresponding entity identifier changes are documented in [docs/npc-name-changes.md](docs/npc-name-changes.md).
 
 ## Scripts: ECTS
 

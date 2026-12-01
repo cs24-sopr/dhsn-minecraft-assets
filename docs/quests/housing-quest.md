@@ -2,7 +2,7 @@
 
 Source: [behavior_pack/scripts/quests/housing-quest.js](../../behavior_pack/scripts/quests/housing-quest.js) · Setup menu: [housing-quest-map-guide.md](housing-quest-map-guide.md) (German) · Test setup: [test-housing.md](../events/test-housing.md) (German) · Ticket: `#124` · Quest document: Google Doc "Quest_Auf_Wohnungssuche"
 
-A small practical exercise of the study program Immobilienwirtschaft in seminar room 209. The lecturer Prof. Dr. Martina Thönert describes a customer, Leon Weber; the player reads three apartment offers on piles of paper and names the one that fits Leon best.
+A small practical exercise of the study program Immobilienwirtschaft in seminar room 209. The lecturer Prof. Dr. Zaha Hadid describes a customer, Leon Weber; the player reads three apartment offers on piles of paper and names the one that fits Leon best.
 
 The dialog texts are taken word for word from the quest document; only the page breaks, gray hints and a few lines the document does not have (marked in `TEXTS`) are ours. The wrong-answer hint keeps the document's "du", everything else the lecturer says uses "Sie". All chat output is **yellow**.
 
@@ -10,7 +10,7 @@ The dialog texts are taken word for word from the quest document; only the page 
 
 | Step | Player | Script |
 | --- | --- | --- |
-| Enter | walks into seminar room 209 | Only once "Operation Erstsemester" is finished (Frau Sommer's dialog is confirmed). The quest starts (step `intro`), the questlog shows "Auf Wohnungssuche: Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)", and after 15 ticks the lecturer speaks. |
+| Enter | walks into seminar room 209 | Only once "Operation Erstsemester" is finished (Frau Humboldt's dialog is confirmed). The quest starts (step `intro`), the questlog shows "Auf Wohnungssuche: Hilf Leon dabei, ein passendes Zuhause zu finden (Raum 209)", and after 15 ticks the lecturer speaks. |
 | Introduction | reads four pages | Greeting and exercise (adapted when the player chose Immobilienwirtschaft in "Operation Erstsemester"), the customer profile, the task. After the last page the step is `explore`. Closing the dialog early keeps `intro`; a click on the lecturer shows it again. |
 | Offers | right-clicks a pile of paper | Shows offer A, B or C (living space, rooms, cold rent, balcony, transport). The questlog counts the offers seen ("Wohnungsangebote ansehen (2/3)"). Seeing them is not required to answer. The offers open only after the introduction (step `explore`); a click on a pile before that only gives a chat hint, so no offer can block the greeting. |
 | Lecturer | right-clicks the lecturer | "Na, wobei kann ich Ihnen noch weiterhelfen?": show the customer profile again, give an answer, or keep looking. |
@@ -42,7 +42,7 @@ At the top of `housing-quest.js`:
 | Constant | Meaning |
 | --- | --- |
 | `LAYOUT` | The places in the real map (see below). `undefined` until the room exists. Usually not needed: the setup menu saves the places in the world. |
-| `LECTURER_TAG` | `dhsn:housing_lecturer`. Every NPC with this tag is the lecturer (the asset is `dhsn:martina_thoenert`). Set by the setup menu, or `/tag @e[type=dhsn:martina_thoenert,r=5] add dhsn:housing_lecturer`. |
+| `LECTURER_TAG` | `dhsn:housing_lecturer`. Every NPC with this tag is the lecturer (the asset is `dhsn:zaha_hadid`). Set by the setup menu, or `/tag @e[type=dhsn:zaha_hadid,r=5] add dhsn:housing_lecturer`. |
 | `REQUIRE_OPERATION_FRESHMAN` | `true`: the quest needs "Operation Erstsemester" to be finished. The test setup skips it. |
 | `PILE_BLOCKS` | Block types the setup menu accepts as a pile of paper (`dhsn:pile_of_papers_2`, `myname:pile_of_paper`, `myname:papers`). |
 | `ECTS_BY_MISTAKES` | ECTS by wrong answers before solving: `[5, 4, 3]` (**placeholders**, see [docs/Ects.md](../Ects.md)). The last value applies to all further attempts. |

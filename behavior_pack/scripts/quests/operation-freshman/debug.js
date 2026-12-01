@@ -55,7 +55,7 @@ export function registerDebugCommands(event) {
  */
 async function setupQuestEnvironment(player) {
     try {
-        const { sommer, zones } = discoverQuestSetup(player)
+        const { humboldt, zones } = discoverQuestSetup(player)
         if (
             player.dimension.getEntities({ type: 'dhsn:ersti_coach' }).length === 0
         ) {
@@ -63,7 +63,7 @@ async function setupQuestEnvironment(player) {
                 'Bitte mindestens einen Lucas im Testbereich platzieren.'
             )
         }
-        Config.configureQuest(sommer, zones)
+        Config.configureQuest(humboldt, zones)
         resetPersist()
         initializeLucasCleanup()
         player.sendMessage(
@@ -100,7 +100,7 @@ const DEBUG_SCAN_RADIUS = { x: 128, y: 8, z: 128 }
  * Both sign sides are supported. Unloaded chunks in the search box are skipped.
  * Each gold block creates a 1 x 1 x 3 trigger immediately above it.
  * @param {import('@minecraft/server').Player} player Operator defining the search center.
- * @returns {{ sommer: import('./config.js').MrsSommerConfig, zones: import('./quest.js').QuestZone[] }} Validated placements.
+ * @returns {{ humboldt: import('./config.js').MrsHumboldtConfig, zones: import('./quest.js').QuestZone[] }} Validated placements.
  * @throws {Error} If loaded markers are missing, ambiguous, or unreadable.
  */
 function discoverQuestSetup(player) {
@@ -137,7 +137,7 @@ function discoverQuestSetup(player) {
         { includeTypes: ['minecraft:gold_block', ...signTypes] },
         true
     )
-    /** @type {Partial<Record<113 | 114, import('./config.js').MrsSommerSpawn>>} */
+    /** @type {Partial<Record<113 | 114, import('./config.js').MrsHumboldtSpawn>>} */
     const rooms = {}
     /** @type {import('./quest.js').QuestZone[]} */
     const zones = []
@@ -183,7 +183,7 @@ function discoverQuestSetup(player) {
         throw new Error('Im Suchbereich wurden keine Goldblock-Trigger gefunden.')
     }
     return {
-        sommer: {
+        humboldt: {
             dimensionId: dimension.id,
             spawn: { 113: rooms[113], 114: rooms[114] },
         },

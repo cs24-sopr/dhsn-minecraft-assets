@@ -1,19 +1,19 @@
 /**
- * Spawn placement for Frau Sommer in a study office.
- * @typedef {object} MrsSommerSpawn
+ * Spawn placement for Frau Humboldt in a study office.
+ * @typedef {object} MrsHumboldtSpawn
  * @property {import('@minecraft/server').Vector3} position Spawn coordinates.
  * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
  */
 
 /**
- * Room-specific spawn configuration for Frau Sommer.
- * @typedef {object} MrsSommerConfig
- * @property {Record<113 | 114, MrsSommerSpawn>} spawn Placements by study office room.
+ * Room-specific spawn configuration for Frau Humboldt.
+ * @typedef {object} MrsHumboldtConfig
+ * @property {Record<113 | 114, MrsHumboldtSpawn>} spawn Placements by study office room.
  * @property {string} dimensionId Dimension containing both study offices.
  */
 
-/** @type {MrsSommerConfig} */
-export const MRS_SOMMER = {
+/** @type {MrsHumboldtConfig} */
+export const MRS_HUMBOLDT = {
     dimensionId: 'minecraft:overworld',
     spawn: {
         113: {
@@ -38,11 +38,11 @@ export const TRIGGER_ZONES = { zones: [] }
 
 /**
  * Applies discovered debug placements for the current script session.
- * @param {MrsSommerConfig} sommer Discovered office placements.
+ * @param {MrsHumboldtConfig} humboldt Discovered office placements.
  * @param {import('./quest.js').QuestZone[]} zones Discovered entrance volumes.
  * @returns {void}
  */
-export function configureQuest(sommer, zones) {
-    Object.assign(MRS_SOMMER, sommer)
+export function configureQuest(humboldt, zones) {
+    Object.assign(MRS_HUMBOLDT, humboldt)
     TRIGGER_ZONES.zones = zones
 }
