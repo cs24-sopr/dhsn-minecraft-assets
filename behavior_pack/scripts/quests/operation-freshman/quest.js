@@ -76,8 +76,9 @@ async function sequenceInitialLucasDialog(player, lucas, run) {
                 // TODO better error handling
                 const stopWatching = run.onCancel(Utils.cancelLucasWalks)
                 try {
-                    await Utils.walkTo(lucas, player, 2.5, 20 * 20).then((result) =>
-                        result.expect('arrived', 'Lucas did not arrive')
+                    await Utils.walkTo(lucas, player, 2.5, 20 * 20).then(
+                        (result) =>
+                            result.expect('arrived', 'Lucas did not arrive')
                     )
                 } finally {
                     stopWatching()
@@ -116,7 +117,9 @@ async function stepInitialLucasDialog(config, run) {
     try {
         participants = await new Promise((resolve, reject) => {
             unsubscribers.push(
-                run.onCancel(() => reject(new Error('Entrance wait cancelled.')))
+                run.onCancel(() =>
+                    reject(new Error('Entrance wait cancelled.'))
+                )
             )
             /**
              * Claims the first usable zone before any asynchronous dialogue work.
@@ -168,7 +171,11 @@ async function stepInitialLucasDialog(config, run) {
     }
 
     run.check()
-    await sequenceInitialLucasDialog(participants.player, participants.lucas, run)
+    await sequenceInitialLucasDialog(
+        participants.player,
+        participants.lucas,
+        run
+    )
 }
 
 /**
@@ -237,7 +244,7 @@ async function stepCompletedSummerDialog(run) {
 
     /** @type {ItemStack} Personalized student ID reward. */
     const studentId = new ItemStack('dhsn:studierendenausweis', 1)
-    studentId.nameTag = `${name}Studentenausweis von ${name}`
+    studentId.nameTag = `Studentenausweis von ${name}`
 
     const remainder = inventory.addItem(studentId)
     if (remainder) player.dimension.spawnItem(remainder, player.location)

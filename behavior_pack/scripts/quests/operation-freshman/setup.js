@@ -200,7 +200,7 @@ export function openSetupMenu(player) {
                         },
                     ]),
                     { text: 'Eingänge entfernen', run: () => removeEntries(player) },
-                    { text: 'Alles löschen', run: clearSetup },
+                    { text: 'Konfiguration löschen', run: clearSetup },
                     { text: 'Quest starten / zurücksetzen', run: () => startQuest(player) },
                     { text: 'Schließen', run: () => 'close' },
                 ],
