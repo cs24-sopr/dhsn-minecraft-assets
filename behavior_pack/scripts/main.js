@@ -5,6 +5,7 @@ import './smart_board.js'
 import './questlog.js'
 import './volleyball.js'
 import './cracks.js'
+import './toolbox.js' // the toolbox repairs cracks (project#189)
 import './questlog.js'
 import './ects.js'
 import './util/storage.js'

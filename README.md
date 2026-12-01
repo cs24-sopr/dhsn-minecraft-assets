@@ -194,6 +194,8 @@ The quest "Schaltalgebra" (redstone puzzle room) is described in [docs/quests/sc
 
 Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Erstie, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).
 
+The toolbox (`dhsn:toolbox`) repairs cracks (`dhsn:cracks`): the first right-click seals a crack (no more steam), the second removes it. Quests can restrict and follow it, see [docs/toolbox.md](docs/toolbox.md) (German).
+
 ## Scripts: Saved data
 
 Everything the add-on remembers is stored in the world (world dynamic properties, prefix `dhsn:`), once per world because the game is single player. `/scriptevent dhsn:progress` lists it; `/scriptevent dhsn:map_cleanup confirm` deletes all progress and test data before the map is handed out and keeps only the map setup (`*_map_layout` and values registered with `keepOnCleanup`). See the German documentation in [docs/Speicherung.md](docs/Speicherung.md).
