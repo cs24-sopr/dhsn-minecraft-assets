@@ -28,6 +28,9 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
+| Fortschritt „Das große Finale“ | `dhsn:quest_finale` | gelöscht |
+| Testaufbau „Das große Finale“ | `dhsn:finale_test_layout` | gelöscht |
+| Orte von „Das große Finale“ in der fertigen Map | `dhsn:finale_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:finale_setup`) | **bleibt** |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
 | Einstellungen der fertigen Map | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`) | **bleibt** |
