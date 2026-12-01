@@ -1,7 +1,7 @@
 import { system, world } from '@minecraft/server'
 import { questlog } from '../../questlog.js'
 import * as Persist from './persist.js'
-import { showIntroduction } from './dialog.js'
+import { showIntroduction, showLucasHint, showMathTask } from './dialog.js'
 import { QuestRun } from './run.js'
 import {
     hasStudentId,
@@ -12,6 +12,28 @@ import {
 
 /** @type {{ run: QuestRun, task: Promise<void> } | undefined} Single active world run. */
 let activeQuest
+
+/**
+ * Routes Lucas to this quest only while its accepted task is active and unsolved.
+ * Operation Erstsemester uses the same predicate to yield its retry interaction,
+ * independent of listener registration order. This does not inspect its progress.
+ * @param {import('@minecraft/server').Player} player Interacting player.
+ * @returns {boolean} Whether the active Number Chaos run owns Lucas's interaction.
+ * Storage failures are reported and leave other Lucas interactions available.
+ */
+export function canOfferLucasHint(player) {
+    if (!activeQuest || activeQuest.run.cancelled) return false
+    try {
+        return (
+            hasStudentId(player) &&
+            Persist.readIntroResult()?.accepted === true &&
+            !Persist.readTaskResult()?.solved
+        )
+    } catch (error) {
+        console.warn(`[Zahlenchaos hint routing]: ${String(error)}`)
+        return false
+    }
+}
 
 /**
  * Cancels and drains queued interactions, forms, and NPC cleanup before resetting.
@@ -60,6 +82,7 @@ async function runQuest(run) {
     /** @returns {void} Creates or removes the runtime log from the saved checkpoint. */
     function refreshQuestlog() {
         const progress = Persist.readIntroResult()
+        const task = Persist.readTaskResult()
         if (progress && !entry) {
             entry = questlog.createEntry({
                 title: 'Zahlenchaos im Hörsaal',
@@ -69,40 +92,65 @@ async function runQuest(run) {
             questlog.removeEntry(entry)
             entry = undefined
         }
+        if (entry) {
+            const objective = task?.solved
+                ? 'Aufgabe gelöst. Sprich mit Prof. Dr. Albert Brenner.'
+                : progress?.accepted
+                  ? 'Berechne die benötigten Sitzreihen für Professor Brenner (Raum 120).'
+                  : 'Hilf Prof. Dr. Albert Brenner im Hörsaal (Raum 120).'
+            entry.lines = task?.hintUsed
+                ? [objective, 'Hinweis von Lucas genutzt.']
+                : [objective]
+        }
     }
 
     /**
-     * Checks the inventory for a student ID and runs only the introduction.
+     * Checks the student ID and routes Brenner's task or Lucas's hint dialogue.
      * @param {import('@minecraft/server').Player} player Interacting player.
-     * @param {import('@minecraft/server').Entity} professor Target supplied by the interaction.
+     * @param {import('@minecraft/server').Entity} npc Target supplied by the interaction.
      * @returns {Promise<void>} Resolves when the attempt ends and visual state is restored.
      */
-    async function interact(player, professor) {
+    async function interact(player, npc) {
         try {
             run.check()
             if (
                 !player.isValid ||
-                !professor.isValid ||
-                player.dimension.id !== professor.dimension.id
+                !npc.isValid ||
+                player.dimension.id !== npc.dimension.id
             ) return
             if (!hasStudentId(player)) {
                 player.sendMessage('§eBring bitte deinen Studentenausweis mit.')
                 return
             }
-            if (Persist.readIntroResult()?.accepted) {
-                player.sendMessage('§eDu hast Professor Brenner bereits deine Hilfe zugesagt.')
+            if (npc.typeId === 'dhsn:ersti_coach') {
+                if (canOfferLucasHint(player)) await showLucasHint(player, run)
+                run.check()
+                refreshQuestlog()
+                return
+            }
+            if (Persist.readTaskResult()?.solved) {
+                player.sendMessage('§eDu hast Professor Brenners Aufgabe bereits gelöst.')
                 return
             }
 
-            talkingProfessorId = professor.id
-            await withProfessorFacingPlayer(player, professor, async () => {
+            talkingProfessorId = npc.id
+            await withProfessorFacingPlayer(player, npc, async () => {
                 run.check()
                 // Save the initial page before creating its questlog entry.
                 if (!Persist.readIntroResult()) {
                     Persist.writeIntroResult({ page: 0, accepted: false })
                 }
                 refreshQuestlog()
-                await showIntroduction(player, run)
+                if (!Persist.readIntroResult()?.accepted) {
+                    await showIntroduction(player, run)
+                    // Allow the closed introduction screen to leave before the next form.
+                    await system.waitTicks(1)
+                }
+                run.check()
+                refreshQuestlog()
+                if (Persist.readIntroResult()?.accepted) {
+                    await showMathTask(player, run)
+                }
             })
             run.check()
             refreshQuestlog()
@@ -119,12 +167,18 @@ async function runQuest(run) {
     }
 
     /**
-     * Cancels the NPC screen and claims the lock before deferring writable work.
+     * Routes existing Brenner/Lucas NPCs and claims one shared attempt lock.
      * @param {import('@minecraft/server').PlayerInteractWithEntityBeforeEvent} event Interaction.
      * @returns {void}
      */
-    function onProfessorInteraction(event) {
-        if (event.target.typeId !== PROFESSOR_TYPE) return
+    function onNpcInteraction(event) {
+        if (event.cancel || run.cancelled) return
+        if (event.target.typeId !== PROFESSOR_TYPE) {
+            if (
+                event.target.typeId !== 'dhsn:ersti_coach' ||
+                !canOfferLucasHint(event.player)
+            ) return
+        }
         event.cancel = true
         if (run.cancelled || attempt) return
         const { player, target } = event
@@ -166,11 +220,11 @@ async function runQuest(run) {
             }
         }
         world.beforeEvents.playerInteractWithEntity.subscribe(
-            onProfessorInteraction
+            onNpcInteraction
         )
         cleanup.push(() =>
             world.beforeEvents.playerInteractWithEntity.unsubscribe(
-                onProfessorInteraction
+                onNpcInteraction
             )
         )
         await new Promise((resolve) => {

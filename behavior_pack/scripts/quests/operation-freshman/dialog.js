@@ -8,6 +8,7 @@ import {
 
 import * as Persist from './persist.js'
 import * as Utils from './utils.js'
+import { canOfferLucasHint } from '../number-chaos/quest.js'
 
 /**
  * German dropdown label and its persistent course identifier.
@@ -192,6 +193,7 @@ export async function completedLucasDialog() {
      */
     function onLucasInteraction(event) {
         if (event.target.typeId !== 'dhsn:ersti_coach') return
+        if (event.cancel || canOfferLucasHint(event.player)) return
         event.cancel = true
         if (event.target.id !== Persist.readSelectedLucasId()) return
         if (!waiting || retryActive || retryError) return

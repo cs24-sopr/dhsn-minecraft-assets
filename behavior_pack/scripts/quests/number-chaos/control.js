@@ -17,8 +17,8 @@ export function resumeQuest() {
 }
 
 /**
- * Stops all old work before clearing only this quest's phase 1 checkpoint.
- * The existing professor and prerequisite progress remain unchanged.
+ * Stops all old work before clearing this quest's introduction, task, and hint usage.
+ * Existing NPCs and other quest progress remain unchanged.
  * @param {import('@minecraft/server').Player} player Builder requesting reset.
  * @returns {Promise<void>} Resolves after the new interaction run is armed.
  * @throws {Error} If reset overlaps another reset, the player leaves, or storage fails.

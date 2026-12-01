@@ -26,6 +26,7 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (per Befehlsblock gesetzt) | **bleibt** |
 | Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
 | Phase 1 „Zahlenchaos im Hörsaal“: Dialogseite und Zusage | `dhsn:number_chaos_intro_dialog` | gelöscht |
+| Phase 2 „Zahlenchaos im Hörsaal“: Aufgabenseite, Lucas-Hinweis und richtige Lösung | `dhsn:number_chaos_task_dialog` | gelöscht |
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
@@ -35,7 +36,9 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 
 Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte der fertigen Map setzt man am einfachsten mit einem Setup-Menü (Kompass „Quest-Setup“, siehe [setup-menu.md](setup-menu.md)).
 
-„Zahlenchaos im Hörsaal“ speichert `{ page, accepted }` als JSON in `dhsn:number_chaos_intro_dialog`, einmal pro Welt. Schließen bewahrt die Dialogseite, Ablehnen löscht den Einleitungsstand und Zusagen setzt `accepted: true` als Übergang zu Phase 2. Die Zusage ist noch kein Abschluss der gesamten Quest. Das Setup-Menü (`/scriptevent dhsn:number_chaos_setup`) setzt ausschließlich diesen Fortschritt zurück, nachdem laufende Dialoge beendet wurden. Es gibt keine Ortswerte oder Spieler-Schlüssel für diese Quest; der vorhandene Brenner-NPC wird direkt angesprochen. Die Entity-Property `dhsn:number_chaos_talking` steuert ausschließlich seine Darstellung, enthält keinen Quest-Fortschritt und wird nach dem Dialog beziehungsweise beim Laden zurückgesetzt. Siehe [Einrichtungsanleitung](quests/number-chaos-map-guide.md).
+„Zahlenchaos im Hörsaal“ speichert `{ page, accepted }` als JSON in `dhsn:number_chaos_intro_dialog`, einmal pro Welt. Schließen bewahrt die Dialogseite, Ablehnen löscht den Einleitungsstand und Zusagen setzt `accepted: true` als Übergang zu Phase 2. Deren Weltwert `dhsn:number_chaos_task_dialog` enthält `{ page, hintUsed, solved }`. Ein vorhandener Ausweis im Inventar ist die einzige Voraussetzung; Erstsemester-Checkpoints werden nicht geprüft. Nur die ausdrücklich angeforderte Lucas-Hilfe setzt `hintUsed: true`; dieser Wert bleibt bei erneuten Versuchen und Reloads erhalten. Nur eine korrekt eingereichte Antwort setzt `solved: true`. Das ist der Übergang zu Phase 3 und noch kein Gesamtabschluss oder eine Belohnungsvergabe.
+
+Das Setup-Menü (`/scriptevent dhsn:number_chaos_setup`) setzt ausschließlich diese beiden Fortschrittswerte zurück, nachdem laufende Dialoge beendet wurden. Es gibt keine Ortswerte oder Spieler-Schlüssel für diese Quest; vorhandene Brenner- und Lucas-NPCs werden direkt angesprochen. Die Entity-Property `dhsn:number_chaos_talking` steuert ausschließlich Brenners Darstellung, enthält keinen Quest-Fortschritt und wird nach dem Dialog beziehungsweise beim Laden zurückgesetzt. Siehe [Einrichtungsanleitung](quests/number-chaos-map-guide.md).
 
 **Einzige Ausnahme, am Spieler gespeichert:** `dhsn:setup_menu_last`, welches Setup-Menü der Kompass dieses Spielers zuletzt geöffnet hat. So können mehrere Spieler gleichzeitig verschiedene Quests einrichten. Die Orte selbst liegen weiter in der Welt. `dhsn:progress` und `dhsn:map_cleanup` sehen diesen Wert nicht.
 
