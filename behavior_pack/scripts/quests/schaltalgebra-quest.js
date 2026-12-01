@@ -40,9 +40,9 @@ import { keepOnCleanup, parseJson, takeOverPerPlayerValue } from "../util/storag
  */
 
 // The real positions in the map. In the finished map they are set in the game with the setup menu instead:
-//   /scriptevent dhsn:schaltalgebra_setup   (compass "Quest-Setup", see quests/schaltalgebra-setup.js)
+//   /scriptevent dhsn:switching_algebra_setup   (compass "Quest-Setup", see quests/schaltalgebra-setup.js)
 // Undefined until the building team has built the rooms (project#174). The test setup
-// (dhsn:quest_test_schaltalgebra) only builds rooms; their places are set with the setup menu as well.
+// (dhsn:quest_test_switching_algebra) only builds rooms; their places are set with the setup menu as well.
 // Order of precedence: the setup menu, then this constant.
 /** @type {Layout | undefined} */
 const LAYOUT = undefined;
@@ -95,10 +95,10 @@ const OLD_LAMP_BASE_PROPERTY = "dhsn:schaltalgebra_lamp_base";
 const OLD_TEST_LAYOUT_PROPERTY = "dhsn:schaltalgebra_test_layout";
 const MAP_LAYOUT_PROPERTY = "dhsn:schaltalgebra_map_layout";
 
-const RESET_COMMAND = "dhsn:quest_reset_schaltalgebra";
-const STATE_COMMAND = "dhsn:quest_schaltalgebra_state";
-const SOLVE_COMMAND = "dhsn:quest_schaltalgebra_solve";
-const TEST_CLEAR_COMMAND = "dhsn:quest_test_schaltalgebra_clear";
+const RESET_COMMAND = "dhsn:quest_reset_switching_algebra";
+const STATE_COMMAND = "dhsn:quest_switching_algebra_state";
+const SOLVE_COMMAND = "dhsn:quest_switching_algebra_solve";
+const TEST_CLEAR_COMMAND = "dhsn:quest_test_switching_algebra_clear";
 // Values the setup menu saves (dhsn:schaltalgebra_map_layout) and their names in the menu. The layout is
 // complete when all of them are set. Earlier versions set the same values with command blocks
 // (dhsn:schaltalgebra_set); such values keep working.
@@ -726,7 +726,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
             const status = state ? `${state.status}${state.status === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}` : "nicht begonnen";
             const lamp = isStartLampOn();
             chat(player, `Schaltalgebra: ${status}, Lampe im Hochschulraum: ${lamp === undefined ? "nicht geladen" : lamp ? "an" : "aus"}`);
-            chat(player, `Layout: ${getSchaltalgebraLayoutSource() ?? "fehlt (Setup-Menü /scriptevent dhsn:schaltalgebra_setup oder LAYOUT im Code)"}`);
+            chat(player, `Layout: ${getSchaltalgebraLayoutSource() ?? "fehlt (Setup-Menü /scriptevent dhsn:switching_algebra_setup oder LAYOUT im Code)"}`);
             break;
         }
         case SOLVE_COMMAND:

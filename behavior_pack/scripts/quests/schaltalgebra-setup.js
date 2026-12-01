@@ -12,14 +12,14 @@ import {
 
 // Setup menu for the quest "Schaltalgebra": the places of the real map (lecture room and puzzle room) are
 // entered in the game instead of in the code, like the setup menus of the library and "Das Erwachen".
-//   /scriptevent dhsn:schaltalgebra_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking
+//   /scriptevent dhsn:switching_algebra_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking
 //                                           the compass opens the menu opened last, sneaking + right-click
 //                                           offers all quests.
 // The values are saved in the world (dhsn:schaltalgebra_map_layout, see setSchaltalgebraMapValues in the quest).
 // The general parts (compass, forms, positions, boxes) are shared: util/setup-menu.js.
 // Documentation: docs/quests/schaltalgebra-quest-map-guide.md
 
-const SETUP_COMMAND = "dhsn:schaltalgebra_setup";
+const SETUP_COMMAND = "dhsn:switching_algebra_setup";
 
 // The puzzle room from two corner blocks at floor level: 1 block below the feet (the floor) and 4 blocks
 // above them, so jumping does not count as leaving.

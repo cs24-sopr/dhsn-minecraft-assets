@@ -18,7 +18,7 @@ Der Testaufbau **baut nur die Räume**. Wo Knöpfe, Lampen, Hebel und Ankunftspu
 2. Ausführen:
 
    ```text
-   /scriptevent dhsn:quest_test_schaltalgebra
+   /scriptevent dhsn:quest_test_switching_algebra
    ```
 
 3. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert:
@@ -40,7 +40,7 @@ Die Positionen der Ersatz-Schaltung (Hebel und Sockel) stehen in der Welt (`dhsn
 
 ## Orte mit dem Setup-Menü setzen
 
-Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick → „Schaltalgebra“, oder `/scriptevent dhsn:schaltalgebra_setup`). „Ansehen“ heißt: erst den Block anschauen, dann das Menü öffnen. Ausführlich: [Anleitung für das Map-Team](../quests/schaltalgebra-quest-map-guide.md#3-orte-setzen).
+Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick → „Schaltalgebra“, oder `/scriptevent dhsn:switching_algebra_setup`). „Ansehen“ heißt: erst den Block anschauen, dann das Menü öffnen. Ausführlich: [Anleitung für das Map-Team](../quests/schaltalgebra-quest-map-guide.md#3-orte-setzen).
 
 | Knopf im Menü | Im Testaufbau |
 | --- | --- |
@@ -68,12 +68,12 @@ Die Quest merkt davon nichts. Sie prüft nur, ob die Ziel-Lampe leuchtet, genau 
 
 | Befehl | Wirkung |
 | --- | --- |
-| `/scriptevent dhsn:quest_test_schaltalgebra` | Baut den Testaufbau an der aktuellen Position (neu) auf und gibt den Kompass. Setzt keine Orte. |
-| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Schaltet die Ersatz-Schaltung ab. Die Blöcke und die Orte aus dem Setup-Menü bleiben (Orte löschen: im Menü „Alles löschen“). |
-| `/scriptevent dhsn:schaltalgebra_setup` | Kompass und Setup-Menü der Schaltalgebra. |
-| `/scriptevent dhsn:quest_reset_schaltalgebra` | Setzt den Quest-Stand zurück (einmal pro Welt), Lampe im Hochschulraum aus. |
-| `/scriptevent dhsn:quest_schaltalgebra_state` | Stand im Chat. |
-| `/scriptevent dhsn:quest_schaltalgebra_solve` | Löst das Rätsel ohne Schaltung. |
+| `/scriptevent dhsn:quest_test_switching_algebra` | Baut den Testaufbau an der aktuellen Position (neu) auf und gibt den Kompass. Setzt keine Orte. |
+| `/scriptevent dhsn:quest_test_switching_algebra_clear` | Schaltet die Ersatz-Schaltung ab. Die Blöcke und die Orte aus dem Setup-Menü bleiben (Orte löschen: im Menü „Alles löschen“). |
+| `/scriptevent dhsn:switching_algebra_setup` | Kompass und Setup-Menü der Schaltalgebra. |
+| `/scriptevent dhsn:quest_reset_switching_algebra` | Setzt den Quest-Stand zurück (einmal pro Welt), Lampe im Hochschulraum aus. |
+| `/scriptevent dhsn:quest_switching_algebra_state` | Stand im Chat. |
+| `/scriptevent dhsn:quest_switching_algebra_solve` | Löst das Rätsel ohne Schaltung. |
 | `/give @s dhsn:studierendenausweis` | Studierendenausweis ohne Kiste, z. B. nach `/clear`. |
 
 ## Zurücksetzen
@@ -82,8 +82,8 @@ Kompletter Neustart:
 
 ```text
 /clear
-/scriptevent dhsn:quest_reset_schaltalgebra
-/scriptevent dhsn:quest_test_schaltalgebra
+/scriptevent dhsn:quest_reset_switching_algebra
+/scriptevent dhsn:quest_test_switching_algebra
 ```
 
 Danach im Setup-Menü **Alles löschen** und alle Orte neu setzen. An derselben Stelle neu aufgebaut, stimmen die alten Orte noch; „Aufbau prüfen“ zeigt es.

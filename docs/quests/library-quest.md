@@ -392,7 +392,7 @@ If you moved between two runs, the old floor and shelves stay where they were. T
 
 ## Known limitations
 
-- **Not tested in game yet:** the whole rework (random books, one book per shelf, leaving the library, challenge, highscore sign, yellow chat, the test setup). In particular, whether the own bookshelves react to clicks in **adventure mode** is unconfirmed.
+- **Tested in game** (30.11.2026): the whole rework (random books, one book per shelf, leaving the library, challenge, highscore sign, yellow chat, the test setup), also in **adventure mode**.
 - **Pause counts:** the challenge clock uses real time (`Date.now()`), so pausing the game counts towards the time.
 - **Shared questlog:** the questlog shows the same entries to every player. With several players online, each entry carries the player's name in its title. A questlog per player would be a change in `questlog.js` (#105).
 - **Librarian editing:** right-clicking any librarian opens the quest dialog instead of the NPC editor, also in creative mode. She can only be edited with commands.

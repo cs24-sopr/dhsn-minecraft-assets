@@ -133,7 +133,7 @@ Checked without the game: `node --check`, `tsc` against `@minecraft/server` 2.10
 
 ## Known limitations
 
-- **Not tested in game yet.** To check first: the cancelled click on a server really stops `server.js` (the custom component `onPlayerInteract`); Lucas follows the player through doors and over stairs; the form with a label above the check boxes is readable.
+- **Tested in game** (30.11.2026): the whole flow, including the cancelled server clicks (`server.js` does not switch), Lucas following through doors and over stairs, the phishing form with the mail above the check boxes, the name tag „Lucas (mit c)“ and the tools in the setup menu.
 - **Single player:** progress, Lovelace and Lucas exist once per world. Lucas follows the first player.
 - **Lovelace not loaded:** if her place is in an unloaded area, she is moved as soon as it is loaded.
 - **Placeholders:** ECTS amounts; texts not in the description (marked in `TEXTS`).

@@ -49,7 +49,7 @@ Ein Skript kann kein eigenes Textfeld im HUD beschreiben. Der Umweg geht über d
 
 Einstellbar in `hud_screen.json` → `ects_label`: Position (`offset`, derzeit 52 Pixel über dem unteren Rand), Farbe (`color`).
 
-**Hinweis:** Diese Technik stammt aus dem [Bedrock-Wiki (Preserve Title Texts)](https://wiki.bedrock.dev/json-ui/preserve-title-texts). Das Ausblenden der Titel mit Vorsilbe ist aus dem Wiki-Beispiel für das Ausblenden eines bestimmten Titels abgeleitet und noch nicht im Spiel geprüft. JSON-UI ist schlecht dokumentiert, und Mojang will es langfristig ersetzen.
+**Hinweis:** Diese Technik stammt aus dem [Bedrock-Wiki (Preserve Title Texts)](https://wiki.bedrock.dev/json-ui/preserve-title-texts). Das Ausblenden der Titel mit Vorsilbe ist aus dem Wiki-Beispiel für das Ausblenden eines bestimmten Titels abgeleitet und im Spiel geprüft (30.11.2026). JSON-UI ist schlecht dokumentiert, und Mojang will es langfristig ersetzen.
 
 ## Für Quests: ECTS vergeben
 
@@ -115,10 +115,9 @@ Testumgebung: flache Welt, Abenteuermodus, Cheats an, DHSN Behavior und Resource
 | In der Bibliotheks-Quest die Bibliothek verlassen | „Halt!“ mit Countdown wie bisher; das Textfeld an der XP-Leiste bleibt |
 | Befehlsblock mit `scriptevent dhsn:ects_add 2` | +2 ECTS |
 
-**Zuerst prüfen:** ob das Textfeld überhaupt erscheint und ob `ects:…` **nicht** in der Bildschirmmitte aufblitzt. Falls doch, ist das Ausblenden in `hud_screen.json` anzupassen. Die Punkte an der Level-Zahl funktionieren unabhängig davon.
+**Im Spiel geprüft** (30.11.2026): Das Textfeld erscheint, und `ects:…` blitzt nicht in der Bildschirmmitte auf. Sollte es nach einem Update doch auftauchen, ist das Ausblenden in `hud_screen.json` anzupassen.
 
 ## Bekannte Grenzen
 
-- **Textfeld noch ungetestet:** Das HUD-Textfeld und das Ausblenden der `ects:`-Titel sind noch nicht im Spiel geprüft (siehe oben).
 - **Titel überschreiben sich:** Kommt eine ECTS-Änderung genau während eines anderen Titels (z. B. des Countdowns „Halt!“), ersetzt der unsichtbare ECTS-Titel diesen kurz. Im normalen Spiel ist das selten.
 - **Kreativmodus:** Dort gibt es keine XP-Leiste, also auch keine Level-Zahl. Das Textfeld bleibt.

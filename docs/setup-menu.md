@@ -11,7 +11,7 @@ Vorhandene Menüs:
 | Das Erwachen | `/scriptevent dhsn:awakening_setup` | `quests/awakening-setup.js` | [awakening-quest-map-guide.md](quests/awakening-quest-map-guide.md) |
 | Bibliothek | `/scriptevent dhsn:library_setup` | `quests/library-setup.js` | [library-quest-map-guide.md](quests/library-quest-map-guide.md) |
 | Auf Wohnungssuche | `/scriptevent dhsn:housing_setup` | `quests/housing-setup.js` | [housing-quest-map-guide.md](quests/housing-quest-map-guide.md) |
-| Schaltalgebra | `/scriptevent dhsn:schaltalgebra_setup` | `quests/schaltalgebra-setup.js` | [schaltalgebra-quest-map-guide.md](quests/schaltalgebra-quest-map-guide.md) |
+| Schaltalgebra | `/scriptevent dhsn:switching_algebra_setup` | `quests/schaltalgebra-setup.js` | [schaltalgebra-quest-map-guide.md](quests/schaltalgebra-quest-map-guide.md) |
 | Gefahr aus dem Netz | `/scriptevent dhsn:net_threat_setup` | `quests/net-threat-setup.js` | [net-threat-quest-map-guide.md](quests/net-threat-quest-map-guide.md) |
 
 ## Ein Kompass für alle Quests

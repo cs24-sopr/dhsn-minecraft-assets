@@ -81,7 +81,7 @@ At the top of `schaltalgebra-quest.js`:
 In the finished map, the positions are set **in the game with the setup menu** (compass "Quest-Setup"), like for the library and "Das Erwachen". Nothing has to be written into the code. Step-by-step guide for the map team: [schaltalgebra-quest-map-guide.md](schaltalgebra-quest-map-guide.md) (German).
 
 ```text
-/scriptevent dhsn:schaltalgebra_setup
+/scriptevent dhsn:switching_algebra_setup
 ```
 
 | Button | What is saved |
@@ -93,7 +93,7 @@ In the finished map, the positions are set **in the game with the setup menu** (
 | Rätselraum: Ecke 1 / Ecke 2 (am Boden) | the blocks the player stands in, at two opposite corners on floor level; the area reaches 1 block below the feet (floor) and 4 blocks above them |
 | Rätselraum: Rückkehr-Knopf, Ziel-Lampe, Hebel 1–4 (ansehen) | the blocks the player looks at (button, redstone lamp, levers) |
 | Aufbau prüfen | lists what is missing and checks the saved places: the right block types, no lever twice, everything of the puzzle room inside its area and the lecture room points outside |
-| Quest-Stand zurücksetzen | like `/scriptevent dhsn:quest_reset_schaltalgebra` |
+| Quest-Stand zurücksetzen | like `/scriptevent dhsn:quest_reset_switching_algebra` |
 | Alles löschen | deletes all values of the menu; a lit lamp in the lecture room is switched off |
 
 - **Saved in the world** as `dhsn:schaltalgebra_map_layout`; it travels with the map file and survives `/scriptevent dhsn:map_cleanup`. As soon as all 11 values are set, the quest is active.
@@ -127,16 +127,18 @@ The questlog entry is derived from the saved state and the player's position: sh
 
 | Command | Effect |
 | --- | --- |
-| `/scriptevent dhsn:quest_reset_schaltalgebra` | Resets the quest progress (once per world) and switches the lamp in the lecture room off. |
-| `/scriptevent dhsn:quest_schaltalgebra_state` | Status and lamp in the chat. |
-| `/scriptevent dhsn:quest_schaltalgebra_solve` | Solves the puzzle without a circuit (testing). |
-| `/scriptevent dhsn:quest_test_schaltalgebra` | Test setup, see [test-schaltalgebra.md](../events/test-schaltalgebra.md). |
-| `/scriptevent dhsn:quest_test_schaltalgebra_clear` | Switches the substitute circuit of the test setup off. The places of the setup menu stay. |
-| `/scriptevent dhsn:schaltalgebra_setup` | Gives the compass "Quest-Setup" and opens the setup menu of the quest (finished map). |
+| `/scriptevent dhsn:quest_reset_switching_algebra` | Resets the quest progress (once per world) and switches the lamp in the lecture room off. |
+| `/scriptevent dhsn:quest_switching_algebra_state` | Status and lamp in the chat. |
+| `/scriptevent dhsn:quest_switching_algebra_solve` | Solves the puzzle without a circuit (testing). |
+| `/scriptevent dhsn:quest_test_switching_algebra` | Test setup, see [test-schaltalgebra.md](../events/test-schaltalgebra.md). |
+| `/scriptevent dhsn:quest_test_switching_algebra_clear` | Switches the substitute circuit of the test setup off. The places of the setup menu stay. |
+| `/scriptevent dhsn:switching_algebra_setup` | Gives the compass "Quest-Setup" and opens the setup menu of the quest (finished map). |
+
+Until 02.12.2026 these commands had German names (`dhsn:schaltalgebra_setup`, `dhsn:quest_reset_schaltalgebra`, `dhsn:quest_schaltalgebra_state`, `dhsn:quest_schaltalgebra_solve`, `dhsn:quest_test_schaltalgebra`, `dhsn:quest_test_schaltalgebra_clear`). The old names no longer work. Saved data keeps its keys (`dhsn:quest_schaltalgebra`, `dhsn:schaltalgebra_map_layout`, …), so nothing is lost.
 
 ## Testing
 
-Test environment: flat world, adventure mode, cheats on, DHSN packs active, content log on. Run `/scriptevent dhsn:quest_test_schaltalgebra`, then set all places with the setup menu (compass, see [test-schaltalgebra.md](../events/test-schaltalgebra.md#orte-mit-dem-setup-menü-setzen)) and run "Aufbau prüfen". Then follow the playtest checklist in the plan (`notizen/schaltalgebra/plan_schaltalgebra.md`, not in the repository) or these steps:
+Test environment: flat world, adventure mode, cheats on, DHSN packs active, content log on. Run `/scriptevent dhsn:quest_test_switching_algebra`, then set all places with the setup menu (compass, see [test-schaltalgebra.md](../events/test-schaltalgebra.md#orte-mit-dem-setup-menü-setzen)) and run "Aufbau prüfen". Then follow the playtest checklist in the plan (`notizen/schaltalgebra/plan_schaltalgebra.md`, not in the repository) or these steps:
 
 1. Press the button on the lamp without a student ID: hint, no teleport.
 2. Take the student ID from the chest in the corner of the lecture room (or `/give @s dhsn:studierendenausweis`), press again: the lamp lights briefly, fade, teleport; questlog entry.
@@ -145,13 +147,13 @@ Test environment: flat world, adventure mode, cheats on, DHSN packs active, cont
 5. Go back, set the test solution (shown on a sign): the target lamp lights, chat message, ECTS, questlog line green.
 6. Return: the lamp in the lecture room stays lit; also after `/reload` and after reopening the world.
 7. Solve again: no more ECTS.
-8. `/scriptevent dhsn:quest_reset_schaltalgebra`: quest open again, lamp off.
+8. `/scriptevent dhsn:quest_reset_switching_algebra`: quest open again, lamp off.
 
 ## Known limitations
 
-- **Not tested in game yet.** Checked with `node --check`, `tsc` and a logic test with a mocked `@minecraft/server`.
+- **Tested in game** (30.11.2026), including the setup menu and the test setup; before that checked with `node --check`, `tsc` and a logic test with a mocked `@minecraft/server`.
 - **Very fast solution:** a player who lights the target lamp within the first ~0.5 s after arriving is taken as "lit from before" (the first check only records the lamp). Switching one lever off and on again counts then.
-- **Lever reset:** whether a lever switched by script (`setPermutation`) updates the circuit has to be checked in game. If not, the reset has no visible effect and the player switches the levers themselves; a lamp that stays lit from before still does not count as a solution.
+- **Lever reset:** the levers are switched off by script (`setPermutation`) on arrival. A lamp that stays lit from before does not count as a solution.
 - **Rooms not built yet:** until `project#174` is done, the quest only works with the test setup (its places set with the setup menu).
 - **Single player:** progress, lamp and puzzle room exist once per world. With several players, whoever solves the puzzle solves it for the world, and an arriving player switches the levers off for everyone.
 - **Placeholders:** texts and ECTS amount.

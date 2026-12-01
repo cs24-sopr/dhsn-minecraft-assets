@@ -30,7 +30,7 @@ Die Map läuft im **Abenteuermodus**, beide Räume müssen in **einer Dimension*
 ## 2. Menü öffnen
 
 ```text
-/scriptevent dhsn:schaltalgebra_setup
+/scriptevent dhsn:switching_algebra_setup
 ```
 
 Du bekommst einen **Kompass „Quest-Setup“**, und das Menü der Schaltalgebra öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet wieder das Menü, das du zuletzt geöffnet hast. Derselbe Kompass dient auch der [Bibliothek](library-quest-map-guide.md), „[Das Erwachen](awakening-quest-map-guide.md)“, „[Auf Wohnungssuche](housing-quest-map-guide.md)“ und „[Gefahr aus dem Netz](net-threat-quest-map-guide.md)“: Mit **Schleichen + Rechtsklick** wählst du die Quest. Mehrere können gleichzeitig einrichten: Jeder Kompass merkt sich sein eigenes Menü, die gesetzten Orte gelten für alle. Jeder Klick speichert sofort; danach schließt sich das Menü, das Ergebnis steht gelb im Chat. Oben im Menü stehen die Punkte, die noch fehlen (✘), darunter die erledigten (✔). Für den nächsten Punkt den Kompass wieder benutzen.
@@ -63,7 +63,7 @@ Regeln:
 
 Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Quest-Stand zurücksetzen** und **Aufbau prüfen**. Ein Studierendenausweis: `/give @s dhsn:studierendenausweis`.
 
-**Ohne fertige Map üben** (z. B. in einer flachen Testwelt): `/scriptevent dhsn:quest_test_schaltalgebra` baut beide Räume mit einer Ersatz-Schaltung und gibt den Kompass. Die Orte setzt du dort genauso mit dem Menü wie in der echten Map. Details: [test-schaltalgebra.md](../events/test-schaltalgebra.md).
+**Ohne fertige Map üben** (z. B. in einer flachen Testwelt): `/scriptevent dhsn:quest_test_switching_algebra` baut beide Räume mit einer Ersatz-Schaltung und gibt den Kompass. Die Orte setzt du dort genauso mit dem Menü wie in der echten Map. Details: [test-schaltalgebra.md](../events/test-schaltalgebra.md).
 
 | # | Prüfen | Erwartung |
 | --- | --- | --- |
@@ -74,17 +74,17 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | 5 | Richtige Hebelstellung | Ziel-Lampe leuchtet, Meldung, ECTS, Questlog grün. |
 | 6 | Zurück in den Hochschulraum | Die Lampe leuchtet dauerhaft, auch nach Neustart der Welt. |
 
-Abkürzungen (brauchen Cheats): `dhsn:quest_schaltalgebra_state` zeigt den Stand, die Lampe und woher das Layout kommt; `dhsn:quest_reset_schaltalgebra` setzt zurück; `dhsn:quest_schaltalgebra_solve` löst ohne Schaltung.
+Abkürzungen (brauchen Cheats): `dhsn:quest_switching_algebra_state` zeigt den Stand, die Lampe und woher das Layout kommt; `dhsn:quest_reset_switching_algebra` setzt zurück; `dhsn:quest_switching_algebra_solve` löst ohne Schaltung.
 
 ## 5. Testaufbau nicht mitliefern
 
-Der Befehl `dhsn:quest_test_schaltalgebra` **baut Test-Räume** und überschreibt dabei alle Blöcke an der Stelle, an der man steht. Orte setzt er nicht. In der echten Map darf er nie laufen. Lösch dafür `behavior_pack/scripts/events/test-schaltalgebra.js` und die Import-Zeile dazu in `behavior_pack/scripts/main.js`. Lief er doch: `/scriptevent dhsn:quest_test_schaltalgebra_clear` schaltet die Ersatz-Schaltung ab; die zerstörten Blöcke muss das Bau-Team wiederherstellen.
+Der Befehl `dhsn:quest_test_switching_algebra` **baut Test-Räume** und überschreibt dabei alle Blöcke an der Stelle, an der man steht. Orte setzt er nicht. In der echten Map darf er nie laufen. Lösch dafür `behavior_pack/scripts/events/test-schaltalgebra.js` und die Import-Zeile dazu in `behavior_pack/scripts/main.js`. Lief er doch: `/scriptevent dhsn:quest_test_switching_algebra_clear` schaltet die Ersatz-Schaltung ab; die zerstörten Blöcke muss das Bau-Team wiederherstellen.
 
 Das Setup-Menü darf bleiben. Du kannst `quests/schaltalgebra-setup.js` samt Import auch löschen, wenn alles fertig ist; die gespeicherten Orte gelten weiter.
 
 ## 6. Map sauber ausliefern
 
-1. Stand zurücksetzen: `/scriptevent dhsn:quest_reset_schaltalgebra` (die Lampe geht aus, der Bodenblock kommt zurück).
+1. Stand zurücksetzen: `/scriptevent dhsn:quest_reset_switching_algebra` (die Lampe geht aus, der Bodenblock kommt zurück).
 2. Alles andere Gespeicherte (Fortschritt, Testdaten) löschen, die Orte aus dem Menü bleiben: `/scriptevent dhsn:map_cleanup confirm`.
 3. Prüfen: `/scriptevent dhsn:progress` zeigt `dhsn:schaltalgebra_map_layout`, das Menü zeigt kein ✘ und als Quelle „Setup-Menü“.
 4. Welt neu betreten. Wenn möglich: frische Kopie der Map als neuer Spieler öffnen und die Quest einmal durchspielen.
@@ -101,7 +101,7 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Zählt schon beim Betreten als gelöst | Die Schaltung lässt die Ziel-Lampe bei allen Hebeln aus leuchten. Schaltung prüfen. |
 | Questlog bleibt nach dem Lösen grün / verschwindet nicht | Rätselraum-Bereich falsch; Ecken neu setzen. |
 | Lampe im Hochschulraum bleibt nach dem Lösen aus | Der Bereich war nicht geladen; sie geht an, sobald man in der Nähe ist. Sonst „Aufbau prüfen“. |
-| Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Schaltalgebra“ wählen, oder den Befehl `dhsn:schaltalgebra_setup` nutzen. |
+| Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Schaltalgebra“ wählen, oder den Befehl `dhsn:switching_algebra_setup` nutzen. |
 | Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Näher hingehen und den Knopf erneut wählen. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
 
 ## 8. Was noch Platzhalter ist

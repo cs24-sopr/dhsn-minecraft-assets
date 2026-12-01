@@ -23,7 +23,7 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Quest-Fortschritt | `dhsn:quest_library`, `dhsn:ects`, `dhsn:quest_schaltalgebra` | gelöscht |
 | Redstone-Block unter der Schaltalgebra-Lampe: Ort und ursprünglicher Block | `dhsn:schaltalgebra_lamp_power` | **bleibt** (gehört zur Map, per `keepOnCleanup`) |
 | Testaufbau der Schaltalgebra (Ersatz-Schaltung; `dhsn:schaltalgebra_test_layout` nur aus älteren Versionen) | `dhsn:schaltalgebra_test_substitute`, `dhsn:schaltalgebra_test_layout` | gelöscht |
-| Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:schaltalgebra_setup`) | **bleibt** |
+| Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:switching_algebra_setup`) | **bleibt** |
 | Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |

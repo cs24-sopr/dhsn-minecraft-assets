@@ -5,7 +5,7 @@ import { giveSetupCompass } from "../util/setup-menu.js";
 // Test setup for the quest "Schaltalgebra" (see quests/schaltalgebra-quest.js), until the building
 // team has built the real rooms (project#174). Stand on flat ground (best: flat world, adventure
 // mode, cheats on) with about 26 blocks free to the east and run
-//   /scriptevent dhsn:quest_test_schaltalgebra
+//   /scriptevent dhsn:quest_test_switching_algebra
 // It builds, from the player towards the east (+X):
 // - a lecture room with a redstone lamp and a stone button on top, and a chest with the student ID,
 // - a closed puzzle room with four levers A–D, a target lamp and a return button.
@@ -14,11 +14,11 @@ import { giveSetupCompass } from "../util/setup-menu.js";
 // The quest does not know about it: it only sees "the target lamp is lit", as in the real map.
 // The test does NOT tell the quest where things are: like in the real map, the player sets every place with
 // the setup menu (compass "Quest-Setup", given by this command). So the test also practises the setup.
-// /scriptevent dhsn:quest_test_schaltalgebra_clear switches the substitute circuit off; the places set with
+// /scriptevent dhsn:quest_test_switching_algebra_clear switches the substitute circuit off; the places set with
 // the menu stay (delete them in the menu with "Alles löschen").
-// It does not change the quest progress; use /scriptevent dhsn:quest_reset_schaltalgebra for that.
+// It does not change the quest progress; use /scriptevent dhsn:quest_reset_switching_algebra for that.
 
-const TEST_COMMAND = "dhsn:quest_test_schaltalgebra";
+const TEST_COMMAND = "dhsn:quest_test_switching_algebra";
 
 // The one lever combination that lights the target lamp in the test (A, B, C, D; true = on).
 // Expressed as logic: A UND (NICHT B) UND C UND D. "All off" keeps the lamp off.
@@ -119,7 +119,7 @@ function buildScene(player) {
     say(player, " 2. Hochschulraum (Westen): Startknopf und Lampe ansehen, Rückkehrpunkt hinstellen.");
     say(player, " 3. Rätselraum (Osten): Ankunft, Ecke 1 und 2 innen in gegenüberliegenden Ecken, Rückkehr-Knopf (Schild „Zurück“), Ziel-Lampe, Schalter A–D als Hebel 1–4.");
     say(player, " 4. „Aufbau prüfen“, Menü schließen. Studierendenausweis aus der Kiste nehmen, Knopf auf der Lampe drücken.");
-    say(player, ` Test-Lösung: ${TEST_SOLUTION_TEXT}. Neu starten: /scriptevent dhsn:quest_reset_schaltalgebra`);
+    say(player, ` Test-Lösung: ${TEST_SOLUTION_TEXT}. Neu starten: /scriptevent dhsn:quest_reset_switching_algebra`);
     if (Object.keys(getSchaltalgebraMapValues()).length > 0) {
         say(player, "Achtung: Es sind schon Orte gespeichert (z. B. von einem früheren Aufbau). Im Menü „Alles löschen“ und neu setzen.");
     }
@@ -152,7 +152,7 @@ system.runInterval(() => {
 }, 4);
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-    if (id === "dhsn:quest_test_schaltalgebra_clear") {
+    if (id === "dhsn:quest_test_switching_algebra_clear") {
         substitute = undefined;
         world.setDynamicProperty("dhsn:schaltalgebra_test_substitute", undefined);
         return;
