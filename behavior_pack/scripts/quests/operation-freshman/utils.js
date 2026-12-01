@@ -820,11 +820,11 @@ function onEntityLoad(event) {
     }
 }
 
-/** @type {boolean} Whether command setup has registered the Lucas load handler. */
+/** @type {boolean} Whether quest setup has registered the Lucas load handler. */
 let lucasCleanupRegistered = false
 
 /**
- * Activates Lucas cleanup when the quest start command runs.
+ * Activates Lucas cleanup when the setup menu starts or resets the quest.
  * Repeated calls keep a single entity-load subscription.
  * @returns {void}
  * @throws {Error} If registration, storage access, or entity cleanup fails.

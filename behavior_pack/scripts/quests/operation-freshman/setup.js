@@ -115,7 +115,7 @@ async function removeEntries(player) {
 
 /**
  * Clears both saved office placements and all entrance corner settings.
- * Quest progress and active debug configuration are separate from these settings.
+ * Quest progress and the running quest's configuration are separate from these settings.
  * @returns {string} Confirmation displayed above the refreshed setup form.
  * @throws {Error} If clearing world storage fails.
  */

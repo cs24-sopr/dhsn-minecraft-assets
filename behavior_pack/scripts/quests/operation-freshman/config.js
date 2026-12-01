@@ -28,7 +28,7 @@ export const MRS_SOMMER = {
 }
 
 /**
- * Entrance trigger configuration shared by the quest and debug setup.
+ * Entrance trigger configuration applied from the saved setup.
  * @typedef {object} TriggerZoneConfig
  * @property {import('./quest.js').QuestZone[]} zones Entrance volumes.
  */
@@ -37,7 +37,7 @@ export const MRS_SOMMER = {
 export const TRIGGER_ZONES = { zones: [] }
 
 /**
- * Applies saved map settings or discovered debug placements for the current session.
+ * Applies saved map settings for the current session.
  * @param {MrsSommerConfig} sommer Office placements to apply.
  * @param {import('./quest.js').QuestZone[]} zones Entrance volumes to apply.
  * @returns {void}

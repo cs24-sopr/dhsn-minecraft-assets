@@ -5,7 +5,7 @@ import * as Persist from './persist.js'
 import { initializeQuest, stopQuest } from './quest.js'
 import { initializeLucasCleanup } from './utils.js'
 
-/** @type {boolean} Serializes reset requests across the menu and debug command. */
+/** @type {boolean} Prevents overlapping reset requests from the setup menu. */
 let restarting = false
 
 /**
@@ -57,7 +57,7 @@ export async function restartConfiguredQuest(player) {
  * @returns {Promise<void>} Resolves after cleanup and registration of the new run.
  * @throws {Error} If a reset is in progress, setup is incomplete, or storage/API access fails.
  */
-export async function restartQuest(player, sommer, zones) {
+async function restartQuest(player, sommer, zones) {
     if (restarting) throw new Error('Die Quest wird bereits neu gestartet.')
     if (zones.length === 0) {
         throw new Error('Bitte mindestens einen Eingang hinzufügen.')
