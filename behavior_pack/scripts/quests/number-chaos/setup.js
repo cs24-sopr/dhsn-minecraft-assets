@@ -5,24 +5,27 @@ import {
     runMenu,
 } from '../../util/setup-menu.js'
 import { restartQuest } from './control.js'
-import { readIntroResult, readTaskResult } from './persist.js'
+import { readFinalResult, readIntroResult, readTaskResult } from './persist.js'
 
 /** @type {string} Shared compass menu identifier. */
 const MENU_ID = 'number_chaos'
 
 /**
  * Keeps reset accessible even when stored progress is damaged.
- * @returns {string} Saved introduction/task status, including hint usage.
+ * @returns {string} Saved quest status, including final confirmation and hint usage.
  */
 function describeProgress() {
     try {
         const result = readIntroResult()
         const task = readTaskResult()
+        const final = readFinalResult()
+        if (final?.completed) return 'Quest abgeschlossen; Belohnung verbucht.'
+        if (final?.confirmed) return 'Abschluss bestätigt; Belohnungsübergabe ausstehend.'
         if (!result) return 'Noch nicht begonnen.'
         if (!result.accepted) return `Einleitung: Seite ${result.page + 1} von 3.`
         const hint = task?.hintUsed ? 'Hinweis genutzt.' : 'Noch kein Hinweis genutzt.'
         return task?.solved
-            ? `Aufgabe gelöst; Phase 2 abgeschlossen. ${hint}`
+            ? `Abschlussgespräch: Seite ${(final?.page ?? 0) + 1} von 3. ${hint}`
             : `Aufgabe offen; Seite ${(task?.page ?? 0) + 1} von 2. ${hint}`
     } catch {
         return 'Ungültiger Dialogstand. Mit „Quest starten / zurücksetzen“ löschen.'
@@ -46,6 +49,7 @@ export function openSetupMenu(player) {
                 'Interaktion startet den Dialog. Es werden keine Positionen oder Eingänge gespeichert.',
                 describeProgress(),
                 'Start/Reset löscht nur den Fortschritt dieser Quest. Voraussetzungen bleiben bestehen.',
+                'Bereits vergebene ECTS bleiben erhalten. Nach Reset kann die Belohnung erneut verdient werden.',
             ],
             entries: [
                 {

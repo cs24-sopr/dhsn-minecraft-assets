@@ -340,3 +340,97 @@ export async function showLucasHint(player, run) {
         if (form.isShowing()) form.close()
     }
 }
+
+/** @type {string[]} Brenner's final conversation after a correct submission. */
+const finalPages = [
+    'Genau, acht Reihen! Sie haben mir sehr geholfen. Schön zu sehen, wie gut sich unsere neuen Studierenden schon zurechtfinden. Vielen Dank!',
+    'Solche Rechnungen tauchen im Hochschulalltag immer wieder auf. Behalten Sie diesen Blick für praktische Mathematik auch für Ihr weiteres Studium bei.',
+    'Damit sind wir hier fertig. Ich wünsche Ihnen viel Freude bei Ihren weiteren Entdeckungen auf dem Campus!',
+]
+
+/**
+ * Resumes the thank-you conversation and confirms its final page before delivery.
+ * Closing with the built-in close control saves the current page without awarding.
+ * Cancellation closes the form and prevents stale progress writes after reset.
+ * @param {import('@minecraft/server').Player} player Player speaking to Brenner.
+ * @param {import('./run.js').QuestRun} run Active cancellation scope.
+ * @param {number} rewardAmount ECTS selected from the durable hint checkpoint.
+ * @returns {Promise<void>} Resolves after closing or explicitly confirming the final page.
+ * @throws {Error} If cancelled, prerequisites are inconsistent, or storage/forms fail.
+ */
+export async function showFinalDialog(player, run, rewardAmount) {
+    run.check()
+    if (!player.isValid) throw new Error('Player is no longer available.')
+    if (!Persist.readIntroResult()?.accepted || !Persist.readTaskResult()?.solved) {
+        throw new Error('Die Aufgabe ist noch nicht gelöst.')
+    }
+    const saved = Persist.readFinalResult()
+    if (saved?.confirmed) return
+
+    let page = saved?.page ?? 0
+    let confirmed = false
+    /** @type {unknown} Callback failure forwarded after closing. */
+    let failure
+    const text = new ObservableString(finalPages[page])
+    const previousDisabled = new ObservableBoolean(page === 0)
+    const nextLabel = new ObservableString('Weiter')
+    const rewardVisible = new ObservableBoolean(page === 2)
+    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+
+    /** @returns {void} Persists navigation without marking reward delivery complete. */
+    function updatePage() {
+        text.setData(finalPages[page])
+        previousDisabled.setData(page === 0)
+        nextLabel.setData(page === 2 ? 'Abschließen' : 'Weiter')
+        rewardVisible.setData(page === 2)
+        Persist.writeFinalResult({ page, confirmed: false, completed: false })
+    }
+
+    /**
+     * Guards navigation and final confirmation while the form is open.
+     * @param {() => void} action Navigation or confirmation callback.
+     * @returns {void}
+     */
+    function act(action) {
+        if (run.cancelled || confirmed || !player.isValid || !form.isShowing()) return
+        try {
+            action()
+        } catch (error) {
+            failure = error
+            if (form.isShowing()) form.close()
+        }
+    }
+
+    form.divider()
+        .label(text)
+        .label(`Belohnung: ${rewardAmount} ECTS`, { visible: rewardVisible })
+        .divider()
+        .button('Zurück', () => act(() => {
+            if (page === 0) return
+            page--
+            updatePage()
+        }), { disabled: previousDisabled })
+        .button(nextLabel, () => act(() => {
+            if (page < 2) {
+                page++
+                updatePage()
+                return
+            }
+            Persist.writeFinalResult({ page, confirmed: true, completed: false })
+            confirmed = true
+            form.close()
+        }))
+
+    const stopWatching = run.onCancel(() => {
+        if (form.isShowing()) form.close()
+    })
+    try {
+        updatePage()
+        await form.show()
+        run.check()
+        if (failure) throw failure
+    } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
+    }
+}

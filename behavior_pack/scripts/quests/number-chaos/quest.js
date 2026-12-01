@@ -1,7 +1,13 @@
 import { system, world } from '@minecraft/server'
 import { questlog } from '../../questlog.js'
+import { addEcts, getEcts, MAX_ECTS } from '../../ects.js'
 import * as Persist from './persist.js'
-import { showIntroduction, showLucasHint, showMathTask } from './dialog.js'
+import {
+    showFinalDialog,
+    showIntroduction,
+    showLucasHint,
+    showMathTask,
+} from './dialog.js'
 import { QuestRun } from './run.js'
 import {
     hasStudentId,
@@ -12,6 +18,54 @@ import {
 
 /** @type {{ run: QuestRun, task: Promise<void> } | undefined} Single active world run. */
 let activeQuest
+
+/** @type {number} Provisional reward chosen by the user for solving without Lucas. */
+const ECTS_WITHOUT_HINT = 2
+/** @type {number} Provisional reward chosen by the user after using Lucas's hint. */
+const ECTS_WITH_HINT = 1
+
+/**
+ * Selects the earned reward from the saved solution/hint checkpoint.
+ * @returns {number} Provisional ECTS reward, before the shared total cap.
+ * @throws {Error} If the task is not solved or storage fails.
+ */
+function readRewardAmount() {
+    const task = Persist.readTaskResult()
+    if (!task?.solved) throw new Error('Die Aufgabe ist noch nicht gelöst.')
+    return task.hintUsed ? ECTS_WITH_HINT : ECTS_WITHOUT_HINT
+}
+
+/**
+ * Uses the same reward pattern as housing and Schaltalgebra: compare the shared
+ * ECTS balance before and after addEcts, including display failures after credit.
+ * Completion is saved only after credit succeeds or the balance is already full.
+ * Both writes run in one tick. As in those quests, a failing completion write
+ * after successful credit can cause another award on retry.
+ * @param {import('@minecraft/server').Player} player Recipient of the earned reward.
+ * @param {QuestRun} run Active cancellation scope.
+ * @returns {void} Does nothing unless final confirmation is pending completion.
+ * @throws {Error} If cancelled, progress is inconsistent, or durable storage fails.
+ */
+function finishConfirmedQuest(player, run) {
+    run.check()
+    const final = Persist.readFinalResult()
+    if (!final?.confirmed || final.completed) return
+    if (!player.isValid || !Persist.readIntroResult()?.accepted) {
+        throw new Error('Die Belohnung kann noch nicht übergeben werden.')
+    }
+    const amount = readRewardAmount()
+    const before = getEcts(player)
+    try {
+        addEcts(player, amount)
+    } catch (error) {
+        console.warn(`[Zahlenchaos reward]: ${String(error)}`)
+    }
+    if (!(getEcts(player) > before || before >= MAX_ECTS)) {
+        console.warn('[Zahlenchaos reward]: ECTS nicht verbucht; Übergabe bleibt ausstehend.')
+        return
+    }
+    Persist.writeFinalResult({ page: 2, confirmed: true, completed: true })
+}
 
 /**
  * Routes Lucas to this quest only while its accepted task is active and unsolved.
@@ -83,12 +137,13 @@ async function runQuest(run) {
     function refreshQuestlog() {
         const progress = Persist.readIntroResult()
         const task = Persist.readTaskResult()
-        if (progress && !entry) {
+        const final = Persist.readFinalResult()
+        if (progress && !final?.completed && !entry) {
             entry = questlog.createEntry({
                 title: 'Zahlenchaos im Hörsaal',
                 lines: ['Hilf Prof. Dr. Albert Brenner im Hörsaal (Raum 120).'],
             })
-        } else if (!progress && entry) {
+        } else if ((!progress || final?.completed) && entry) {
             questlog.removeEntry(entry)
             entry = undefined
         }
@@ -105,7 +160,7 @@ async function runQuest(run) {
     }
 
     /**
-     * Checks the student ID and routes Brenner's task or Lucas's hint dialogue.
+     * Checks the student ID and routes introduction, task, final dialogue, or hint.
      * @param {import('@minecraft/server').Player} player Interacting player.
      * @param {import('@minecraft/server').Entity} npc Target supplied by the interaction.
      * @returns {Promise<void>} Resolves when the attempt ends and visual state is restored.
@@ -118,6 +173,10 @@ async function runQuest(run) {
                 !npc.isValid ||
                 player.dimension.id !== npc.dimension.id
             ) return
+            if (npc.typeId === PROFESSOR_TYPE && Persist.readFinalResult()?.completed) {
+                player.sendMessage('§eVielen Dank noch einmal für deine Hilfe bei der Berechnung!')
+                return
+            }
             if (!hasStudentId(player)) {
                 player.sendMessage('§eBring bitte deinen Studentenausweis mit.')
                 return
@@ -128,11 +187,6 @@ async function runQuest(run) {
                 refreshQuestlog()
                 return
             }
-            if (Persist.readTaskResult()?.solved) {
-                player.sendMessage('§eDu hast Professor Brenners Aufgabe bereits gelöst.')
-                return
-            }
-
             talkingProfessorId = npc.id
             await withProfessorFacingPlayer(player, npc, async () => {
                 run.check()
@@ -148,8 +202,19 @@ async function runQuest(run) {
                 }
                 run.check()
                 refreshQuestlog()
-                if (Persist.readIntroResult()?.accepted) {
+                if (
+                    Persist.readIntroResult()?.accepted &&
+                    !Persist.readTaskResult()?.solved
+                ) {
                     await showMathTask(player, run)
+                    await system.waitTicks(1)
+                    run.check()
+                }
+                refreshQuestlog()
+                if (Persist.readTaskResult()?.solved) {
+                    await showFinalDialog(player, run, readRewardAmount())
+                    run.check()
+                    finishConfirmedQuest(player, run)
                 }
             })
             run.check()
@@ -208,6 +273,13 @@ async function runQuest(run) {
 
     try {
         refreshQuestlog()
+        // A confirmed final page may have been saved before reward delivery stopped.
+        // Resume that handoff without requiring Brenner's chunk or replaying dialogue.
+        const player = world.getAllPlayers()[0]
+        if (player) {
+            finishConfirmedQuest(player, run)
+            refreshQuestlog()
+        }
         world.afterEvents.entityLoad.subscribe(onEntityLoad)
         cleanup.push(() => world.afterEvents.entityLoad.unsubscribe(onEntityLoad))
         // Already loaded NPCs do not emit another load event after script reload.
