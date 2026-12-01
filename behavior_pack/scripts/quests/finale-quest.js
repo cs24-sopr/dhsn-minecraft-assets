@@ -70,6 +70,8 @@ const LAYOUT = undefined;
 export const LUCAS_TAG = "dhsn:finale_lucas";
 // The ghast Nimbus spawned by the quest carries this tag, so it is spawned only once.
 export const NIMBUS_TAG = "dhsn:finale_nimbus";
+// A Nimbus that got the vanilla event "minecraft:on_harnessed" (see harnessNimbus).
+const NIMBUS_HARNESSED_TAG = "dhsn:finale_nimbus_harnessed";
 // NPCs moved to the crowd carry this tag (and keep it).
 export const GUEST_TAG = "dhsn:finale_guest";
 
@@ -83,6 +85,11 @@ const NIGHT_TIME = 13000;
 const NIMBUS_ENTITY = "minecraft:happy_ghast";
 const NIMBUS_NAME = "Nimbus";
 const NIMBUS_HARNESS = "minecraft:light_blue_harness";
+// Nimbus stays at his place while nobody rides him: once he is unridden for this many ticks and more than
+// NIMBUS_MAX_DRIFT blocks away, he is put back. Checked every NIMBUS_CHECK_INTERVAL ticks.
+const NIMBUS_RETURN_DELAY = 100;
+const NIMBUS_MAX_DRIFT = 1.5;
+const NIMBUS_CHECK_INTERVAL = 10;
 
 // The rewards (both assets exist already).
 const HAT_ITEM = "myname:doctor_hat";
@@ -646,10 +653,12 @@ function gatherNpcs(layout) {
 function spawnNimbus(layout) {
     const dimension = dimensionOf(layout);
     if (dimension.getEntities({ tags: [NIMBUS_TAG] }).length > 0) return true;
-    const nimbus = dimension.spawnEntity(NIMBUS_ENTITY, center(layout.nimbus));
+    // Always an adult: the vanilla spawn event makes 5 % of the happy ghasts a baby (ghastling), which cannot be ridden.
+    const nimbus = dimension.spawnEntity(NIMBUS_ENTITY, center(layout.nimbus), { spawnEvent: "minecraft:spawn_adult" });
     nimbus.addTag(NIMBUS_TAG);
     nimbus.nameTag = NIMBUS_NAME;
     const result = runCommand(nimbus, `replaceitem entity @s slot.armor.body 0 ${NIMBUS_HARNESS}`);
+    harnessNimbus(nimbus);
     return (result?.successCount ?? 0) > 0;
 }
 
@@ -916,6 +925,53 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => {
         console.warn(`[finale] Could not move a loaded NPC: ${error}`);
     }
 });
+
+/**
+ * Makes Nimbus rideable. The harness in the body slot (replaceitem) is only what is seen: a happy ghast becomes
+ * rideable through its event "minecraft:on_harnessed", which normally runs when a player puts a harness on it.
+ * The tag marks a Nimbus that had the event, so also a Nimbus spawned by an older version gets it once.
+ */
+function harnessNimbus(nimbus) {
+    if (nimbus.hasTag(NIMBUS_HARNESSED_TAG)) return;
+    nimbus.triggerEvent("minecraft:on_harnessed");
+    nimbus.addTag(NIMBUS_HARNESSED_TAG);
+}
+
+/** Ticks since each Nimbus was last ridden, by entity id. */
+const nimbusUnridden = new Map();
+
+/** Keeps Nimbus at his place while nobody rides him (a happy ghast wanders around on its own). */
+function keepNimbusHome() {
+    const layout = getLayout();
+    if (!layout?.nimbus) return;
+    const home = center(layout.nimbus);
+    for (const nimbus of dimensionOf(layout).getEntities({ tags: [NIMBUS_TAG] })) {
+        try {
+            harnessNimbus(nimbus);
+            const riders = nimbus.getComponent("minecraft:rideable")?.getRiders() ?? [];
+            if (riders.length > 0) {
+                // Ridden: he has to be able to fly (see below).
+                if (nimbusUnridden.get(nimbus.id) !== 0) nimbus.triggerEvent("minecraft:become_mobile");
+                nimbusUnridden.set(nimbus.id, 0);
+                continue;
+            }
+            const idle = (nimbusUnridden.get(nimbus.id) ?? NIMBUS_RETURN_DELAY) + NIMBUS_CHECK_INTERVAL;
+            nimbusUnridden.set(nimbus.id, idle);
+            // Right after a ride, give the player time to get off and away before he flies back.
+            if (idle < NIMBUS_RETURN_DELAY) continue;
+            const { x, y, z } = nimbus.location;
+            if (Math.hypot(x - home.x, y - home.y, z - home.z) > NIMBUS_MAX_DRIFT) nimbus.teleport(home, { dimension: dimensionOf(layout) });
+            nimbus.clearVelocity();
+            // Vanilla event of the happy ghast: movement and flying speed 0, so he floats still at his place until
+            // the next rider gets on (then become_mobile, above).
+            if (idle === NIMBUS_RETURN_DELAY || idle === NIMBUS_RETURN_DELAY + NIMBUS_CHECK_INTERVAL) nimbus.triggerEvent("minecraft:become_immobile");
+        } catch {
+            // Unloaded or removed in the meantime.
+        }
+    }
+}
+
+system.runInterval(keepNimbusHome, NIMBUS_CHECK_INTERVAL);
 
 // The unlock: checked regularly, because ECTS come from many quests and commands.
 system.runInterval(() => {
