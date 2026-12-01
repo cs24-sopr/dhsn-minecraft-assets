@@ -11,6 +11,7 @@ Vorhandene Menüs:
 | Das Erwachen | `/scriptevent dhsn:awakening_setup` | `quests/awakening-setup.js` | [awakening-quest-map-guide.md](quests/awakening-quest-map-guide.md) |
 | Bibliothek | `/scriptevent dhsn:library_setup` | `quests/library-setup.js` | [library-quest-map-guide.md](quests/library-quest-map-guide.md) |
 | Auf Wohnungssuche | `/scriptevent dhsn:housing_setup` | `quests/housing-setup.js` | [housing-quest-map-guide.md](quests/housing-quest-map-guide.md) |
+| Zahlenchaos im Hörsaal | `/scriptevent dhsn:number_chaos_setup` | `quests/number-chaos/setup.js` | [number-chaos-map-guide.md](quests/number-chaos-map-guide.md) |
 
 ## Ein Kompass für alle Quests
 
@@ -61,3 +62,5 @@ registerSetupMenu({ id: "meine_quest", title: "Meine Quest", open: (player) => o
 | `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
 
 Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`).
+
+„Zahlenchaos im Hörsaal“ benötigt in Phase 1 keine Ortskonfiguration: Der bereits platzierte Professor Brenner wird durch die NPC-Interaktion erkannt. Sein Menü verwendet denselben Kompass und bietet „Quest starten / zurücksetzen“ an. Der Knopf beendet laufende Dialoge und setzt nur den Zahlenchaos-Fortschritt zurück; NPCs, andere Quests und ECTS bleiben erhalten. Die Quest wird beim Weltbeitritt oder Skriptneuladen automatisch ohne Fortschrittsreset aktiviert. Siehe [Einrichtungsanleitung](quests/number-chaos-map-guide.md).

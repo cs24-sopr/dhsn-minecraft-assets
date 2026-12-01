@@ -6,7 +6,14 @@
             "runtime_identifier": "minecraft:npc",
             "is_spawnable": true,
             "is_summonable": true,
-            "is_experimental": false
+            "is_experimental": false,
+            "properties": {
+                "dhsn:number_chaos_talking": {
+                    "type": "bool",
+                    "default": false,
+                    "client_sync": true
+                }
+            }
         },
         "components": {
             "minecraft:damage_sensor": {
