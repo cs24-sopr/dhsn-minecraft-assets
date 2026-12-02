@@ -46,8 +46,8 @@ tile.dhsn:logical_not_poster.name=Logisches NICHT Poster
 tile.dhsn:cracks.name=Cracks
 tile.dhsn:postit.name=Post-It
 
-entity.dhsn:librarian.name=Librarian
-item.spawn_egg.entity.dhsn:librarian.name=Librarian Egg
+entity.dhsn:librarian.name=Bibliothekarin
+item.spawn_egg.entity.dhsn:librarian.name=Bibliothekarin Egg
 entity.dhsn:studienorganisation.name=Studienorganisation
 item.spawn_egg.entity.dhsn:studienorganisation.name=Studienorganisation Egg
 entity.dhsn:tanaka_yasuko.name=Tanaka Yasuko
