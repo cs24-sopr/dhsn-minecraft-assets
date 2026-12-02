@@ -11,7 +11,7 @@ Prof. Dr. Zaha Hadid in seminar room 203 is freezing: the university has energy 
 | Phase | Player | What happens | Questlog |
 | --- | --- | --- | --- |
 | Start | Right-click on Hadid | Greeting (2 answers), problem, study program (NIIA: one page; otherwise a question with 2 answers), order. **At the order** Hadid gives certificate G, the thermometer and the toolbox, and the 5 cracks appear. The quest has started with every answer, also "Vielleicht später.". Closing the dialog before the order saves nothing. | "Deine Hochschule verliert Wärme. … (0/5)" |
-| Search | Thermometer in the selected slot | A line in the questlog shows the temperature to the nearest open leak **on the player's floor**, e.g. "Thermometer: 25 °C · warm": the closer, the warmer. If all open leaks are on other floors: "Die Wärme kommt von oben / unten". The line disappears when the thermometer is put away. | "Thermometer: …" (only with the thermometer in the hand) |
+| Search | Thermometer in the selected slot | A line in the questlog shows the temperature to the nearest open leak **on the player's floor**, e.g. "Thermometer: 24 °C · wärmer". Towards a **warm** leak (heat escapes) it gets warmer, towards a **cold** leak (entrance, roof: cold air comes in) colder; far away 19 °C. If all open leaks are on other floors: "Die Wärme kommt von oben / unten" or "Kalte Luft kommt von oben / unten". The line disappears when the thermometer is put away. | "Thermometer: …" (only with the thermometer in the hand) |
 | Sealing, 1st click | Right-click on a leak with the toolbox | Anvil sound, the crack stops steaming, "Fast dicht – noch einmal!" in the chat. No progress yet. | |
 | Sealing, 2nd click | Right-click again | The crack disappears, the leak's text with "(x/5)" in the chat. **Progress +1.** | "Du hast x/5 Lecks abgedichtet. …" |
 | 5/5 | Last leak | Title "Alle Lecks gefunden!", subtitle "Zurück zu Prof. Hadid in Raum 203". | "Du hast alle 5 Lecks abgedichtet! …" |
@@ -40,6 +40,7 @@ The cracks (`dhsn:cracks`) are the leaks. The building team places them; the set
 - A crack stands **exactly while the quest runs and its leak is not removed**. Before the start and after the end the quest removes it (air); at the start it puts it back with its direction.
 - The quest only puts a crack where there is **air**. Any other block stays (nothing else in the shared building is changed).
 - Places that are not loaded are handled as soon as they are loaded (every second).
+- **Entrance and roof are cold leaks:** cold air comes in, so their cracks show **snowflakes** instead of steam (`setColdCrackCheck` in [crack-style.js](../../behavior_pack/scripts/crack-style.js), used by `cracks.js`), and the thermometer gets colder towards them.
 
 ## Configuration
 
@@ -48,7 +49,8 @@ In `heat-help-quest.js` and `heat-help-logic.js`:
 | Setting | Value | Meaning |
 | --- | --- | --- |
 | `HEAT_HELP_ECTS` | 20 | ECTS for the quest (story team) |
-| `TEMPERATURE_STEPS` | < 4 blocks: 45 °C · 4–10: 35 °C · 10–20: 25 °C · 20–30: 18 °C · from 30: 12 °C | first values, adjust in the game |
+| `LEAK_KINDS` | seminar group room, basement, library: `warm`; entrance, roof: `cold` | warm: heat escapes; cold: cold air comes in |
+| `TEMPERATURE_STEPS` | **warm:** < 4 blocks 35 °C · 4–10: 28 °C · 10–20: 24 °C · 20–30: 21 °C · from 30: 19 °C<br>**cold:** < 4 blocks 5 °C · 4–10: 10 °C · 10–20: 14 °C · 20–30: 17 °C · from 30: 19 °C | realistic for a heated building in winter (about 0 °C outside): air next to a hot radiator about 35 °C, a draught of outside air about 5 °C, the room 19 °C (`ROOM_CELSIUS`). Distances are first values, adjust in the game. |
 | `FLOOR_HEIGHT` | 5 | one floor: 4 blocks of room + 1 floor block |
 | `THERMOMETER_SYMBOL` | `""` | sign in front of the temperature; the 🌡 of the quest description does not render in Minecraft |
 | `THERMOMETER_INTERVAL` | 5 ticks | how often the reading is taken; the questlog itself is sent to the screen once per second |
@@ -102,14 +104,14 @@ Test environment: flat world, adventure mode, cheats on, DHSN packs active, cont
 
 1. Talk to Hadid, close before the order: nothing saved, no items.
 2. Talk again until the order, choose "Vielleicht später.": certificate G, thermometer and toolbox in the inventory; the cracks appear and steam; questlog (0/5).
-3. Thermometer in the hand: next to a crack 45 °C, farther away colder; in the basement or on the roof without a leak of that floor: "von oben" / "von unten". Thermometer away: the line disappears.
+3. Thermometer in the hand: next to the seminar group room crack 35 °C, farther away cooler down to 19 °C; next to the entrance or roof crack 5 °C, farther away warmer up to 19 °C; on a floor without an open leak: "von oben" / "von unten". Thermometer away: the line disappears.
 4. Toolbox on a crack: anvil, no steam, "Fast dicht – noch einmal!" in the chat; again: crack gone, text with (1/5) in the chat. Third click: nothing.
 5. Hadid: the tip names the first open leak. Thermometer and toolbox cannot be dropped; remove the thermometer with `/clear @s dhsn:crack_o_meter`, then "verloren" at Hadid: only the thermometer comes back.
 6. All 5 leaks: title "Alle Lecks gefunden!". Hadid: swap, 20 ECTS with title and sound; for another study program the NIIA link in the chat.
 7. `/clear @s dhsn:energieausweis_d`, talk to Hadid: a new certificate D.
 8. Setup menu "Quest-Stand zurücksetzen": cracks gone, quest can start again.
 
-Checked without the game: `node --check`, `tsc`, logic tests (35 checks) and a flow test with a rebuilt `@minecraft/server` (71 checks: setup menu, start and abort, both study programs, thermometer, toolbox, tip, replacement, completion with a failed reward, completion with the dialog kept open, lost certificate D, reset, unloaded places, `dhsn:map_cleanup`, test setup).
+Checked without the game: `node --check`, `tsc`, logic tests (36 checks) and a flow test with a rebuilt `@minecraft/server` (75 checks: setup menu, warm and cold leaks with snowflakes, start and abort, both study programs, thermometer, toolbox, tip, replacement, completion with a failed reward, completion with the dialog kept open, lost certificate D, reset, unloaded places, `dhsn:map_cleanup`, test setup).
 
 ## Limits
 

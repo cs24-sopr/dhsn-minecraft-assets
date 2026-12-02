@@ -15,19 +15,43 @@ export const LEAKS = ["seminar_group_room", "entrance", "roof", "basement", "lib
 export const FLOOR_HEIGHT = 5;
 
 /**
- * Temperature steps of the thermometer: the closer to an open leak, the warmer (story team, plan E8).
- * A step applies while the distance is below `below`. Distances are first values; adjust them in the game.
+ * What a leak does (02.12.2026): "warm" leaks lose heat (tilted window, heating pipes, radiator), "cold" leaks let cold
+ * air in from outside (entrance door, roof). The order is the one of LEAKS.
+ * @type {LeakKind[]}
  */
-export const TEMPERATURE_STEPS = [
-    { below: 4, celsius: 45, label: "Hier entweicht Wärme!" },
-    { below: 10, celsius: 35, label: "heiß!" },
-    { below: 20, celsius: 25, label: "warm" },
-    { below: 30, celsius: 18, label: "wärmer" },
-    { below: Infinity, celsius: 12, label: "kalt" },
-];
+export const LEAK_KINDS = ["warm", "cold", "cold", "warm", "warm"];
+
+/** Room temperature far away from every leak: a heated seminar room that is a little too cool. */
+export const ROOM_CELSIUS = 19;
+
+/**
+ * Temperature steps of the thermometer, by the kind of the nearest open leak. A step applies while the distance is
+ * below `below` (blocks). Realistic values for a heated building in winter (about 0 °C outside):
+ * - warm: the air gets warmer towards a hot radiator or pipe (surface 50–60 °C, the air next to it about 35 °C),
+ * - cold: the air gets colder towards a draught of outside air (about 5 °C right at the gap).
+ * Distances are first values; adjust them in the game.
+ */
+export const TEMPERATURE_STEPS = {
+    warm: [
+        { below: 4, celsius: 35, label: "Hier entweicht Wärme!" },
+        { below: 10, celsius: 28, label: "warm" },
+        { below: 20, celsius: 24, label: "wärmer" },
+        { below: 30, celsius: 21, label: "etwas wärmer" },
+        { below: Infinity, celsius: ROOM_CELSIUS, label: "normal" },
+    ],
+    cold: [
+        { below: 4, celsius: 5, label: "Hier zieht kalte Luft herein!" },
+        { below: 10, celsius: 10, label: "kalt" },
+        { below: 20, celsius: 14, label: "kühler" },
+        { below: 30, celsius: 17, label: "etwas kühler" },
+        { below: Infinity, celsius: ROOM_CELSIUS, label: "normal" },
+    ],
+};
 
 /**
  * @typedef {{ x: number, y: number, z: number }} Vector3
+ * @typedef {"warm" | "cold"} LeakKind
+ * @typedef {{ location: Vector3, kind: LeakKind }} OpenLeak
  * @typedef {"open" | "silenced" | "removed"} LeakState open: steams; silenced: 1st toolbox click (no steam, still
  *     counts as open); removed: 2nd click, the crack is gone and the leak is done.
  * @typedef {object} HeatHelpState
@@ -38,10 +62,12 @@ export const TEMPERATURE_STEPS = [
 
 /**
  * @param {number} distance Blocks between the player and the nearest open leak on the same floor.
+ * @param {LeakKind} [kind] The kind of that leak.
  * @returns {{ celsius: number, label: string }}
  */
-export function temperatureFor(distance) {
-    const step = TEMPERATURE_STEPS.find((s) => distance < s.below) ?? TEMPERATURE_STEPS[TEMPERATURE_STEPS.length - 1];
+export function temperatureFor(distance, kind = "warm") {
+    const steps = TEMPERATURE_STEPS[kind];
+    const step = steps.find((s) => distance < s.below) ?? steps[steps.length - 1];
     return { celsius: step.celsius, label: step.label };
 }
 
@@ -59,39 +85,42 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 /**
  * What the thermometer shows for a player position.
- * - An open leak on the player's floor: the temperature of the nearest one (the closer, the warmer).
- * - Open leaks only on other floors: the direction of the nearest floor with one ("up" or "down").
+ * - An open leak on the player's floor: the temperature of the nearest one; warmer towards a warm leak, colder
+ *   towards a cold one.
+ * - Open leaks only on other floors: the direction of the nearest floor with one ("up" or "down"), with its kind.
  * - No open leak: undefined.
  * Without groundY (not set in the setup menu) all leaks count as on the player's floor.
  * @param {Vector3} position The player's position.
- * @param {Vector3[]} openLeaks Block positions of the leaks that are not removed yet.
+ * @param {OpenLeak[]} openLeaks The leaks that are not removed yet.
  * @param {number | undefined} groundY
- * @returns {{ kind: "temperature", celsius: number, label: string, distance: number } | { kind: "direction", direction: "up" | "down" } | undefined}
+ * @returns {{ kind: "temperature", leak: LeakKind, celsius: number, label: string, distance: number } | { kind: "direction", leak: LeakKind, direction: "up" | "down" } | undefined}
  */
 export function thermometerReading(position, openLeaks, groundY) {
     if (openLeaks.length === 0) return undefined;
-    const sameFloor = groundY === undefined ? openLeaks : openLeaks.filter((leak) => floorOf(leak.y, groundY) === floorOf(position.y, groundY));
+    const sameFloor = groundY === undefined ? openLeaks : openLeaks.filter((leak) => floorOf(leak.location.y, groundY) === floorOf(position.y, groundY));
     if (sameFloor.length > 0) {
-        const nearest = Math.min(...sameFloor.map((leak) => distance(position, center(leak))));
-        return { kind: "temperature", ...temperatureFor(nearest), distance: nearest };
+        const nearest = sameFloor.reduce((best, leak) => (distance(position, center(leak.location)) < distance(position, center(best.location)) ? leak : best));
+        const away = distance(position, center(nearest.location));
+        return { kind: "temperature", leak: nearest.kind, ...temperatureFor(away, nearest.kind), distance: away };
     }
-    const own = floorOf(position.y, /** @type {number} */ (groundY));
+    const ground = /** @type {number} */ (groundY);
+    const own = floorOf(position.y, ground);
     // The nearest floor with an open leak decides; with the same distance above and below, the nearer leak.
     const sorted = [...openLeaks].sort((a, b) => {
-        const byFloor = Math.abs(floorOf(a.y, /** @type {number} */ (groundY)) - own) - Math.abs(floorOf(b.y, /** @type {number} */ (groundY)) - own);
-        return byFloor !== 0 ? byFloor : distance(position, center(a)) - distance(position, center(b));
+        const byFloor = Math.abs(floorOf(a.location.y, ground) - own) - Math.abs(floorOf(b.location.y, ground) - own);
+        return byFloor !== 0 ? byFloor : distance(position, center(a.location)) - distance(position, center(b.location));
     });
-    return { kind: "direction", direction: floorOf(sorted[0].y, /** @type {number} */ (groundY)) > own ? "up" : "down" };
+    return { kind: "direction", leak: sorted[0].kind, direction: floorOf(sorted[0].location.y, ground) > own ? "up" : "down" };
 }
 
 /**
- * The text of a reading, e.g. "25 °C · warm".
+ * The text of a reading, e.g. "24 °C · wärmer" or "Kalte Luft kommt von oben".
  * @param {ReturnType<typeof thermometerReading>} reading
- * @param {{ symbol: string, up: string, down: string }} texts
+ * @param {{ symbol: string, up: Record<LeakKind, string>, down: Record<LeakKind, string> }} texts
  */
 export function formatReading(reading, texts) {
     if (!reading) return undefined;
-    if (reading.kind === "direction") return `${texts.symbol}${reading.direction === "up" ? texts.up : texts.down}`;
+    if (reading.kind === "direction") return `${texts.symbol}${(reading.direction === "up" ? texts.up : texts.down)[reading.leak]}`;
     return `${texts.symbol}${reading.celsius} °C · ${reading.label}`;
 }
 

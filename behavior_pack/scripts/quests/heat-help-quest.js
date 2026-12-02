@@ -1,19 +1,21 @@
 import { BlockPermutation, ItemLockMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { addEcts, getEcts, getTitle, MAX_ECTS, refreshEctsLabel } from "../ects.js";
+import { setColdCrackCheck } from "../crack-style.js";
 import { questlog } from "../questlog.js";
 import { CRACK_BLOCK, onCrackRepair, setCrackRepairPolicy, TOOLBOX_ITEM, unsilenceCrack } from "../toolbox.js";
 import { showForm } from "../util/setup-menu.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerCourse } from "./operation-freshman/persist.js";
-import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
+import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAK_KINDS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
 
 // Quest "Hitze-Hilfe" (project#202), study program NIIA (Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen):
 // 1. Prof. Dr. Zaha Hadid (seminar room 203) is freezing: the university has energy certificate class G. A right-click
 //    on her starts the dialog. At the order she gives the thermometer, the toolbox and the certificate G, and the
 //    5 cracks (heat leaks) appear in the building.
 // 2. With the thermometer in the hand a questlog line shows the temperature to the nearest open leak on the player's floor:
-//    the closer, the warmer. If all open leaks are on other floors, only "from above" / "from below".
+//    warmer towards the leaks that lose heat, colder towards entrance and roof, where cold air comes in. If all open
+//    leaks are on other floors, only "from above" / "from below".
 // 3. The toolbox seals a leak in two right-clicks (toolbox.js): 1st click no more steam, 2nd click the crack is gone,
 //    the leak's text and progress +1. Only during the quest and only at its 5 leaks.
 // 4. After 5/5 back to Hadid: she swaps certificate G for D, takes the thermometer and the toolbox back, ECTS.
@@ -140,7 +142,12 @@ export const TEXTS = {
     allFoundTitle: "Alle Lecks gefunden!",
     allFoundSubtitle: "Zurück zu Prof. Hadid in Raum 203",
     // Thermometer (plan E8/E13; "von oben/unten" are placeholders).
-    thermometer: { symbol: THERMOMETER_SYMBOL, up: "Die Wärme kommt von oben", down: "Die Wärme kommt von unten" },
+    // Placeholders (plan E13): a leak on another floor, by its kind (warm: heat escapes; cold: cold air comes in).
+    thermometer: {
+        symbol: THERMOMETER_SYMBOL,
+        up: { warm: "Die Wärme kommt von oben", cold: "Kalte Luft kommt von oben" },
+        down: { warm: "Die Wärme kommt von unten", cold: "Kalte Luft kommt von unten" },
+    },
     thermometerLine: (reading) => `§bThermometer: ${reading}§r`,
     // Questlog (quest description, with "Thermometer" and "Hitze-Hilfe").
     questlogStart: "Deine Hochschule verliert Wärme. Finde mit dem Thermometer 5 Lecks und dichte sie mit dem Werkzeugkoffer ab. (0/5)",
@@ -374,7 +381,7 @@ function updateThermometer() {
     const player = world.getAllPlayers()[0];
     try {
         if (isRunning(state) && layout && player && player.dimension.id === layout.dimension && holds(player, THERMOMETER_ITEM)) {
-            const open = layout.leaks.filter((_, index) => state.leaks[index] !== "removed").map((leak) => leak.location);
+            const open = layout.leaks.flatMap((leak, index) => (state.leaks[index] === "removed" ? [] : [{ location: leak.location, kind: LEAK_KINDS[index] }]));
             text = formatReading(thermometerReading(player.location, open, layout.groundY), TEXTS.thermometer);
         }
     } catch {
@@ -501,6 +508,12 @@ setCrackRepairPolicy(({ block }) => {
     if (!isRunning(state)) return false;
     const index = leakIndexAt(getLayout(), block.dimension.id, block.location);
     return index >= 0 && state.leaks[index] !== "removed";
+});
+
+// Entrance and roof let cold air in: their cracks show snowflakes instead of steam (crack-style.js, cracks.js).
+setColdCrackCheck(({ dimensionId, location }) => {
+    const index = leakIndexAt(getLayout(), dimensionId, location);
+    return index >= 0 && LEAK_KINDS[index] === "cold";
 });
 
 onCrackRepair(({ player, dimensionId, location, step }) => {

@@ -52,7 +52,10 @@ Ohne Regel würde der Koffer **jeden** Riss in der Welt reparieren. Weil „Hitz
 
 ## Änderung an fremdem Code
 
-`cracks.js` (Linda) prüft in `onTick` vorher `isCrackSilenced(block)`: Ein abgedichteter Riss erzeugt keinen Dampf und kein Zischen mehr. Sonst unverändert.
+`cracks.js` (Linda) prüft in `onTick` vorher zwei Dinge, sonst ist die Datei unverändert:
+
+1. `isCrackSilenced(block)`: Ein abgedichteter Riss erzeugt keinen Dampf und kein Zischen mehr.
+2. `isColdCrack(block)` aus [crack-style.js](../behavior_pack/scripts/crack-style.js): Bei einem **kalten** Riss kommt kalte Luft herein. Er zeigt **Schneeflocken** (`minecraft:snowflake_particle`) und ein leiseres, tieferes Zischen statt Dampf. Welche Risse kalt sind, bestimmt eine Quest mit `setColdCrackCheck(fn)`; bei „Hitze-Hilfe“ sind es Eingang und Dach. Ohne Quest dampft jeder Riss wie bisher.
 
 ## Testen
 
