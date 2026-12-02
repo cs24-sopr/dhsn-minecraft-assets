@@ -10,7 +10,7 @@ import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAKS, missingTools, norma
 
 // Quest "Hitze-Hilfe" (project#202), study program NIIA (Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen):
 // 1. Prof. Dr. Zaha Hadid (seminar room 203) is freezing: the university has energy certificate class G. A right-click
-//    on him starts the dialog. At the order he gives the thermometer, the toolbox and the certificate G, and the
+//    on her starts the dialog. At the order she gives the thermometer, the toolbox and the certificate G, and the
 //    5 cracks (heat leaks) appear in the building.
 // 2. With the thermometer in the hand a questlog line shows the temperature to the nearest open leak on the player's floor:
 //    the closer, the warmer. If all open leaks are on other floors, only "from above" / "from below".
@@ -271,7 +271,7 @@ export function checkHeatHelpMapValues() {
         } catch {
             problems.push(`${MAP_VALUES[key]}: nicht geladen, bitte näher hingehen.`);
         }
-        if (typeof values.ground_y === "number" && key === "leak_4" && leak.location.y > values.ground_y) problems.push(`${MAP_VALUES[key]} liegt nicht unter dem Erdgeschoss-Boden (Keller?).`);
+        if (typeof values.ground_y === "number" && key === "leak_4" && leak.location.y >= values.ground_y) problems.push(`${MAP_VALUES[key]} liegt nicht unter dem Erdgeschoss-Boden (Keller?).`);
     }
     const lecturers = findLecturers();
     if (lecturers.length === 0) problems.push("Keine Prof. Hadid: im Menü „Prof. Hadid (NPC ansehen)“ setzen.");
@@ -439,10 +439,13 @@ function findLecturers() {
  * A crack of the quest stands in the world exactly while the quest runs and the leak is not removed: hidden before the
  * start and after the end (plan F12). Only air is replaced by a crack, nothing else (plan E1). Unloaded places are
  * done by a later run.
+ * @param {{ dimension: string, leaks: (LeakPlace | undefined)[] }} layout Leaks not set yet are undefined.
+ * @param {HeatHelpState | undefined} state
  */
 function placeCracks(layout, state) {
     const dimension = getDimension(layout);
     layout.leaks.forEach((leak, index) => {
+        if (!leak) return; // not set in the setup menu yet
         try {
             const block = dimension.getBlock(leak.location);
             if (!block) return;
@@ -477,8 +480,10 @@ function reconcile() {
             // An NPC sets its default name shortly after spawning; set Hadid's name again whenever it differs.
             if (lecturer.nameTag !== LECTURER_NAME) lecturer.nameTag = LECTURER_NAME;
         }
-        const layout = getLayout();
-        if (layout) placeCracks(layout, state);
+        // Also with an incomplete layout: every crack set in the menu is hidden right away until the quest starts.
+        const values = readMapValues();
+        const leaks = LEAK_KEYS.map((key) => values[key]);
+        if (leaks.some(Boolean)) placeCracks({ dimension: values.dimension ?? "minecraft:overworld", leaks }, state);
         const player = world.getAllPlayers()[0];
         if (state?.status === "done" && !state.rewarded && player) finish(player);
     } catch (error) {
@@ -648,8 +653,9 @@ let pendingCelebration;
  * The screen part of the reward, after Hadid's dialog is closed. ECTS and items are given at the start of the
  * completion dialog (finish), but the ECTS label above the XP bar is only updated by a hidden 1-tick title (ects.js):
  * while a form is open, the HUD misses it and the label disappears (seen in the game, 02.12.2026). So: send the label
- * again, then our big title "Geschafft!" (subtitle "Hitze-Hilfe · +20 ECTS") with sound, then the label once more (a big title can hide it as well). With a
- * new academic title, ects.js has shown its own title already; then ours is left out.
+ * again, then our big title "Geschafft!" (subtitle "Hitze-Hilfe · +20 ECTS") with sound, then the label once more
+ * (a big title can hide it as well). With a new academic title, ects.js has shown its own title already; then ours is
+ * left out.
  * @param {Player} player
  */
 function celebrate(player) {

@@ -157,9 +157,10 @@ function showHudLabel(player) {
 }
 
 /**
- * Sends the HUD label again, a given number of ticks after a big title in the middle of the screen ended. A big title
- * shortly after the label update can make the label disappear (seen in the game, 02.12.2026); sending it again brings
- * it back. Quests that show a big title call this with the duration of their title.
+ * Sends the HUD label again after a given number of ticks. The label is updated by a hidden 1-tick title; the HUD misses
+ * it while a form (dialog, menu) is open, and a big title shortly after it can hide it as well (both seen in the game,
+ * 02.12.2026). Quests that give ECTS during a dialog call this after the dialog is closed; quests with a big title call
+ * it with the duration of their title.
  * @param {import("@minecraft/server").Player} player
  * @param {number} [afterTicks] Wait this long first (the whole duration of the big title).
  */
