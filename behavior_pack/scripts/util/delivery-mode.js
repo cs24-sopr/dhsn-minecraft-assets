@@ -4,7 +4,7 @@ import { questlog } from "../questlog.js";
 import { keepOnCleanup } from "./storage.js";
 
 // The "Delivery-Modus" protects the map we build on: steps that change the world for good (the final quest moves all
-// NPCs out of the building, spawns Nimbus, sets the night; the test setup of the final quest overwrites blocks) only
+// NPCs out of the building, spawns Nimbus, sets the night) only
 // run in a world where the mode is on. It is off in every world until it is switched on with
 //   /scriptevent dhsn:delivery_mode        shows a warning; the builder has to type CONFIRM_TEXT to switch it on
 //   /scriptevent dhsn:delivery_mode off    switches it off again (no confirmation needed)
@@ -28,8 +28,8 @@ const TEXTS = {
     warning:
         "§c§lAchtung: unumkehrbare Änderungen!§r\n\n"
         + "Im Delivery-Modus darf die Quest „Das große Finale“ die Welt dauerhaft verändern: Alle NPCs werden aus dem Hochschulgebäude "
-        + "vor das Gebäude versetzt, Lucas wird verschoben, der Ghast Nimbus erscheint und es wird Nacht. Der Testaufbau der Quest überschreibt "
-        + "außerdem Blöcke. Nichts davon lässt sich rückgängig machen.\n\n"
+        + "vor das Gebäude versetzt, Lucas wird verschoben, der Ghast Nimbus erscheint und es wird Nacht. "
+        + "Nichts davon lässt sich rückgängig machen.\n\n"
         + "§cNiemals in der Hauptwelt aktivieren, nur in Sicherungen oder Kopien!§r\n\n"
         + "Nur in diesen zwei Fällen einschalten:\n"
         + "1. Um die Finale-Quest zu testen, §lunbedingt in einer Sicherungskopie§r der Welt.\n"
