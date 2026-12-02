@@ -191,6 +191,8 @@ Reusable building blocks for detecting what players do in quests (picking up ite
 
 The quest "Schaltalgebra" (redstone puzzle room) is described in [docs/quests/schaltalgebra-quest.md](docs/quests/schaltalgebra-quest.md), the quest "Auf Wohnungssuche" (apartment offers in seminar room 209) in [docs/quests/housing-quest.md](docs/quests/housing-quest.md).
 
+"Operation Erstsemester" uses `/scriptevent dhsn:operation_freshman_setup` to configure Frau Humboldt in rooms 113/114 and any number of entrance zones through the same compass. Valid configuration starts/resumes the quest automatically when joining the world; the menu's start/reset action explicitly clears quest progress. See [docs/quests/operation-freshman-map-guide.md](docs/quests/operation-freshman-map-guide.md) (German).
+
 ## NPC Name Changes
 
 The NPC rename history and corresponding entity identifier changes are documented in [docs/npc-name-changes.md](docs/npc-name-changes.md).

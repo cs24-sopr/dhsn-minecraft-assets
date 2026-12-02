@@ -8,6 +8,7 @@ import {
 
 import * as Persist from './persist.js'
 import * as Utils from './utils.js'
+import { QuestRun } from './run.js'
 
 /**
  * German dropdown label and its persistent course identifier.
@@ -68,39 +69,36 @@ function highlight(text) {
 /** @type {LucasDialogPage[]} Ordered pages used by the dialogue. */
 const lucasDialogPages = [
     {
-        text: 'Halt, halt! Nicht so schnell, Erstsemester! Herzlich Willkommen an unserer Dualen Hochschule Sachsen in Leipzig! Schön, dass du es bis hierher geschafft hast. Das ist schon mal eine Leistung, die man nicht unterschätzen sollte.',
+        text: `Halt, halt! Nicht so schnell, Erstsemester! Herzlich willkommen an der Dualen Hochschule Sachsen in Leipzig! Ich bin ${highlight('Lucas (mit c)')}, dein Ersti-Coach und persönlicher Wegweiser durch den Hochschulalltag. Und glaub mir: Hier gibt es einiges zu entdecken!`,
     },
     {
-        text: `Ich bin ${highlight('Lucas (mit c)')}, dein Ersti-Coach und sozusagen dein ganz persönlicher Wegweiser durch den Hochschulalltag. Und glaub mir, ich habe einiges zu zeigen! Bevor du dich allerdings direkt ins Getümmel stürzt, sollten wir ein paar Dinge klären.`,
+        text: 'Bevor du loslegst, noch ein paar Hinweise: Auf deinem Weg über den Campus warten in verschiedenen Etagen, Räumen und Bereichen spannende Aufgaben auf dich. Also halte Augen und Ohren offen, sei hilfsbereit und bleib neugierig!',
     },
     {
-        text: 'Dafür zunächst ein paar organisatorische Hinweise:\nAuf deinem Weg über den Campus wirst du in verschiedenen Etagen, in Räumen und Gebieten die eine oder andere Aufgabe entdecken, die dir unseren Hochschulalltag näherbringen soll.',
+        text: 'Und wer weiß - vielleicht wartet hinter der nächsten Ecke schon deine nächste Quest! Natürlich kannst du den Campus auch ganz frei erkunden. Schließlich gehört zum Studium nicht nur das Lernen, sondern auch das Entdecken!',
     },
     {
-        text: 'Halte also stets Augen und Ohren offen und sei hilfsbereit! Es gibt jede Menge zu entdecken, zu lernen und natürlich auch zu erleben.',
-    },
-    {
-        text: 'Und wer weiß, vielleicht wartet hinter der nächsten Ecke schon deine nächste Quest! Ansonsten kannst du dich natürlich auch völlig frei auf unserem Campus bewegen. Schließlich gehört zum Studium nicht nur das Lernen, sondern auch das Entdecken!',
-    },
-    {
-        text: 'Aber Moment mal! Jetzt habe ich dich schon die ganze Zeit vollgequatscht und noch nicht einmal, wie du heißt!\nAlso, wie darf ich dich nennen?',
+        text: 'Aber Moment mal! Jetzt habe ich dich ganz vergessen zu fragen, wie du eigentlich heißt. Also, wie darf ich dich nennen?',
         show: ['name'],
     },
     {
-        text: `Wie schön dich kennenzulernen ${highlight('{{playerName}}')}. Und sag mal, für welchen Studiengang hast du dich eigentlich entschieden?`,
+        text: `Schön, dich kennenzulernen, ${highlight('{{playerName}}')}! Und welchen Studiengang hast du gewählt?`,
         show: ['course'],
     },
     {
-        text: 'Ach wie genial! Dann sind wir ja tatsächlich im selben Studiengang! Ich bin sogar bereits im 5. Semester.  Du kannst dir also vorstellen, dass ich hier mittlerweile den ein oder anderen Winkel kenne. Wenn du also mal Fragen hast oder irgendwo nicht weiterkommst, kannst du jederzeit zu mir kommen. Ich helfe dir gerne weiter.',
+        text: 'Ach, wie genial! Dann sind wir ja tatsächlich im selben Studiengang! Ich bin sogar schon im 5. Semester und kenne mich hier mittlerweile bestens aus. Wenn du also Fragen hast oder mal nicht weiterkommst, kannst du jederzeit zu mir kommen.',
     },
     {
-        text: `So! Und jetzt will ich dich auch gar nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes solltest du deinen Studentenausweis bei der Studienorganisation in ${highlight('Raum {{mrsHumboldtRoom}}')} abholen.`,
+        text: 'Ich helfe dir gerne weiter!',
     },
     {
-        text: 'Ach und bevor ich es vergesse: Hier, nimm diesen Gebäudeplan! Damit findest du dich auf dem Campus hoffentlich etwas leichter zurecht. Und vielleicht entdeckst du dabei ja auch schon den einen oder anderen Ort, den ich dir noch gar nicht gezeigt habe.',
+        text: `So! Jetzt will ich dich aber nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes holst du deinen Studierendenausweis bei der Studienorganisation in ${highlight('Raum {{mrsHumboldtRoom}}')}.`,
     },
     {
-        text: `Also dann, ${highlight('{{playerName}}')}: Ich wünsche dir einen fantastischen Studienstart und ganz viel Spaß an der DHSN. Und denk dran: Immer schön neugierig bleiben!`,
+        text: 'Ach, und fast hätte ich es vergessen: Hier, ein Gebäudeplan für dich! Damit findest du dich hoffentlich leichter zurecht und entdeckst vielleicht sogar ein paar Orte, die ich dir noch gar nicht gezeigt habe.',
+    },
+    {
+        text: `Also dann, ${highlight('{{playerName}}')}: Ich wünsche dir einen fantastischen Studienstart an der DHSN! Bleib neugierig und hab ganz viel Spaß!`,
     },
 ]
 
@@ -136,16 +134,19 @@ const mrsHumboldtDialogPages = [
  * An already confirmed dialogue returns without opening another form.
  * Only confirmed input is restored from persistent storage on a new attempt.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; a reset prevents further saved results.
  * @returns {Promise<LucasDialogResult>} Result when this attempt finishes or closes.
  * @throws {Error} If the player is invalid, storage fails, or the dialogue fails.
  */
-export async function initialLucasDialog(player) {
+export async function initialLucasDialog(player, run = new QuestRun()) {
+    run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
 
     const savedResult = Persist.readLucasDialogResult()
     if (savedResult?.confirmed) return savedResult
 
-    const result = await showLucasDialog(player, savedResult?.page ?? 0)
+    const result = await showLucasDialog(player, savedResult?.page ?? 0, run)
+    run.check()
     Persist.writeLucasDialogResult(result)
     return result
 }
@@ -155,10 +156,12 @@ export async function initialLucasDialog(player) {
  * While waiting, interaction with Lucas resumes the saved page with confirmed input.
  * Repeated interactions cannot open overlapping attempts. The listener is removed
  * when the dialogue completes or waiting fails.
+ * @param {QuestRun} [run] Cancellation scope; listeners and retries drain on reset.
  * @returns {Promise<LucasDialogResult>} Confirmed result, immediately if already finished.
  * @throws {Error} If storage or a retry fails, or no player remains while waiting.
  */
-export async function completedLucasDialog() {
+export async function completedLucasDialog(run = new QuestRun()) {
+    run.check()
     const savedResult = Persist.readLucasDialogResult()
     if (savedResult?.confirmed) return savedResult
 
@@ -176,7 +179,7 @@ export async function completedLucasDialog() {
      */
     async function retryDialog(player) {
         try {
-            if (waiting) await initialLucasDialog(player)
+            if (waiting) await initialLucasDialog(player, run)
         } catch (error) {
             retryError =
                 error instanceof Error ? error : new Error(String(error))
@@ -194,7 +197,7 @@ export async function completedLucasDialog() {
         if (event.target.typeId !== 'dhsn:ersti_coach') return
         event.cancel = true
         if (event.target.id !== Persist.readSelectedLucasId()) return
-        if (!waiting || retryActive || retryError) return
+        if (run.cancelled || !waiting || retryActive || retryError) return
 
         retryActive = true
         const player = event.player
@@ -206,6 +209,7 @@ export async function completedLucasDialog() {
     world.beforeEvents.playerInteractWithEntity.subscribe(onLucasInteraction)
     try {
         while (true) {
+            run.check()
             if (retryError) throw retryError
             const result = Persist.readLucasDialogResult()
             if (result?.confirmed) return result
@@ -221,6 +225,7 @@ export async function completedLucasDialog() {
         world.beforeEvents.playerInteractWithEntity.unsubscribe(
             onLucasInteraction
         )
+        while (retryActive) await system.waitTicks(1)
     }
 }
 
@@ -236,10 +241,12 @@ export async function completedLucasDialog() {
  * Each attempt resumes the saved page without an initial approach sequence.
  * Repeated interactions cannot open overlapping attempts. The listener is removed
  * when the dialogue completes or waiting fails.
+ * @param {QuestRun} [run] Cancellation scope; listeners and attempts drain on reset.
  * @returns {Promise<MrsHumboldtDialogResult>} Confirmed result, immediately if already finished.
  * @throws {Error} If storage or an attempt fails, or no player remains while waiting.
  */
-export async function completedMrsHumboldtDialog() {
+export async function completedMrsHumboldtDialog(run = new QuestRun()) {
+    run.check()
     const savedResult = Persist.readMrsHumboldtDialogResult()
     if (savedResult?.confirmed) return savedResult
 
@@ -258,12 +265,15 @@ export async function completedMrsHumboldtDialog() {
     async function runDialog(player) {
         try {
             if (!waiting) return
+            run.check()
             const result = Persist.readMrsHumboldtDialogResult()
             if (result?.confirmed) return
             const closedResult = await showMrsHumboldtDialog(
                 player,
-                result?.page ?? 0
+                result?.page ?? 0,
+                run
             )
+            run.check()
             Persist.writeMrsHumboldtDialogResult(closedResult)
         } catch (error) {
             dialogError =
@@ -281,7 +291,7 @@ export async function completedMrsHumboldtDialog() {
     function onMrsHumboldtInteraction(event) {
         if (event.target.typeId !== 'dhsn:frau_humboldt') return
         event.cancel = true
-        if (!waiting || dialogActive || dialogError) return
+        if (run.cancelled || !waiting || dialogActive || dialogError) return
 
         dialogActive = true
         const player = event.player
@@ -295,6 +305,7 @@ export async function completedMrsHumboldtDialog() {
     )
     try {
         while (true) {
+            run.check()
             if (dialogError) throw dialogError
             const result = Persist.readMrsHumboldtDialogResult()
             if (result?.confirmed) return result
@@ -310,6 +321,7 @@ export async function completedMrsHumboldtDialog() {
         world.beforeEvents.playerInteractWithEntity.unsubscribe(
             onMrsHumboldtInteraction
         )
+        while (dialogActive) await system.waitTicks(1)
     }
 }
 
@@ -318,17 +330,25 @@ export async function completedMrsHumboldtDialog() {
  * Navigation saves the current page; closing does not confirm the dialogue.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
  * @param {number} [startPage=0] Zero-based page at which to open the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; closes this form on reset.
  * @returns {Promise<MrsHumboldtDialogResult>} Completion status and last displayed page.
  * @throws {Error} If the player is invalid, storage fails, or form setup or display fails.
  */
-export async function showMrsHumboldtDialog(player, startPage = 0) {
+export async function showMrsHumboldtDialog(
+    player,
+    startPage = 0,
+    run = new QuestRun()
+) {
+    run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
     if (
         !Number.isInteger(startPage) ||
         startPage < 0 ||
         startPage >= mrsHumboldtDialogPages.length
     ) {
-        throw new RangeError('Frau Humboldt dialogue start page is out of range.')
+        throw new RangeError(
+            'Frau Humboldt dialogue start page is out of range.'
+        )
     }
 
     /** @type {number} Index of the currently displayed page. */
@@ -358,7 +378,7 @@ export async function showMrsHumboldtDialog(player, startPage = 0) {
                 ? 'Abschließen'
                 : 'Weiter'
         )
-        if (form.isShowing()) {
+        if (form.isShowing() && !run.cancelled) {
             Persist.writeMrsHumboldtDialogResult({
                 confirmed: false,
                 page: pageIndex,
@@ -368,14 +388,20 @@ export async function showMrsHumboldtDialog(player, startPage = 0) {
 
     /** @returns {void} Displays the previous prepared page. */
     function previousPage() {
-        if (!player.isValid || !form.isShowing() || pageIndex === 0) return
+        if (
+            run.cancelled ||
+            !player.isValid ||
+            !form.isShowing() ||
+            pageIndex === 0
+        )
+            return
         pageIndex--
         updatePage()
     }
 
     /** @returns {void} Advances to the next page or confirms and closes the dialogue. */
     function nextPage() {
-        if (!player.isValid || !form.isShowing()) return
+        if (run.cancelled || !player.isValid || !form.isShowing()) return
         if (pageIndex < mrsHumboldtDialogPages.length - 1) {
             pageIndex++
             updatePage()
@@ -392,11 +418,21 @@ export async function showMrsHumboldtDialog(player, startPage = 0) {
         .button('Zurück', previousPage, { disabled: previousDisabled })
         .button(nextLabel, nextPage)
 
-    updatePage()
-    const closed = form.show()
-    Persist.writeMrsHumboldtDialogResult({ confirmed: false, page: pageIndex })
-    await closed
-    return { confirmed, page: pageIndex }
+    const stopWatching = run.onCancel(() => form.close())
+    try {
+        updatePage()
+        const closed = form.show()
+        Persist.writeMrsHumboldtDialogResult({
+            confirmed: false,
+            page: pageIndex,
+        })
+        await closed
+        run.check()
+        return { confirmed, page: pageIndex }
+    } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
+    }
 }
 
 /**
@@ -461,10 +497,16 @@ export function replaceMarkers(text) {
  * Closing the form does not confirm the dialogue or advance the quest.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
  * @param {number} [startPage=0] Zero-based page at which to open the dialogue.
+ * @param {QuestRun} [run] Cancellation scope; closes this form on reset.
  * @returns {Promise<LucasDialogResult>} Confirmed dialogue or an unfinished result.
  * @throws {Error} If form setup or display fails; the caller handles cleanup.
  */
-export async function showLucasDialog(player, startPage = 0) {
+export async function showLucasDialog(
+    player,
+    startPage = 0,
+    run = new QuestRun()
+) {
+    run.check()
     if (
         !Number.isInteger(startPage) ||
         startPage < 0 ||
@@ -608,7 +650,7 @@ export async function showLucasDialog(player, startPage = 0) {
         )
 
         updateCourseSelection()
-        if (form.isShowing()) {
+        if (form.isShowing() && !run.cancelled) {
             Persist.writeLucasDialogResult({
                 confirmed: false,
                 page: pageIndex,
@@ -618,7 +660,7 @@ export async function showLucasDialog(player, startPage = 0) {
 
     /** @returns {void} Displays the previous configured page. */
     function previousPage() {
-        if (!form.isShowing() || pageIndex === 0) return
+        if (run.cancelled || !form.isShowing() || pageIndex === 0) return
         pageIndex--
         updatePage()
     }
@@ -628,7 +670,7 @@ export async function showLucasDialog(player, startPage = 0) {
      * @returns {void}
      */
     function nextPage() {
-        if (!player.isValid || !form.isShowing()) return
+        if (run.cancelled || !player.isValid || !form.isShowing()) return
         const page = lucasDialogPages[pageIndex]
         const preferredName = name.getData().trim()
         const courseOption = selectedCourse()
@@ -700,13 +742,17 @@ export async function showLucasDialog(player, startPage = 0) {
     const nameChanged = name.subscribe(updateNextDisabled)
     /** @type {(value: number) => void} Listener updating the label and button as the course changes. */
     const courseChanged = course.subscribe(updateCourseSelection)
+    const stopWatching = run.onCancel(() => form.close())
     try {
         updatePage()
         const closed = form.show()
         Persist.writeLucasDialogResult({ confirmed: false, page: pageIndex })
         await closed
+        run.check()
         return { ...result, page: pageIndex }
     } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
         name.unsubscribe(nameChanged)
         course.unsubscribe(courseChanged)
     }
