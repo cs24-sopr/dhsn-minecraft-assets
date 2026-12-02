@@ -1,6 +1,6 @@
 # Quest "Das große Finale"
 
-Source: [behavior_pack/scripts/quests/finale-quest.js](../../behavior_pack/scripts/quests/finale-quest.js) · Setup menu: [finale-quest-map-guide.md](finale-quest-map-guide.md) (German) · Test setup: [test-finale.md](../events/test-finale.md) (German) · Ticket: `#148` · Quest document: "Quest_das_große_Finale" (PDF of the story team)
+Source: [behavior_pack/scripts/quests/finale-quest.js](../../behavior_pack/scripts/quests/finale-quest.js) · Wiring in short: [finale-quest-wiring.md](finale-quest-wiring.md) (German) · Setup menu: [finale-quest-map-guide.md](finale-quest-map-guide.md) (German) · Test setup: [test-finale.md](../events/test-finale.md) (German) · Ticket: `#148` · Quest document: "Quest_das_große_Finale" (PDF of the story team)
 
 The last quest of the game. With at least 90 ECTS the player may finish their studies: Lucas in the lecturers' room (room 403) asks whether they are ready, then the whole university gathers in front of the building at night. Lucas gives a speech, hands over the doctor's hat and the certificate, fireworks rise behind the building and the friendly ghast Nimbus waits for a ride.
 

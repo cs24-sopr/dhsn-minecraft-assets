@@ -14,7 +14,7 @@ Ist der Modus aus, zeigt die Quest an dieser Stelle statt des Teleports ein Fens
 1. Um die Finale-Quest zu **testen**, **unbedingt in einer Sicherungskopie** der Welt.
 2. Um die finale **Auslieferungsversion** der Welt zu erstellen, **unbedingt in einer Kopie**, damit die Originalwelt unverändert bleibt.
 
-**Niemals in der Hauptwelt.**
+**Niemals in der Hauptwelt.** Zum Verdrahten der Quest mit dem Setup-Menü braucht man den Modus nicht, siehe [finale-quest-wiring.md](quests/finale-quest-wiring.md).
 
 ## Befehle
 

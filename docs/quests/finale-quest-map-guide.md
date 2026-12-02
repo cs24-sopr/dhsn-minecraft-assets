@@ -2,7 +2,7 @@
 
 Für das Team, das die Quest in die fertige Map einbaut. Du brauchst **keine Programmierkenntnisse**: Alle Orte trägst du im Spiel mit dem **Setup-Menü** ein, es wird keine Datei bearbeitet. Du brauchst Zugriff auf die Map (Kreativ, Cheats an, die Packs aktiv).
 
-Datei: [finale-setup.js](../../behavior_pack/scripts/quests/finale-setup.js) · Hintergrund: [finale-quest.md](finale-quest.md) (Englisch), [setup-menu.md](../setup-menu.md) (das gemeinsame Menü)
+Datei: [finale-setup.js](../../behavior_pack/scripts/quests/finale-setup.js) · Kurzfassung: [finale-quest-wiring.md](finale-quest-wiring.md) · Hintergrund: [finale-quest.md](finale-quest.md) (Englisch), [setup-menu.md](../setup-menu.md) (das gemeinsame Menü)
 
 **Wichtig:** Das Menü speichert alles **in der Welt** (`dhsn:finale_map_layout`). Die Orte reisen also mit der Map-Datei mit und überstehen `/scriptevent dhsn:map_cleanup`. Wird die Map später durch eine neue Datei ersetzt, müssen die Orte neu gesetzt werden.
 
@@ -47,12 +47,16 @@ Sind Gebäude, Vorplatz, Lucas' Platz, Publikum, mindestens ein Feuerwerk-Punkt 
 
 ## 4. Prüfen
 
-**Achtung:** Ein Durchlauf verändert die Welt wirklich: Die NPCs stehen danach vor dem Gebäude, Nimbus ist da, es ist Nacht. Zum Prüfen also eine **Kopie der Map** nehmen oder vorher sichern.
+Das Verdrahten selbst braucht **keinen** Delivery-Modus. Zum Durchspielen aber schon, und ein Durchlauf verändert die Welt wirklich (NPCs vor dem Gebäude, Nimbus, Nacht). Deshalb nie in der Hauptwelt testen, sondern in einer heruntergeladenen **Sicherung**. Ohne Durchlauf lässt sich schon prüfen:
 
 1. `/scriptevent dhsn:quest_finale_state` zeigt „Layout (Setup-Menü)“ und ob Lucas geladen ist.
 2. `/scriptevent dhsn:finale_fireworks` spielt das Feuerwerk ab (auch im Menü: „Feuerwerk testen“).
-3. In der **Kopie** den Delivery-Modus einschalten: `/scriptevent dhsn:delivery_mode`, den Satz `I understand the consequences of this action` eintippen (siehe [delivery-mode.md](../delivery-mode.md)). Ohne ihn zeigt die Quest beim Szenenwechsel nur ein Hinweisfenster.
-4. Ohne 90 ECTS wird die Quest nicht freigeschaltet. Zum Ausprobieren `/scriptevent dhsn:ects_set 90` eingeben; nach ca. 2 Sekunden erscheint der Questlog-Eintrag.
-5. Zurück in den Abenteuermodus (`/gamemode adventure`), zu Lucas in Raum 403 gehen, ansprechen, „Ich bin bereit …“. Alle Schritte stehen unter [Testing](finale-quest.md#testing).
-6. Zum Schluss die Prüf-Kopie verwerfen. Die echte Map (Hauptwelt) bekommt **nie** den Delivery-Modus.
-7. **Auslieferungsversion:** eine eigene Kopie der fertigen Map machen, darin den Delivery-Modus einschalten (er bleibt bei `map_cleanup` erhalten) und `/scriptevent dhsn:map_cleanup confirm` ausführen, damit sie ohne Fortschritt ausgeliefert wird.
+
+Den ganzen Durchlauf testen:
+
+3. Eine Sicherung (Backup) der Welt erstellen und herunterladen (Details beim Organisationsteam) und sie lokal öffnen.
+4. Erst dort den Delivery-Modus einschalten: `/scriptevent dhsn:delivery_mode`, den Satz `I understand the consequences of this action` eintippen (siehe [delivery-mode.md](../delivery-mode.md)). Ohne ihn zeigt die Quest beim Szenenwechsel nur ein Hinweisfenster.
+5. `/scriptevent dhsn:ects_set 90`, denn ohne 90 ECTS wird die Quest nicht freigeschaltet; nach ca. 2 Sekunden erscheint der Questlog-Eintrag.
+6. `/gamemode adventure`, zu Lucas in Raum 403 gehen, ansprechen, „Ich bin bereit …“. Alle Schritte stehen unter [Testing](finale-quest.md#testing).
+7. Die Testwelt danach verwerfen. Die Hauptwelt bekommt **nie** den Delivery-Modus.
+8. **Auslieferungsversion:** eine eigene Kopie der fertigen Map machen, darin den Delivery-Modus einschalten (er bleibt bei `map_cleanup` erhalten) und `/scriptevent dhsn:map_cleanup confirm` ausführen, damit sie ohne Fortschritt ausgeliefert wird.
