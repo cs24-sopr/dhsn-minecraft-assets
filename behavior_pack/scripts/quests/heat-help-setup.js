@@ -15,11 +15,11 @@ import {
     skipHeatHelpToLastLeak,
 } from "./heat-help-quest.js";
 
-// Setup menu for the quest "Hitze-Hilfe": the 5 leaks, the ground floor and Prof. Dieter are entered in the game
+// Setup menu for the quest "Hitze-Hilfe": the 5 leaks, the ground floor and Prof. Hadid are entered in the game
 // instead of in the code, like the setup menus of the other quests.
 //   /scriptevent dhsn:heat_help_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking the compass
 //                                       opens the menu opened last, sneaking + right-click offers all quests.
-// The values are saved in the world (dhsn:heat_help_map_layout, see setHeatHelpMapValues in the quest); Dieter is a
+// The values are saved in the world (dhsn:heat_help_map_layout, see setHeatHelpMapValues in the quest); Hadid is a
 // tag on the NPC. The quest has no other commands: state, reset and the test shortcut are buttons of this menu.
 // TODO(142): button "Test: Operation Erstsemester überspringen / wieder prüfen" together with the requirement.
 // Documentation: docs/quests/heat-help-quest-map-guide.md
@@ -57,16 +57,16 @@ function lecturers(player) {
     }
 }
 
-/** Tags the NPC the player looks at as Prof. Dieter. An earlier one loses the tag. */
+/** Tags the NPC the player looks at as Prof. Hadid. An earlier one loses the tag. */
 function setLecturer(player) {
     // The same look-up as in housing-setup.js. TODO(142): use lookedEntity from util/setup-menu.js.
     const hit = player.getEntitiesFromViewDirection({ maxDistance: LOOK_RANGE }).find((h) => h.entity.id !== player.id);
-    if (!hit) return `Prof. Dieter nicht gesetzt. Kein NPC im Blick (max. ${LOOK_RANGE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.`;
-    if (hit.entity.typeId !== LECTURER_ENTITY) return `Prof. Dieter nicht gesetzt. Du schaust auf ${hit.entity.typeId}, erwartet: ${LECTURER_ENTITY}.`;
+    if (!hit) return `Prof. Hadid nicht gesetzt. Kein NPC im Blick (max. ${LOOK_RANGE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.`;
+    if (hit.entity.typeId !== LECTURER_ENTITY) return `Prof. Hadid nicht gesetzt. Du schaust auf ${hit.entity.typeId}, erwartet: ${LECTURER_ENTITY}.`;
     for (const old of lecturers(player)) if (old.id !== hit.entity.id) old.removeTag(LECTURER_TAG);
     hit.entity.addTag(LECTURER_TAG);
-    hit.entity.nameTag = "Prof. Dr. Ingolf Dieter";
-    return "Prof. Dieter gesetzt.";
+    hit.entity.nameTag = "Prof. Dr. Zaha Hadid";
+    return "Prof. Hadid gesetzt.";
 }
 
 function checkSetup() {
@@ -75,7 +75,7 @@ function checkSetup() {
     const lines = [];
     if (missing.length > 0) lines.push(`§cEs fehlt noch: ${missing.join(", ")}§r`);
     for (const problem of problems) lines.push(`§c${problem}§r`);
-    return lines.length > 0 ? lines.join("\n") : "§aAlles gesetzt und geprüft: Prof. Dieter, 5 Lecks und Erdgeschoss.§r";
+    return lines.length > 0 ? lines.join("\n") : "§aAlles gesetzt und geprüft: Prof. Hadid, 5 Lecks und Erdgeschoss.§r";
 }
 
 async function resetProgress(player) {
@@ -91,7 +91,7 @@ function skipToLastLeak(player) {
 }
 
 async function clearAll(player) {
-    if (!(await confirm(player, "Alles löschen?", "Alle gesetzten Orte von „Hitze-Hilfe“ werden gelöscht. Ausgeblendete Risse bleiben weg; der Tag an Prof. Dieter bleibt.", "Ja, löschen"))) return "Nichts gelöscht.";
+    if (!(await confirm(player, "Alles löschen?", "Alle gesetzten Orte von „Hitze-Hilfe“ werden gelöscht. Ausgeblendete Risse bleiben weg; der Tag an Prof. Hadid bleibt.", "Ja, löschen"))) return "Nichts gelöscht.";
     clearHeatHelpMapValues();
     return "Alles gelöscht.";
 }
@@ -111,12 +111,12 @@ function openMenu(player, note) {
             const count = lecturers(player).length;
             const lines = [
                 missing.length === 0 ? "§aAlles gesetzt: die Quest ist aktiv.§r" : `§7Es fehlt noch: ${missing.join(", ")}§r`,
-                `§7Prof. Dieter: ${count === 0 ? "keiner" : count === 1 ? "gesetzt" : `${count} NPCs mit Tag`}. „Ansehen“: erst anschauen, dann das Menü öffnen.§r`,
+                `§7Prof. Hadid: ${count === 0 ? "keine" : count === 1 ? "gesetzt" : `${count} NPCs mit Tag`}. „Ansehen“: erst anschauen, dann das Menü öffnen.§r`,
                 "§7Risse: erst setzen, dann ansehen. Bis zum Start der Quest blendet die Quest sie aus.§r",
             ];
             const leak = (n) => ({ text: `${mark(values[`leak_${n}`])}${MAP_VALUES[`leak_${n}`]} (Riss ansehen)`, run: () => setLeak(player, n) });
             const entries = [
-                { text: `${mark(count === 1)}Raum 203: Prof. Dieter (NPC ansehen)`, run: () => setLecturer(player) },
+                { text: `${mark(count === 1)}Raum 203: Prof. Hadid (NPC ansehen)`, run: () => setLecturer(player) },
                 leak(1),
                 leak(2),
                 leak(3),

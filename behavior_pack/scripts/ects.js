@@ -156,6 +156,23 @@ function showHudLabel(player) {
     });
 }
 
+/**
+ * Sends the HUD label again, a given number of ticks after a big title in the middle of the screen ended. A big title
+ * shortly after the label update can make the label disappear (seen in the game, 02.12.2026); sending it again brings
+ * it back. Quests that show a big title call this with the duration of their title.
+ * @param {import("@minecraft/server").Player} player
+ * @param {number} [afterTicks] Wait this long first (the whole duration of the big title).
+ */
+export function refreshEctsLabel(player, afterTicks = 0) {
+    system.runTimeout(() => {
+        try {
+            if (player.isValid) showHudLabel(player);
+        } catch {
+            // The player left in the meantime.
+        }
+    }, afterTicks);
+}
+
 /** Shows a new title big in the middle of the screen, a little after the HUD label update. */
 function showNewTitle(player, ects) {
     // Wait a few ticks: a title sent in the same tick would replace the HUD label title
@@ -172,6 +189,8 @@ function showNewTitle(player, ects) {
         } catch {
             // The player left in the meantime.
         }
+        // After the big title (10 + 60 + 20 ticks) the label is sent again, see refreshEctsLabel.
+        refreshEctsLabel(player, 95);
     }, 5);
 }
 

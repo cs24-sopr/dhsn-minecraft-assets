@@ -1,6 +1,6 @@
 import { BlockPermutation, ItemLockMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { addEcts, getEcts, MAX_ECTS } from "../ects.js";
+import { addEcts, getEcts, getTitle, MAX_ECTS, refreshEctsLabel } from "../ects.js";
 import { questlog } from "../questlog.js";
 import { CRACK_BLOCK, onCrackRepair, setCrackRepairPolicy, TOOLBOX_ITEM, unsilenceCrack } from "../toolbox.js";
 import { showForm } from "../util/setup-menu.js";
@@ -9,14 +9,14 @@ import { readPlayerCourse } from "./operation-freshman/persist.js";
 import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
 
 // Quest "Hitze-Hilfe" (project#202), study program NIIA (Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen):
-// 1. Prof. Dr. Ingolf Dieter (seminar room 203) is freezing: the university has energy certificate class G. A right-click
+// 1. Prof. Dr. Zaha Hadid (seminar room 203) is freezing: the university has energy certificate class G. A right-click
 //    on him starts the dialog. At the order he gives the thermometer, the toolbox and the certificate G, and the
 //    5 cracks (heat leaks) appear in the building.
-// 2. With the thermometer in the hand a subtitle shows the temperature to the nearest open leak on the player's floor:
+// 2. With the thermometer in the hand a questlog line shows the temperature to the nearest open leak on the player's floor:
 //    the closer, the warmer. If all open leaks are on other floors, only "from above" / "from below".
 // 3. The toolbox seals a leak in two right-clicks (toolbox.js): 1st click no more steam, 2nd click the crack is gone,
 //    the leak's text and progress +1. Only during the quest and only at its 5 leaks.
-// 4. After 5/5 back to Dieter: he swaps certificate G for D, takes the thermometer and the toolbox back, ECTS.
+// 4. After 5/5 back to Hadid: she swaps certificate G for D, takes the thermometer and the toolbox back, ECTS.
 // The game is single player: the progress is stored once per world. Rules: quests/heat-help-logic.js. Places: setup
 // menu (quests/heat-help-setup.js). Documentation: docs/quests/heat-help-quest.md
 //
@@ -34,11 +34,11 @@ import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAKS, missingTools, norma
  * @typedef {{ location: Vector3, direction: string }} LeakPlace A crack block and its direction (minecraft:cardinal_direction).
  */
 
-// Prof. Dieter: the NPC with this tag. The asset is the one of Prof. Dr. Martina Thönert / Zaha Hadid (assets#154:
-// reused, final). The setup menu sets the tag; the script sets his name.
+// Prof. Hadid: the NPC with this tag. The asset is the one of Prof. Dr. Martina Thönert / Zaha Hadid (assets#154:
+// reused, final). The setup menu sets the tag; the script sets her name.
 export const LECTURER_TAG = "dhsn:heat_help_lecturer";
 export const LECTURER_ENTITY = "dhsn:martina_thoenert";
-const LECTURER_NAME = "Prof. Dr. Ingolf Dieter";
+const LECTURER_NAME = "Prof. Dr. Zaha Hadid";
 
 export const THERMOMETER_ITEM = "dhsn:crack_o_meter";
 const CERTIFICATE_G = "dhsn:energieausweis_g";
@@ -48,22 +48,25 @@ const CERTIFICATE_D = "dhsn:energieausweis_d";
 const NIIA_COURSE = "sustainable-engineering";
 const NIIA_LINK = "https://www.dhsn.de/studienangebot/detail/nachhaltige-ingenieurwissenschaft-fuer-immobilien-und-anlagen";
 
-// Ticks between thermometer updates and between reconcile runs (cracks, Dieter's name, pending reward).
+// Ticks between thermometer updates and between reconcile runs (cracks, Hadid's name, pending reward).
 const THERMOMETER_INTERVAL = 5;
 const RECONCILE_INTERVAL = 20;
-// How long the subtitle of one thermometer update stays (ticks); a little longer than the interval, so it does not
-// flicker, and gone soon after the thermometer is put away.
-const THERMOMETER_STAY = 8;
+// How long a big title of the quest stays on the screen: fade in 10 + stay 60 + fade out 20 ticks.
+const BIG_TITLE_TICKS = 90;
+// Ticks between sending the ECTS label again and our reward title (see celebrate()). The label is a hidden title; a
+// visible title only a few ticks after it showed an empty box in the game (02.12.2026), so there are 2 seconds between.
+const ECTS_TITLE_DELAY = 40;
 // How long "Hitze-Hilfe abgeschlossen" stays in the questlog (ticks).
 const COMPLETED_SHOWN = 200;
 
-// The 🌡 sign in front of the temperature, as in the quest description. If Minecraft cannot show it (a box), set "".
-const THERMOMETER_SYMBOL = "🌡 ";
+// A sign in front of the temperature. The 🌡 of the quest description does not render in Minecraft (tested in game,
+// 02.12.2026), so there is none.
+const THERMOMETER_SYMBOL = "";
 
 // Hook for what follows the quest. Called once when the quest is finished.
 function onQuestFinished(player) {}
 
-// Dialog texts: notizen/hitze_hilfe/Dialoge_Hitze_Hilfe.md (story team), word for word; Dieter says "du". Texts that
+// Dialog texts: notizen/hitze_hilfe/Dialoge_Hitze_Hilfe.md (story team), word for word; Hadid says "du". Texts that
 // are not in the dialog file are marked. All chat output is yellow (see chat()).
 export const TEXTS = {
     questTitle: "Hitze-Hilfe",
@@ -132,21 +135,23 @@ export const TEXTS = {
         "Gedämmt! Die Wärme soll in die Seminarräume, nicht in den Keller.",
         "Regal verschoben! Möbel vor dem Heizkörper stauen die Wärme.",
     ],
-    // Not in the description (placeholders, plan E10/E14).
+    // Not in the description (placeholder, plan E14).
     almostSealed: "Fast dicht – noch einmal!",
-    sealed: (found) => `Abgedichtet! (${found}/5)`,
     allFoundTitle: "Alle Lecks gefunden!",
-    allFoundSubtitle: "Zurück zu Prof. Dieter in Raum 203",
+    allFoundSubtitle: "Zurück zu Prof. Hadid in Raum 203",
     // Thermometer (plan E8/E13; "von oben/unten" are placeholders).
     thermometer: { symbol: THERMOMETER_SYMBOL, up: "Die Wärme kommt von oben", down: "Die Wärme kommt von unten" },
+    thermometerLine: (reading) => `§bThermometer: ${reading}§r`,
     // Questlog (quest description, with "Thermometer" and "Hitze-Hilfe").
     questlogStart: "Deine Hochschule verliert Wärme. Finde mit dem Thermometer 5 Lecks und dichte sie mit dem Werkzeugkoffer ab. (0/5)",
     questlogProgress: (found) => `Du hast ${found}/5 Lecks abgedichtet. Tipp: Halte das Thermometer in der Hand und achte auf die Temperatur.`,
-    questlogAllFound: "Du hast alle 5 Lecks abgedichtet! Kehre zu Prof. Dieter in Seminarraum 203 zurück.",
+    questlogAllFound: "Du hast alle 5 Lecks abgedichtet! Kehre zu Prof. Hadid in Seminarraum 203 zurück.",
     questlogCompletedTitle: "Hitze-Hilfe abgeschlossen",
     questlogCompleted: `Dein Energieausweis hat jetzt Klasse D · +${HEAT_HELP_ECTS} ECTS`,
-    ectsTitle: `+${HEAT_HELP_ECTS} ECTS`,
-    ectsSubtitle: "Hitze-Hilfe abgeschlossen",
+    // A short title like the other big titles ("Halt!", "Erstie"); the box grows with the text. Quest and ECTS go into
+    // the subtitle (smaller font). Not in the description.
+    ectsTitle: "Geschafft!",
+    ectsSubtitle: `Hitze-Hilfe · +${HEAT_HELP_ECTS} ECTS`,
     questFinished: "Quest abgeschlossen: Hitze-Hilfe",
     // Not in the dialog file: the setup is not complete yet.
     notSetUp: "Hitze-Hilfe ist noch nicht eingerichtet (Setup-Menü: /scriptevent dhsn:heat_help_setup).",
@@ -233,7 +238,7 @@ export function setHeatHelpMapValues(changes) {
     reconcile();
 }
 
-/** Deletes all values of the setup menu. Cracks hidden by the quest stay away; the tag on Dieter stays. */
+/** Deletes all values of the setup menu. Cracks hidden by the quest stay away; the tag on Hadid stays. */
 export function clearHeatHelpMapValues() {
     world.setDynamicProperty(MAP_LAYOUT_PROPERTY, undefined);
     reconcile();
@@ -269,8 +274,8 @@ export function checkHeatHelpMapValues() {
         if (typeof values.ground_y === "number" && key === "leak_4" && leak.location.y > values.ground_y) problems.push(`${MAP_VALUES[key]} liegt nicht unter dem Erdgeschoss-Boden (Keller?).`);
     }
     const lecturers = findLecturers();
-    if (lecturers.length === 0) problems.push("Kein Prof. Dieter: im Menü „Prof. Dieter (NPC ansehen)“ setzen.");
-    if (lecturers.length > 1) problems.push(`${lecturers.length} NPCs tragen den Tag von Prof. Dieter; es darf nur einer sein.`);
+    if (lecturers.length === 0) problems.push("Keine Prof. Hadid: im Menü „Prof. Hadid (NPC ansehen)“ setzen.");
+    if (lecturers.length > 1) problems.push(`${lecturers.length} NPCs tragen den Tag von Prof. Hadid; es darf nur einer sein.`);
     return problems;
 }
 
@@ -351,37 +356,33 @@ function holds(player, typeId) {
 }
 
 // --------------------------------------------------
-// SCREEN
+// THERMOMETER
 // --------------------------------------------------
 
-// Until this tick the thermometer does not show anything, so a title or a toolbox subtitle can be read.
-let thermometerPausedUntil = 0;
+/** @type {string | undefined} The current thermometer reading, shown as a line in the questlog (plan E4, 02.12.2026). */
+let thermometerText;
 
-/** A short subtitle a little below the crosshair (plan E4). The title is a space, so only the subtitle shows. */
-function subtitle(player, text, stay) {
-    player.onScreenDisplay.setTitle(" ", { subtitle: text, fadeInDuration: 0, stayDuration: stay, fadeOutDuration: 4 });
-}
-
-function pauseThermometer(ticks) {
-    thermometerPausedUntil = Math.max(thermometerPausedUntil, system.currentTick + ticks);
-}
-
-/** Updates the thermometer subtitle of every player who holds it while the quest runs. */
+/**
+ * Reads the thermometer while the quest runs and the player holds it in the selected slot; otherwise no line. Shown in
+ * the questlog and not as a title: the title channel also carries the ECTS label (ects.js, hud_screen.json), and the
+ * action bar belongs to the questlog.
+ */
 function updateThermometer() {
-    if (system.currentTick < thermometerPausedUntil) return;
+    let text;
     const state = readState();
     const layout = getLayout();
-    if (!isRunning(state) || !layout) return;
-    const open = layout.leaks.filter((_, index) => state.leaks[index] !== "removed").map((leak) => leak.location);
-    for (const player of world.getAllPlayers()) {
-        try {
-            if (player.dimension.id !== layout.dimension || !holds(player, THERMOMETER_ITEM)) continue;
-            const text = formatReading(thermometerReading(player.location, open, layout.groundY), TEXTS.thermometer);
-            if (text) subtitle(player, text, THERMOMETER_STAY);
-        } catch {
-            // The player may be leaving.
+    const player = world.getAllPlayers()[0];
+    try {
+        if (isRunning(state) && layout && player && player.dimension.id === layout.dimension && holds(player, THERMOMETER_ITEM)) {
+            const open = layout.leaks.filter((_, index) => state.leaks[index] !== "removed").map((leak) => leak.location);
+            text = formatReading(thermometerReading(player.location, open, layout.groundY), TEXTS.thermometer);
         }
+    } catch {
+        // The player may be leaving.
     }
+    if (text === thermometerText) return;
+    thermometerText = text;
+    updateQuestlog();
 }
 
 // --------------------------------------------------
@@ -400,6 +401,7 @@ function updateQuestlog() {
     if (isRunning(state)) {
         const found = countRemoved(state.leaks);
         lines = [found === 0 ? TEXTS.questlogStart : found < LEAKS.length ? TEXTS.questlogProgress(found) : TEXTS.questlogAllFound];
+        if (thermometerText) lines.push(TEXTS.thermometerLine(thermometerText));
     } else if (state?.status === "done" && system.currentTick < completedShownUntil) {
         title = TEXTS.questlogCompletedTitle;
         lines = [TEXTS.questlogCompleted];
@@ -418,7 +420,7 @@ function updateQuestlog() {
 }
 
 // --------------------------------------------------
-// WORLD (cracks, Dieter, pending reward)
+// WORLD (cracks, Hadid, pending reward)
 // --------------------------------------------------
 
 function findLecturers() {
@@ -464,7 +466,7 @@ function resolveCrack(leak) {
 }
 
 /**
- * Brings the world in line with the saved state: cracks, Dieter's name, the questlog and a pending reward. Called
+ * Brings the world in line with the saved state: cracks, Hadid's name, the questlog and a pending reward. Called
  * regularly and after every change, so nothing is lost if a step was interrupted (unloaded area, /reload).
  */
 function reconcile() {
@@ -472,7 +474,7 @@ function reconcile() {
         const state = readState();
         updateQuestlog();
         for (const lecturer of findLecturers()) {
-            // An NPC sets its default name shortly after spawning; set Dieter's name again whenever it differs.
+            // An NPC sets its default name shortly after spawning; set Hadid's name again whenever it differs.
             if (lecturer.nameTag !== LECTURER_NAME) lecturer.nameTag = LECTURER_NAME;
         }
         const layout = getLayout();
@@ -504,19 +506,14 @@ onCrackRepair(({ player, dimensionId, location, step }) => {
     writeState(state);
     updateQuestlog();
     if (step !== "removed") {
-        pauseThermometer(30);
-        subtitle(player, TEXTS.almostSealed, 30);
+        chat(player, TEXTS.almostSealed);
         return;
     }
     const found = countRemoved(state.leaks);
-    chat(player, TEXTS.leakTexts[index]);
-    if (found < LEAKS.length) {
-        pauseThermometer(40);
-        subtitle(player, TEXTS.sealed(found), 40);
-        return;
-    }
-    pauseThermometer(80);
+    chat(player, `${TEXTS.leakTexts[index]} (${found}/5)`);
+    if (found < LEAKS.length) return;
     player.onScreenDisplay.setTitle(TEXTS.allFoundTitle, { subtitle: TEXTS.allFoundSubtitle, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
+    refreshEctsLabel(player, BIG_TITLE_TICKS + 5); // a big title can hide the ECTS label, see ects.js
     try {
         player.dimension.playSound("random.levelup", player.location);
     } catch {
@@ -541,13 +538,13 @@ async function inDialog(player, run) {
     }
 }
 
-/** A page of Dieter with one button. Resolves to true if the button was pressed (not closed). */
+/** A page of Hadid with one button. Resolves to true if the button was pressed (not closed). */
 async function page(player, body, button = TEXTS.next) {
     const response = await showForm(player, new ActionFormData().title(TEXTS.lecturerName).body(body).button(button));
     return response?.selection === 0;
 }
 
-/** A page of Dieter with answers. Resolves to the index of the answer, or undefined if closed. */
+/** A page of Hadid with answers. Resolves to the index of the answer, or undefined if closed. */
 async function choice(player, body, answers) {
     const form = new ActionFormData().title(TEXTS.lecturerName).body(body);
     for (const answer of answers) form.button(answer);
@@ -563,7 +560,7 @@ function startQuest(player) {
     reconcile();
 }
 
-/** Dieter before the quest: greeting, problem, study program, order. Closing before the order saves nothing. */
+/** Hadid before the quest: greeting, problem, study program, order. Closing before the order saves nothing. */
 async function offerQuest(player) {
     // TODO(142): check the requirement here (student ID and Operation Erstsemester, util/student-id.js); if it is not
     // met: await page(player, TEXTS.noStudentId, TEXTS.close); return;
@@ -582,7 +579,7 @@ async function offerQuest(player) {
     if (answer !== undefined) await page(player, TEXTS.orderReplies[answer], TEXTS.close);
 }
 
-/** Dieter during the search: tip, replacement, keep searching. */
+/** Hadid during the search: tip, replacement, keep searching. */
 async function duringSearch(player, state) {
     const answer = await choice(player, TEXTS.progress(countRemoved(state.leaks)), TEXTS.progressAnswers);
     if (answer === 0) {
@@ -597,7 +594,7 @@ async function duringSearch(player, state) {
     }
 }
 
-/** Dieter at 5/5: swap, reward, texts. */
+/** Hadid at 5/5: swap, reward, texts. */
 async function complete(player) {
     const state = readState();
     if (!isRunning(state) || countRemoved(state.leaks) < LEAKS.length) return;
@@ -613,7 +610,7 @@ async function complete(player) {
     await page(player, TEXTS.thanksReplies[answer], TEXTS.close);
 }
 
-/** Dieter after the quest; a missing certificate D is replaced (plan F11). */
+/** Hadid after the quest; a missing certificate D is replaced (plan F11). */
 async function afterQuest(player) {
     const lines = [];
     if (countItem(player, CERTIFICATE_D) === 0) {
@@ -638,7 +635,37 @@ function talkToLecturer(player) {
             await afterQuest(player);
         } else if (countRemoved(state.leaks) < LEAKS.length) await duringSearch(player, state);
         else await complete(player);
+    }).finally(() => {
+        // The dialog is closed: now the HUD sees the ECTS label and the reward title.
+        if (pendingCelebration && player.isValid) celebrate(player);
     });
+}
+
+/** @type {{ newAcademicTitle: boolean } | undefined} Set by finish(), shown by celebrate() once no dialog is open. */
+let pendingCelebration;
+
+/**
+ * The screen part of the reward, after Hadid's dialog is closed. ECTS and items are given at the start of the
+ * completion dialog (finish), but the ECTS label above the XP bar is only updated by a hidden 1-tick title (ects.js):
+ * while a form is open, the HUD misses it and the label disappears (seen in the game, 02.12.2026). So: send the label
+ * again, then our big title "Geschafft!" (subtitle "Hitze-Hilfe · +20 ECTS") with sound, then the label once more (a big title can hide it as well). With a
+ * new academic title, ects.js has shown its own title already; then ours is left out.
+ * @param {Player} player
+ */
+function celebrate(player) {
+    const pending = pendingCelebration;
+    if (!pending) return;
+    pendingCelebration = undefined;
+    refreshEctsLabel(player, 2);
+    system.runTimeout(() => {
+        try {
+            if (!pending.newAcademicTitle) player.onScreenDisplay.setTitle(TEXTS.ectsTitle, { subtitle: TEXTS.ectsSubtitle, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
+            player.dimension.playSound("random.levelup", player.location);
+        } catch {
+            // The player left.
+        }
+        refreshEctsLabel(player, BIG_TITLE_TICKS + 5);
+    }, ECTS_TITLE_DELAY);
 }
 
 /**
@@ -670,11 +697,12 @@ function finish(player) {
     reconcile();
     try {
         chat(player, TEXTS.questFinished);
-        player.onScreenDisplay.setTitle(TEXTS.ectsTitle, { subtitle: TEXTS.ectsSubtitle, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
-        player.dimension.playSound("random.levelup", player.location);
     } catch {
         // The player left.
     }
+    // The screen part comes when no dialog of the quest is open (see celebrate).
+    pendingCelebration = { newAcademicTitle: getTitle(before) !== getTitle(getEcts(player)) };
+    if (!playersInDialog.has(player.id)) celebrate(player);
     try {
         onQuestFinished(player);
     } catch (error) {
@@ -722,7 +750,7 @@ export function describeHeatHelpState() {
     ];
     const missing = getMissingHeatHelpMapValues();
     lines.push(missing.length === 0 ? "Layout vollständig." : `Es fehlt: ${missing.join(", ")}`);
-    lines.push(`Prof. Dieter: ${findLecturers().length} NPC mit Tag. Studiengang: ${readPlayerCourse() ?? "keiner"} (${isNiia() ? "NIIA-Texte" : "Texte für andere Studiengänge"}).`);
+    lines.push(`Prof. Hadid: ${findLecturers().length} NPC mit Tag. Studiengang: ${readPlayerCourse() ?? "keiner"} (${isNiia() ? "NIIA-Texte" : "Texte für andere Studiengänge"}).`);
     return lines.join("\n");
 }
 

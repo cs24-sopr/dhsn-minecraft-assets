@@ -1,12 +1,12 @@
 # Anleitung: „Hitze-Hilfe“ in die echte Map einbauen
 
-Für das Map-Team. Die Quest kennt keine festen Koordinaten: Prof. Dieter, die 5 Lecks und das Erdgeschoss werden im Spiel mit dem Kompass „Quest-Setup“ gesetzt und in der Welt gespeichert (`dhsn:heat_help_map_layout`, bleibt bei `dhsn:map_cleanup`). Wie die Quest abläuft: [heat-help-quest.md](heat-help-quest.md) (Englisch).
+Für das Map-Team. Die Quest kennt keine festen Koordinaten: Prof. Hadid, die 5 Lecks und das Erdgeschoss werden im Spiel mit dem Kompass „Quest-Setup“ gesetzt und in der Welt gespeichert (`dhsn:heat_help_map_layout`, bleibt bei `dhsn:map_cleanup`). Wie die Quest abläuft: [heat-help-quest.md](heat-help-quest.md) (Englisch).
 
 ## 1. Vorbereitung: was in der Map stehen muss
 
 | Was | Wo | Hinweis |
 | --- | --- | --- |
-| Prof. Dr. Ingolf Dieter: ein NPC `dhsn:martina_thoenert` | Seminarraum 203 | dasselbe Asset wie Prof. Dr. Martina Thönert / Zaha Hadid, aber ein **eigener** NPC (nicht die Dozentin von „Auf Wohnungssuche“). Den Namen setzt das Skript. |
+| Prof. Dr. Zaha Hadid: ein NPC `dhsn:martina_thoenert` | Seminarraum 203 | dasselbe Asset wie Prof. Dr. Martina Thönert / Zaha Hadid, aber ein **eigener** NPC (nicht die Dozentin von „Auf Wohnungssuche“). Den Namen setzt das Skript. |
 | Leck 1: Riss `dhsn:cracks` | Seminargruppenraum (gekipptes Fenster) | Den Riss **vor eine Wand** setzen (in einen Luftblock). Er zeigt in die Richtung, in die man beim Setzen schaut. |
 | Leck 2: Riss | Eingangsbereich (Eingangstür) | |
 | Leck 3: Riss | Dach (ungedämmte Stelle) | |
@@ -21,13 +21,13 @@ Für das Map-Team. Die Quest kennt keine festen Koordinaten: Prof. Dieter, die 5
 2. Danach: **Rechtsklick in die Luft** mit dem Kompass öffnet das zuletzt benutzte Menü; Schleichen + Rechtsklick zeigt alle Quests.
 3. „Ansehen“ heißt: erst das Ziel anschauen (max. 10 Blöcke), dann das Menü öffnen. Das Menü merkt sich die Blickrichtung beim Öffnen.
 
-Ein Rechtsklick mit dem Kompass **auf** Prof. Dieter startet keinen Quest-Dialog. Zum Setzen von Dieter ihn anschauen und in die Luft daneben klicken (oder den Befehl oben benutzen).
+Ein Rechtsklick mit dem Kompass **auf** Prof. Hadid startet keinen Quest-Dialog. Zum Setzen von Prof. Hadid sie anschauen und in die Luft daneben klicken (oder den Befehl oben benutzen).
 
 ## 3. Orte setzen
 
 | Knopf | So geht's |
 | --- | --- |
-| Raum 203: Prof. Dieter (NPC ansehen) | Dieter anschauen, Menü öffnen, Knopf. Ein früher gesetzter Dieter verliert seinen Tag. |
+| Raum 203: Prof. Hadid (NPC ansehen) | Prof. Hadid anschauen, Menü öffnen, Knopf. Eine früher gesetzte Prof. Hadid verliert ihren Tag. |
 | Leck 1 Seminargruppenraum … Leck 5 Bibliothek (Riss ansehen) | Den Riss anschauen, Menü öffnen, Knopf. **Danach verschwindet der Riss**: Die Quest blendet ihre Risse aus, bis ein Spieler sie startet. Das ist richtig so. |
 | Erdgeschoss: Boden (draufstellen) | Im Erdgeschoss auf den normalen Boden stellen, Knopf. Gespeichert wird die Höhe des Blocks unter den Füßen. |
 
@@ -41,7 +41,7 @@ Einen Riss neu setzen: Den Riss wieder an die Stelle bauen (er ist ja ausgeblend
 - an einem Leck etwas anderes als ein Riss oder Luft (Luft ist richtig, solange die Quest nicht läuft),
 - zwei Lecks auf demselben Block,
 - Leck 4 (Keller) nicht unter dem Erdgeschoss-Boden,
-- keinen oder mehr als einen Prof. Dieter.
+- keine oder mehr als eine Prof. Hadid.
 
 Steht oben „Alles gesetzt: die Quest ist aktiv“, ist die Quest bereit.
 
@@ -63,5 +63,5 @@ Vor der Abgabe der Map: `/scriptevent dhsn:map_cleanup confirm`. Das löscht den
 | „Hitze-Hilfe ist noch nicht eingerichtet“ beim Ansprechen | Es fehlt ein Wert; „Aufbau prüfen“. |
 | Der Riss verschwindet nach dem Setzen | gewollt, siehe oben. Er erscheint beim Start der Quest. |
 | Ein Riss erscheint beim Start nicht | An der Stelle steht kein Luftblock mehr (die Quest überschreibt nichts), oder der Bereich ist nicht geladen (hingehen). |
-| Dieter heißt „NPC“ | Er hat den Tag nicht; im Menü setzen. Mit Tag setzt das Skript den Namen jede Sekunde. |
-| Prof. Dieter startet keine Quest, obwohl alles gesetzt ist | Mit dem Kompass in der Hand reagiert er nicht: anderes Item wählen. |
+| Prof. Hadid heißt „NPC“ | Sie hat den Tag nicht; im Menü setzen. Mit Tag setzt das Skript den Namen jede Sekunde. |
+| Prof. Hadid startet keine Quest, obwohl alles gesetzt ist | Mit dem Kompass in der Hand reagiert sie nicht: anderes Item wählen. |
