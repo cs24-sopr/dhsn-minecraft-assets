@@ -6,7 +6,7 @@ This table records the NPC renames from issue [cs24-sopr/project#231](https://gi
 | ------------------------------- | ---------------------------- | ---------------------------------------------------------- | ------------------------ |
 | Frau Sommer                     | Frau Humboldt                | `dhsn:studienorganisation`                                 | `dhsn:frau_humboldt`     |
 | Herr Prof. Dr. Albert Brenner   | Herr Prof. Dr. Alan Turing   | `dhsn:prof_dr_brenner`                                     | `dhsn:alan_turing`       |
-| Herr Adrian Breun               | Herr Carl Gauß               | `dhsn:adrian_breun`                                        | `dhsn:carl_gauss`        |
+| Herr Adrian Breun               | Herr Carl Gauß               | `myname:adrian_breun`                                      | `dhsn:carl_gauss`        |
 | Hausmeister Herr Manfred Köhler | Hausmeister Herr MacGyver    | —                                                          | —                        |
 | Frau Prof. Dr. Martina Thönert  | Frau Prof. Dr. Zaha Hadid    | `dhsn:martina_thoenert`                                    | `dhsn:zaha_hadid`        |
 | Frau Prof. Dr. Miriam Dewehn    | Frau Prof. Dr. Ada Lovelace  | `dhsn:tanaka_yasuko` (formerly displayed as Tanaka Yasuko) | `dhsn:ada_lovelace`      |
