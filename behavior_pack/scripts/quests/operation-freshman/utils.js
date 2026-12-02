@@ -693,11 +693,11 @@ export async function walkTo(
 
 /**
  * Reuses or spawns Frau Humboldt, then applies the configured study office position and rotation.
- * @param {import('./persist.js').MrsSommerPlacement} placement Office placement from the active run's configuration.
+ * @param {import('./persist.js').MrsHumboldtPlacement} placement Office placement from the active run's configuration.
  * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Humboldt entity.
  * @throws {Error} If querying, spawning, or configuring the entity fails.
  */
-export function spawnMrsSommer(placement) {
+export function spawnMrsHumboldt(placement) {
     const dimension = world.getDimension(placement.dimensionId)
 
     const existingHumboldt = dimension.getEntities({
