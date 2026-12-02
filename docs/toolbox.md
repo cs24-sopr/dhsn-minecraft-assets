@@ -24,7 +24,7 @@ Abgedichtete Risse bleiben also auch nach `/reload` und einem Neustart der Welt 
 
 ## Für Quests
 
-Eine Quest kann bestimmen, welche Risse repariert werden dürfen, und auf jeden Schritt reagieren. Gedacht für „Hitze-Hilfe“ (`project#202`), wo der Koffer nur während der Quest und nur an ihren fünf Lecks wirken soll.
+Eine Quest kann bestimmen, welche Risse repariert werden dürfen, und auf jeden Schritt reagieren. **„Hitze-Hilfe“ (`project#202`) setzt diese Regel:** Der Koffer wirkt nur, solange die Quest läuft, und nur an ihren fünf Lecks; außerhalb der Quest repariert er keinen Riss. Die Quest zählt beim 2. Klick ([heat-help-quest.md](quests/heat-help-quest.md#toolbox)).
 
 ```js
 import { onCrackRepair, setCrackRepairPolicy, unsilenceCrack } from "../toolbox.js";
@@ -48,13 +48,15 @@ unsilenceCrack("minecraft:overworld", { x: 10, y: 64, z: 5 });
 | `isCrackSilenced(block)` | `true`, wenn der Riss abgedichtet ist (nutzt `cracks.js`). |
 | `unsilenceCrack(dimensionId, location)` | Riss wieder dampfen lassen. |
 
-Solange keine Quest eine Regel setzt, repariert der Koffer **jeden** Riss in der Welt.
+Ohne Regel würde der Koffer **jeden** Riss in der Welt reparieren. Weil „Hitze-Hilfe“ die Regel beim Laden setzt, gilt im Spiel immer die Regel der Quest.
 
 ## Änderung an fremdem Code
 
 `cracks.js` (Linda) prüft in `onTick` vorher `isCrackSilenced(block)`: Ein abgedichteter Riss erzeugt keinen Dampf und kein Zischen mehr. Sonst unverändert.
 
 ## Testen
+
+Im Spiel gilt die Regel von „Hitze-Hilfe“: Getestet wird der Koffer mit der Quest, siehe [heat-help-quest.md](quests/heat-help-quest.md#testing). Die Schritte unten gelten für einen Riss, der ein Leck der laufenden Quest ist.
 
 1. Einen Riss setzen (`dhsn:cracks`), er dampft und zischt.
 2. `/give @s dhsn:toolbox`, Koffer in die Hand nehmen.

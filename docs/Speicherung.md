@@ -28,6 +28,8 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
+| Fortschritt „Hitze-Hilfe“ ([heat-help-quest.md](quests/heat-help-quest.md)) | `dhsn:quest_heat_help` | gelöscht (die Risse der Quest verschwinden bis zum nächsten Start) |
+| Orte von „Hitze-Hilfe“ in der fertigen Map | `dhsn:heat_help_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:heat_help_setup`) | **bleibt** |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Mit dem Werkzeugkoffer abgedichtete Risse ([toolbox.md](toolbox.md)) | `dhsn:silenced_cracks` | gelöscht (die Risse dampfen wieder) |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
