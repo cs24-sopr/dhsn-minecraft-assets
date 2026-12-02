@@ -15,6 +15,9 @@ const DOOR_ENTITY = "dhsn:frontdoor_entity";
 
 const DOOR_BASE_PROPERTY = "dhsn:door_base";
 
+// [NEU] IDs of doors for which a block update failure was already logged.
+const warnedDoors = new Set();
+
 // Create a block permutation when it is actually needed.
 function getDoorPermutation(state) {
     return BlockPermutation.resolve(
@@ -137,23 +140,48 @@ function updateDoorCollision(door) {
         ? "open"
         : "closed";
 
+    // [GEÄNDERT] Jeder Block wird einzeln in try/catch behandelt. Vorher hat eine
+    // Exception (z. B. Chunk nicht geladen) die Schleife abgebrochen, und die
+    // restlichen Blöcke blieben dauerhaft "closed" (Kollisionsbox blockiert).
+    const failedPositions = [];
+
     for (const position of positions) {
 
-        const block = door.dimension.getBlock(position);
+        try {
+            const block = door.dimension.getBlock(position);
 
-        // Never modify unrelated blocks.
-        if (!block || block.typeId !== DOOR_BLOCK) {
-            continue;
+            // Never modify unrelated blocks.
+            if (!block || block.typeId !== DOOR_BLOCK) {
+                continue;
+            }
+
+            const currentState = block.permutation.getState(
+                "dhsn:door_state"
+            );
+
+            // Avoid unnecessary block updates.
+            if (currentState !== wantedState) {
+                block.setPermutation(targetPermutation);
+            }
+        } catch {
+            failedPositions.push(position);
         }
+    }
 
-        const currentState = block.permutation.getState(
-            "dhsn:door_state"
-        );
-
-        // Avoid unnecessary block updates.
-        if (currentState !== wantedState) {
-            block.setPermutation(targetPermutation);
+    // [NEU] Fehlgeschlagene Blöcke werden beim nächsten Durchlauf erneut versucht.
+    // Geloggt wird nur einmal pro Tür, damit das Log nicht alle 2 Ticks vollläuft.
+    if (failedPositions.length > 0) {
+        if (!warnedDoors.has(door.id)) {
+            warnedDoors.add(door.id);
+            console.warn(
+                "[Frontdoor] Could not update " +
+                failedPositions.length +
+                " block(s) (chunk unloaded?): " +
+                JSON.stringify(failedPositions)
+            );
         }
+    } else {
+        warnedDoors.delete(door.id);
     }
 }
 
@@ -448,8 +476,47 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
 });
 
 // --------------------------------------------------
+// [NEU] IMMEDIATE SYNC ON INTERACTION AND ENTITY LOAD
+// --------------------------------------------------
+
+// Sync a single door safely (the entity may be gone by the time this runs).
+function syncDoorSafely(door) {
+    try {
+        if (door.isValid) updateDoorCollision(door);
+    } catch (error) {
+        console.warn(
+            "[Frontdoor] Immediate sync error: " + error
+        );
+    }
+}
+
+// Open/close right after a player interacts, instead of waiting for the poll.
+// The entity event is processed by the engine first, so a short delay is used.
+world.afterEvents.playerInteractWithEntity.subscribe((event) => {
+
+    const door = event.target;
+
+    if (door.typeId !== DOOR_ENTITY) return;
+
+    system.runTimeout(() => syncDoorSafely(door), 1);
+    system.runTimeout(() => syncDoorSafely(door), 3);
+});
+
+// Resync when a door entity is loaded again (chunk reload / server restart),
+// so blocks and entity state cannot stay out of sync.
+world.afterEvents.entityLoad.subscribe((event) => {
+
+    const door = event.entity;
+
+    if (door.typeId !== DOOR_ENTITY) return;
+
+    system.run(() => syncDoorSafely(door));
+});
+
+// --------------------------------------------------
 // SYNCHRONIZE DOOR COLLISION
 // --------------------------------------------------
+// [GEÄNDERT] Das Polling bleibt als Sicherheitsnetz bestehen.
 
 system.runInterval(() => {
 
