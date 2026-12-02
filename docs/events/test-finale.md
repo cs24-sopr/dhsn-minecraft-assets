@@ -13,13 +13,14 @@ Ersetzt Hochschulgebäude, Raum 403 und Vorplatz der echten Map: Der Befehl baut
 ## Starten
 
 1. Auf eine freie, ebene Stelle stellen. Östlich davon sind ca. 40 Blöcke frei, nach Norden und Süden je 13.
-2. Ausführen:
+2. Den [Delivery-Modus](../delivery-mode.md) einschalten (der Testaufbau überschreibt Blöcke, deshalb nur in einer Testwelt): `/scriptevent dhsn:delivery_mode` und genau `I understand the consequences of this action` eintippen. Ohne ihn zeigt der Befehl nur ein Hinweisfenster.
+3. Ausführen:
 
    ```text
    /scriptevent dhsn:quest_test_finale
    ```
 
-3. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert:
+4. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert:
 
 | Was | Wo (relativ zum Spieler, Z+ = Süden) | Details |
 | --- | --- | --- |
@@ -34,8 +35,6 @@ Ersetzt Hochschulgebäude, Raum 403 und Vorplatz der echten Map: Der Befehl baut
 | Feuerwerk | x 34, z −6 / 0 / 6 | Drei Abschusspunkte hinter dem Gebäude, mit schwarzem Stein markiert. |
 
 Danach stehst du im Flur vor Raum 403 und schaust zu Lucas. Es ist Tag, du bist im Abenteuermodus (so sieht man die Nacht und den Kreativmodus der Quest). Die Quest wird nach ca. 2 Sekunden freigeschaltet, **ohne 90 ECTS**. Die Kamerafahrt ist die automatische (keine Kamerapunkte).
-
-Für die Feier selbst (Szenenwechsel) muss in der Testwelt der [Delivery-Modus](../delivery-mode.md) an sein: `/scriptevent dhsn:delivery_mode` und genau `I understand the consequences of this action` eintippen. Ohne ihn zeigt Lucas nach „Ich bin bereit …“ nur ein Hinweisfenster. Der Testaufbau selbst braucht ihn nicht.
 
 Ein erneuter Aufruf entfernt die NPCs, Lucas und Nimbus des letzten Durchlaufs (auch wenn sie schon draußen stehen), baut alles an der neuen Position neu auf und setzt die Quest zurück. So lässt sich die Feier beliebig oft wiederholen.
 

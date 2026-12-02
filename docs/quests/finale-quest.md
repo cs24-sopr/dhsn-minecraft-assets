@@ -82,12 +82,12 @@ All need cheats and have to be run by a player.
 | `/scriptevent dhsn:quest_reset_finale` | Deletes the progress and gives camera and movement back. |
 | `/scriptevent dhsn:quest_finale_state` | Step, ECTS, layout source, loaded Lucas / crowd / Nimbus. |
 | `/scriptevent dhsn:finale_fireworks` | Plays the fireworks of the active layout. |
-| `/scriptevent dhsn:delivery_mode` | Switches the Delivery-Modus on after a warning (type `I understand the consequences of this action`); `… off` switches it off. Needed for the scene change (not for the test setup). |
+| `/scriptevent dhsn:delivery_mode` | Switches the Delivery-Modus on after a warning (type `I understand the consequences of this action`); `… off` switches it off. Needed for the scene change and the test setup. |
 | `/scriptevent dhsn:ects_set 90` | (ECTS system) Reaches the requirement in a real world. |
 
 ## Testing
 
-1. Flat world (a test world, never the main world), adventure mode, cheats on, both packs active. `/scriptevent dhsn:quest_test_finale`. For the ceremony itself: `/scriptevent dhsn:delivery_mode` and type the sentence; the red "Delivery-Modus aus" line in the questlog disappears. You stand in the hall in front of room 403, it is day.
+1. Flat world (a test world, never the main world), adventure mode, cheats on, both packs active. `/scriptevent dhsn:delivery_mode` and type the sentence; the red "Delivery-Modus aus" line in the questlog disappears. Then `/scriptevent dhsn:quest_test_finale`. You stand in the hall in front of room 403, it is day.
 2. After about 2 seconds: questlog "Das große Finale – Bereit für den Abschluss?", description in the chat.
 3. Right-click Lucas, choose "Ich möchte mich vorher noch ein bisschen umsehen.": Lucas' answer, nothing else happens. Right-click him again.
 4. Choose "Ich bin bereit …", then "Los geht's!": fade to black, you are in front of the building at night, the NPCs of the hall stand in the crowd, Lucas on the gold podium, Nimbus to the north; the camera flies down to you.

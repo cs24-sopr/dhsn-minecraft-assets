@@ -2,7 +2,10 @@
 
 Datei: [delivery-mode.js](../behavior_pack/scripts/util/delivery-mode.js)
 
-Schützt die Map, an der wir bauen: Schritte, die die Welt **dauerhaft** verändern, laufen nur in einer Welt mit eingeschaltetem Delivery-Modus. Das ist zurzeit der Szenenwechsel der Quest [„Das große Finale“](quests/finale-quest.md): Alle NPCs verlassen das Hochschulgebäude, Lucas wird verschoben, Nimbus erscheint, es wird Nacht. Der Testaufbau (`/scriptevent dhsn:quest_test_finale`) braucht den Modus nicht, nur die Feier darin.
+Schützt die Map, an der wir bauen: Schritte, die die Welt **dauerhaft** verändern, laufen nur in einer Welt mit eingeschaltetem Delivery-Modus. Das sind zurzeit:
+
+- der Szenenwechsel der Quest [„Das große Finale“](quests/finale-quest.md): alle NPCs verlassen das Hochschulgebäude, Lucas wird verschoben, Nimbus erscheint, es wird Nacht;
+- der Testaufbau dieser Quest (`/scriptevent dhsn:quest_test_finale`), der Blöcke überschreibt.
 
 Ist der Modus aus, zeigt die Quest an dieser Stelle statt des Teleports ein Fenster, das erklärt, was jetzt passieren würde, und den Befehl zum Einschalten nennt. Die Quest bleibt freigeschaltet. Solange der Modus aus ist, steht oben im Questlog in Rot **„Delivery-Modus aus“**; ist er an, wird nichts angezeigt.
 

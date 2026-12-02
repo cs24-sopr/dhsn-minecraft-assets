@@ -1,5 +1,6 @@
 import { BlockPermutation, BlockVolume, GameMode, SignSide, system, world } from "@minecraft/server";
 import { LUCAS_TAG, NIMBUS_TAG, resetFinale, setFinaleTestLayout } from "../quests/finale-quest.js";
+import { isDeliveryMode, showDeliveryModeRequired } from "../util/delivery-mode.js";
 
 // Test setup for the quest "Das große Finale" (see quests/finale-quest.js). It stands in for the university building,
 // room 403 and the square in front of the building of the real map. Stand on flat ground (best: flat world,
@@ -168,6 +169,14 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     }
 
     const player = /** @type {import("@minecraft/server").Player} */ (sourceEntity);
+    // The test setup overwrites blocks around the player and the quest moves NPCs: only with the Delivery-Modus.
+    if (!isDeliveryMode()) {
+        showDeliveryModeRequired(
+            player,
+            "Der Testaufbau würde jetzt ab deiner Position ca. 40 × 27 Blöcke überschreiben, und die Finale-Quest darin verändert die Welt dauerhaft.",
+        );
+        return;
+    }
     buildScene(player);
     resetFinale();
     // Day and adventure mode, so the night and the creative mode of the quest can be seen.
@@ -187,7 +196,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     }
 
     player.sendMessage(
-        "§eTest für \"Das große Finale\" aufgebaut. Die Quest wird gleich freigeschaltet (ohne 90 ECTS). Geh in Raum 403 und sprich Lucas an. Für die Feier selbst muss der Delivery-Modus an sein (/scriptevent dhsn:delivery_mode). "
+        "§eTest für \"Das große Finale\" aufgebaut. Die Quest wird gleich freigeschaltet (ohne 90 ECTS). Geh in Raum 403 und sprich Lucas an. "
             + "Zurücksetzen: /scriptevent dhsn:quest_test_finale (alles neu) oder /scriptevent dhsn:quest_reset_finale (nur der Quest-Stand)",
     );
 });
