@@ -140,13 +140,13 @@ async function stepCompletedLucasDialog() {
 }
 
 /**
- * Waits for Frau Sommer's dialogue to complete, then gives the personalized student ID.
+ * Waits for Frau Humboldt's dialogue to complete, then gives the personalized student ID.
  * If the inventory is full, the ID is dropped at the player's location.
  * @returns {Promise<void>} Resolves after dialogue completion and reward delivery.
  * @throws {Error} If the dialogue fails, the player leaves, the saved name is missing, or inventory or storage access fails.
  */
 async function stepCompletedSummerDialog() {
-    await Dialog.completedMrsSommerDialog()
+    await Dialog.completedMrsHumboldtDialog()
 
     const name = Persist.readPlayerName()
     if (!name) throw new Error('Player name is missing for the student ID.')
@@ -197,13 +197,13 @@ export async function initializeQuest() {
         await stepCompletedLucasDialog()
     }
 
-    const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
-    Utils.spawnMrsSommer(mrsSommerRoom)
+    const mrsHumboldtRoom = Utils.getMrsHumboldtRoom(Persist.readPlayerCourse())
+    Utils.spawnMrsHumboldt(mrsHumboldtRoom)
 
-    const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
+    const secondLine = `mit Frau Humboldt sprechen (Raum ${mrsHumboldtRoom})`
     questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
 
-    if (!Persist.readMrsSommerDialogResult()?.confirmed) {
+    if (!Persist.readMrsHumboldtDialogResult()?.confirmed) {
         await stepCompletedSummerDialog()
     }
 

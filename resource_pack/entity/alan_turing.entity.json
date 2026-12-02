@@ -1,0 +1,41 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "dhsn:alan_turing",
+            "materials": {
+                "default": "npc"
+            },
+            "textures": {
+                "default": "textures/entity/alan_turing"
+            },
+            "geometry": {
+                "default": "geometry.alan_turing"
+            },
+            "scripts": {
+                "animate": [
+                    {
+                        "move": "query.modified_move_speed"
+                    },
+                    {
+                        "look_between_points": "1.0"
+                    },
+                    {
+                        "confused_gesturing": "1.0"
+                    }
+                ]
+            },
+            "animations": {
+                "look_between_points": "animation.alan_turing.look_between_points",
+                "confused_gesturing": "animation.alan_turing.confused_gesturing",
+                "move": "animation.npc.move"
+            },
+            "render_controllers": ["controller.render.default"],
+            "enable_attachables": true,
+            "spawn_egg": {
+                "base_color": "#1a1c42",
+                "overlay_color": "#351c13"
+            }
+        }
+    }
+}

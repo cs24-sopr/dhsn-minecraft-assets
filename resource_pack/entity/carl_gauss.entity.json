@@ -1,0 +1,48 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "dhsn:carl_gauss",
+            "materials": {
+                "default": "npc"
+            },
+            "textures": {
+                "default": "textures/entity/carl_gauss"
+            },
+            "geometry": {
+                "default": "geometry.carl_gauss"
+            },
+            "scripts": {
+                "animate": [
+                    {
+                        "move": "query.modified_move_speed"
+                    },
+                    {
+                        "baby_transform": "query.is_baby"
+                    },
+                    {
+                        "riding": "query.is_riding"
+                    },
+                    {
+                        "reading_while_riding": "query.is_riding"
+                    },
+                    {
+                        "gauss_reading": "!query.is_riding"
+                    }
+                ]
+            },
+            "animations": {
+                "move": "animation.carl_gauss.move",
+                "baby_transform": "animation.carl_gauss.baby_transform",
+                "riding": "animation.carl_gauss.riding",
+                "reading_while_riding": "animation.carl_gauss.reading_while_riding",
+                "gauss_reading": "animation.carl_gauss.gauss_reading"
+            },
+            "render_controllers": ["controller.render.default"],
+            "spawn_egg": {
+                "base_color": "#ff0000",
+                "overlay_color": "#000000"
+            }
+        }
+    }
+}
