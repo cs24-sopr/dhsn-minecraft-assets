@@ -5,6 +5,7 @@ import { createArea, isInArea } from "../events/area.js";
 import { questlog } from "../questlog.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerName } from "./operation-freshman/persist.js";
+import { isDeliveryMode, showDeliveryModeRequired } from "../util/delivery-mode.js";
 
 // Quest "Das große Finale" (ticket #148), the last quest of the game. Source: the quest document
 // "Quest_das_große_Finale" (story team), texts word for word where the document has them.
@@ -161,12 +162,17 @@ const TEXTS = {
     speech: [
         "Herzlich willkommen vor unserer Studienakademie! Im Namen des gesamten Teams gratuliere ich dir herzlich zu deinem erfolgreichen Abschluss hier bei uns.",
         "Du hast einen tollen Einblick in den Studienalltag an der Dualen Hochschule Sachsen in Leipzig bekommen. Falls du Lust hast, das Ganze auch im echten Leben zu erleben, "
-            + "findest du alle Infos zu Studiengängen, Bewerbung und Praxispartnern auf unserer Website – ich habe dir den Link direkt in den Chat gestellt!",
+            + "findest du alle Infos zu Studiengängen, Bewerbung und Praxispartnern auf unserer Website: dhsn.de/leipzig. Ich habe dir den Link zusätzlich direkt in den Chat gestellt.",
         "Hier sind dein offizielles Zeugnis und natürlich der verdiente Doktorhut. Und jetzt: Bühne frei für dein Abschlussfeuerwerk – "
             + "und schau danach unbedingt bei Nimbus vorbei, er wartet schon auf einen Rundflug mit dir!",
     ],
     next: "Weiter",
     speechEnd: "Danke, Lucas!", // not in the document
+    // Not in the document: shown instead of the scene change while the Delivery-Modus is off (util/delivery-mode.js).
+    deliveryModeRequired:
+        "Jetzt würde die letzte Phase der Quest beginnen: Der Bildschirm blendet ab, du wirst vor die Hochschule teleportiert, "
+        + "alle NPCs verlassen das Gebäude und versammeln sich dort, es wird Nacht, Lucas hält seine Rede, das Feuerwerk startet und Nimbus erscheint.\n\n"
+        + "Das verändert die Welt dauerhaft und passiert deshalb nur im Delivery-Modus. Die Quest bleibt freigeschaltet: Sprich Lucas danach einfach wieder an.",
     chatLink: `[DHSN Leipzig] Alle Infos rund ums Studium findest du hier: ${LINK}`,
     // Not in the document.
     notYet: (ects) => `Hallo! Schön, dich zu sehen. Für deinen Abschluss brauchst du mindestens ${REQUIRED_ECTS} ECTS-Punkte, du hast ${ects}. Komm wieder, wenn du so weit bist!`,
@@ -472,6 +478,11 @@ async function decision(player) {
     if (choice !== 0 || readState()?.step !== "unlocked") return;
     await lucasPage(player, TEXTS.start, TEXTS.startButton);
     if (readState()?.step !== "unlocked") return;
+    // The scene change moves the NPCs for good: only in a world with the Delivery-Modus (never the main world).
+    if (!isDeliveryMode()) {
+        await showDeliveryModeRequired(player, TEXTS.deliveryModeRequired);
+        return;
+    }
     writeState({ step: "ceremony", scene: false });
     chat(player, `${TEXTS.ceremony.title}: ${TEXTS.ceremony.description}`);
     await ceremony(player);
@@ -697,6 +708,12 @@ async function ceremony(player) {
     let state = readState();
     if (state?.step !== "ceremony") return;
 
+    if (!state.scene && !isDeliveryMode()) {
+        // The mode was switched off after the player said yes: back to the decision.
+        writeState({ step: "unlocked" });
+        await showDeliveryModeRequired(player, TEXTS.deliveryModeRequired);
+        return;
+    }
     if (!state.scene) {
         lockPlayer(player);
         try {
@@ -1023,6 +1040,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
             const state = readState();
             const layout = getLayout();
             chat(player, `Das große Finale: ${state ? `${state.step}${state.step === "ceremony" ? (state.scene ? ", vor der Hochschule" : ", Szenenwechsel ausstehend") : ""}` : "nicht freigeschaltet"}`);
+            chat(player, `Delivery-Modus: ${isDeliveryMode() ? "an" : "aus (die Feier mit Szenenwechsel ist gesperrt)"}`);
             chat(player, `ECTS: ${getEcts(player)}/${REQUIRED_ECTS} nötig${layout?.ignoreRequirement ? " (im Testaufbau nicht nötig)" : ""}`);
             if (!layout) {
                 chat(player, TEXTS.noLayout);

@@ -51,6 +51,8 @@ Sind Gebäude, Vorplatz, Lucas' Platz, Publikum, mindestens ein Feuerwerk-Punkt 
 
 1. `/scriptevent dhsn:quest_finale_state` zeigt „Layout (Setup-Menü)“ und ob Lucas geladen ist.
 2. `/scriptevent dhsn:finale_fireworks` spielt das Feuerwerk ab (auch im Menü: „Feuerwerk testen“).
-3. Ohne 90 ECTS wird die Quest nicht freigeschaltet. Zum Ausprobieren `/scriptevent dhsn:ects_set 90` eingeben; nach ca. 2 Sekunden erscheint der Questlog-Eintrag.
-4. Zurück in den Abenteuermodus (`/gamemode adventure`), zu Lucas in Raum 403 gehen, ansprechen, „Ich bin bereit …“. Alle Schritte stehen unter [Testing](finale-quest.md#testing).
-5. Zum Schluss: die Kopie verwerfen. In der echten Map `/scriptevent dhsn:quest_reset_finale` und `/scriptevent dhsn:ects_reset` (oder `/scriptevent dhsn:map_cleanup confirm` für alle Quests), damit die Map ohne Fortschritt ausgeliefert wird.
+3. In der **Kopie** den Delivery-Modus einschalten: `/scriptevent dhsn:delivery_mode`, den Satz `I understand the consequences of this action` eintippen (siehe [delivery-mode.md](../delivery-mode.md)). Ohne ihn zeigt die Quest beim Szenenwechsel nur ein Hinweisfenster.
+4. Ohne 90 ECTS wird die Quest nicht freigeschaltet. Zum Ausprobieren `/scriptevent dhsn:ects_set 90` eingeben; nach ca. 2 Sekunden erscheint der Questlog-Eintrag.
+5. Zurück in den Abenteuermodus (`/gamemode adventure`), zu Lucas in Raum 403 gehen, ansprechen, „Ich bin bereit …“. Alle Schritte stehen unter [Testing](finale-quest.md#testing).
+6. Zum Schluss die Prüf-Kopie verwerfen. Die echte Map (Hauptwelt) bekommt **nie** den Delivery-Modus.
+7. **Auslieferungsversion:** eine eigene Kopie der fertigen Map machen, darin den Delivery-Modus einschalten (er bleibt bei `map_cleanup` erhalten) und `/scriptevent dhsn:map_cleanup confirm` ausführen, damit sie ohne Fortschritt ausgeliefert wird.

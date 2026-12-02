@@ -13,13 +13,14 @@ Ersetzt Hochschulgebäude, Raum 403 und Vorplatz der echten Map: Der Befehl baut
 ## Starten
 
 1. Auf eine freie, ebene Stelle stellen. Östlich davon sind ca. 40 Blöcke frei, nach Norden und Süden je 13.
-2. Ausführen:
+2. Den [Delivery-Modus](../delivery-mode.md) einschalten (der Testaufbau überschreibt Blöcke, deshalb nur in einer Testwelt): `/scriptevent dhsn:delivery_mode` und genau `I understand the consequences of this action` eintippen. Ohne ihn zeigt der Befehl nur ein Hinweisfenster.
+3. Ausführen:
 
    ```text
    /scriptevent dhsn:quest_test_finale
    ```
 
-3. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert:
+4. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert:
 
 | Was | Wo (relativ zum Spieler, Z+ = Süden) | Details |
 | --- | --- | --- |
