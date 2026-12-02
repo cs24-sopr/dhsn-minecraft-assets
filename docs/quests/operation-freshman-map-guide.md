@@ -1,0 +1,131 @@
+# Anleitung: „Operation Erstsemester“ einrichten
+
+Die Orte dieser Einzelspieler-Quest werden im Spiel mit dem Kompass **„Quest-Setup“** festgelegt. Positionen und Fortschritt liegen in der Welt und bleiben beim Verlassen und erneuten Öffnen erhalten.
+
+Das Menü gehört zu [operation-freshman/setup.js](../../behavior_pack/scripts/quests/operation-freshman/setup.js). Die allgemeinen Kompass-Funktionen erklärt [setup-menu.md](../setup-menu.md).
+
+## Vorbereitung
+
+- Behavior- und Resource-Pack müssen in der Welt aktiv sein. Zum Einrichten brauchst du Zugriff auf Befehle; Kreativmodus erleichtert das Platzieren.
+- Räume **113 und 114** benötigen je eine geeignete Position für Frau Sommer. Beide Räume müssen in derselben Dimension liegen.
+- Platziere Lucas (`dhsn:ersti_coach`) so, dass er die Spieler an den vorgesehenen Eingängen erreichen kann. Es können zunächst mehrere Coaches stehen: Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas in der Dimension des Spielers ausgewählt. Die anderen Coaches werden entfernt, auch wenn ihre Chunks erst später geladen werden.
+- Frau Sommer (`dhsn:studienorganisation`) wird im zum Studiengang passenden Raum wiederverwendet oder erzeugt: **113** für Informatik und Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen, **114** für die übrigen Studiengänge. Es müssen nicht zwei Sommer-NPCs platziert werden.
+
+Raumnummer-Schilder und Goldblöcke sind für die Einrichtung nicht erforderlich. Der frühere Befehl `/dhsn:quest_operation_freshman_start` und seine Markersuche wurden entfernt.
+
+## Menü öffnen
+
+Führe den Befehl als Spieler im Chat aus:
+
+```text
+/scriptevent dhsn:operation_freshman_setup
+```
+
+Schließe danach den Chat, damit das Formular erscheinen kann. Du erhältst den gemeinsamen Setup-Kompass, sofern du ihn noch nicht besitzt.
+
+- **Rechtsklick:** zuletzt geöffnetes Setup-Menü öffnen.
+- **Schleichen + Rechtsklick:** zwischen den Quest-Menüs wechseln.
+
+Der Kompass öffnet ausschließlich Menüs. Positionen werden durch die entsprechenden Formular-Knöpfe erfasst.
+
+## Frau Sommer platzieren
+
+1. Stelle dich in Raum 113 genau an die gewünschte NPC-Position und schaue in die gewünschte Richtung.
+2. Öffne das Menü und wähle **„Frau Sommer: Raum 113 (Position und Blickrichtung)“**.
+3. Schließe das Menü, gehe nach Raum 114 und wiederhole den Vorgang mit dessen Knopf.
+
+Gespeichert werden die genaue Spielerposition, Blickrichtung und Dimension, jeweils unabhängig für den Raum. Ein erneuter Klick überschreibt diese Platzierung. Ein Häkchen und die Positionsangabe zeigen den gespeicherten Stand.
+
+## Eingänge hinzufügen und bearbeiten
+
+Die Anzahl der Eingänge ist frei wählbar. Jeder Eingang ist ein quaderförmiger Auslösebereich mit zwei Eckpunkten.
+
+1. Wähle **„Eingang hinzufügen“**. Das Menü ergänzt **„Eingang N: Ecke 1“** und **„Eingang N: Ecke 2“**. Der neue, noch leere Eingang wird sofort gespeichert.
+2. Schließe das Menü und stelle dich am Boden in die erste Ecke des gewünschten Bereichs.
+3. Öffne das Menü mit dem Kompass und wähle **„Eingang N: Ecke 1 (am Boden)“**.
+4. Schließe das Menü, gehe zur gegenüberliegenden Ecke und wähle nach dem erneuten Öffnen **„Eingang N: Ecke 2 (gegenüber, am Boden)“**.
+5. Wiederhole die Schritte für weitere Eingänge.
+
+Die Ecken verwenden den Block, in dem deine Füße stehen. Beide müssen in derselben Dimension liegen. Bei gleicher Bodenhöhe ist der Bereich **drei Blöcke hoch**: vom Fußblock bis einschließlich zwei Blöcke darüber. Bei unterschiedlichen Höhen reicht er von der niedrigeren Ecke bis zwei Blöcke über die höhere Ecke.
+
+Jede Ecke kann später mit ihrem Knopf neu gesetzt werden. Häkchen zeigen, welche Ecken vorhanden sind. Auch unvollständige Eingänge bleiben nach einem Weltneustart erhalten; die Quest kann erst starten, wenn **alle** angelegten Eingänge vollständig sind.
+
+## Eingänge und Einstellungen löschen
+
+| Knopf | Wirkung |
+| --- | --- |
+| Eingänge entfernen | Öffnet eine Liste mit den Ecken und der Dimension jedes Eingangs. Ein Klick löscht den gewählten Eingang sofort; die Liste wird aktualisiert. „Zurück“ führt ins Hauptmenü. Die übrigen Eingänge werden neu durchnummeriert. |
+| Konfiguration löschen | Löscht sofort beide gespeicherten Sommer-Platzierungen und sämtliche Eingänge. Quest-Fortschritt und vorhandene NPCs bleiben erhalten. |
+
+Eine bereits laufende Quest verwendet weiterhin ihre beim Start eingelesene Konfiguration. Das Bearbeiten oder Löschen von Einstellungen ändert diesen laufenden Durchlauf nicht. Neue Einstellungen werden beim nächsten Start/Reset oder erneuten Weltbeitritt eingelesen.
+
+## Starten, zurücksetzen und automatisch fortsetzen
+
+**„Quest starten / zurücksetzen“** prüft die gespeicherten Einstellungen, beendet den bisherigen Durchlauf samt Listenern und Dialogen, löscht den Quest-Fortschritt und startet mit der neuen Konfiguration. Das Menü schließt sich. Anschließend beginnt Lucas' Annäherung beim Betreten eines Eingangs.
+
+Voraussetzungen für den manuellen Start:
+
+- Beide Sommer-Platzierungen sind vorhanden und liegen in derselben gültigen Dimension.
+- Mindestens ein Eingang ist vorhanden, und jeder Eingang besitzt beide Ecken.
+- In mindestens einer Eingangs-Dimension ist ein Lucas geladen. Für den jeweiligen Eintritt muss ein erreichbarer Coach in der Dimension des Spielers verfügbar sein.
+
+Bei einem Fehler bleibt das Menü offen und zeigt einen Hinweis; Details stehen im Chat und Content-Log. Fehlende Einstellungen werden vor dem Zurücksetzen des Fortschritts erkannt.
+
+Beim **erneuten Betreten der Welt** wird die gespeicherte Konfiguration automatisch geprüft und die Quest ohne Fortschrittsreset fortgesetzt. Auch beim Neuladen der Skripte mit bereits anwesendem Spieler wird ein Start versucht. Ein normaler Respawn nach dem Tod startet keinen weiteren Durchlauf.
+
+| Gespeicherter Stand | Fortsetzung |
+| --- | --- |
+| Lucas hat noch keinen Dialogstand gespeichert | Auf das Betreten eines Eingangs warten; dann die Annäherung starten. |
+| Lucas-Dialog begonnen, aber nicht bestätigt; Lucas ist ausgewählt | Mit dem ausgewählten Lucas interagieren, um den gespeicherten Dialog fortzusetzen. |
+| Lucas-Dialog bestätigt, Sommer-Dialog offen | Frau Sommer im passenden Raum ansprechen. Die Quest wartet bei Bedarf, bis der Raum-Chunk geladen ist. |
+| Sommer-Dialog bestätigt, Ausweisübergabe ausdrücklich als ausstehend gespeichert | Den Ausweis übergeben, ohne den Dialog erneut abzuspielen. Bei vollem Inventar wird er an der Spielerposition fallen gelassen. |
+| Sommer-Dialog und Ausweisübergabe abgeschlossen | Die Quest bleibt abgeschlossen. |
+
+Ältere Spielstände mit bestätigtem Sommer-Dialog, aber ohne Ausweisübergabe-Schlüssel gelten ebenfalls als abgeschlossen, damit sie keinen weiteren Ausweis erhalten.
+
+Eine unvollständige oder ungültige Konfiguration verhindert den automatischen Start. Der Grund steht im Content-Log unter `[Operation Erstsemester startup skipped]`. Nach der Korrektur die Welt erneut betreten oder bewusst **„Quest starten / zurücksetzen“** wählen.
+
+Der Reset behält die Map-Einstellungen, stellt aber zuvor entfernte Lucas-NPCs nicht wieder her und nimmt bereits vergebene Ausweise nicht aus dem Inventar. Für einen erneuten Test mit mehreren ursprünglichen Coaches müssen diese wieder platziert werden.
+
+## Speicherung und Skriptstruktur
+
+Die drei Konfigurationen liegen getrennt als JSON in World-Dynamic-Properties:
+
+| Schlüssel | Inhalt |
+| --- | --- |
+| `dhsn:operation_freshman_mrs_sommer_113_map_layout` | Sommer-Platzierung für Raum 113: `position`, `rotation`, `dimensionId`. |
+| `dhsn:operation_freshman_mrs_sommer_114_map_layout` | Sommer-Platzierung für Raum 114, unabhängig von Raum 113. |
+| `dhsn:operation_freshman_zones_map_layout` | Eingangsliste mit optionalen Ecken `a`, `b` und gemeinsamer `dimensionId` je Eingang. |
+
+Die Konfigurationen überstehen sowohl den Quest-Reset als auch die allgemeine Map-Bereinigung, weil ihre Schlüssel auf `_map_layout` enden. **„Konfiguration löschen“** entfernt sie ausdrücklich. Fortschritt, Name, Studiengang, ausgewählter Lucas und die Ausweisübergabe (`dhsn:operation_freshman_student_id_delivered`) liegen getrennt in Weltwerten. `/scriptevent dhsn:progress` zeigt die gespeicherten Werte; siehe [Speicherung.md](../Speicherung.md).
+
+Bereits gespeicherte Eingänge im früheren Format mit `from`/`to` werden beim Lesen in Eckdaten umgewandelt; ihre Auslösebereiche bleiben dabei gleich.
+
+Ungültiges JSON oder ein falscher Datentyp in den Konfigurationswerten gilt beim Lesen als nicht gesetzt. Eine ungültige Sommer-Platzierung wird als fehlend angezeigt; eine ungültige Eingangsliste gilt als leer. Einzelne fehlerhafte Eingänge bleiben als bearbeitbare, unvollständige Einträge erhalten. Gültige Ecken werden beibehalten, sofern ihre Dimension vorhanden ist; ungültige Ecken gelten als nicht gesetzt. Dadurch bleibt das Menü einschließlich „Konfiguration löschen“ erreichbar. Lesen überschreibt die gespeicherten Werte nicht; gültige neue Einstellungen werden erst durch eine Menüaktion gespeichert. Fehler beim Zugriff auf den Weltspeicher werden weiterhin gemeldet.
+
+| Datei | Aufgabe |
+| --- | --- |
+| [index.js](../../behavior_pack/scripts/quests/operation-freshman/index.js) | Menü laden, Start beim Beitritt/Skriptneuladen einplanen und beim Verlassen aufräumen. |
+| [setup.js](../../behavior_pack/scripts/quests/operation-freshman/setup.js) | Formulare, Sommer-Platzierungen und dynamische Eckknöpfe. |
+| [persist.js](../../behavior_pack/scripts/quests/operation-freshman/persist.js) | Typisierte Lese-/Schreibzugriffe und Prüfung gespeicherter Werte. |
+| [control.js](../../behavior_pack/scripts/quests/operation-freshman/control.js) | Vollständige Konfiguration einlesen und validieren; Start, Reset und Resume koordinieren. |
+| [quest.js](../../behavior_pack/scripts/quests/operation-freshman/quest.js) | Ablauf mit `initializeQuest(config)` und dem Konfigurationsobjekt dieses Durchlaufs. |
+| [dialog.js](../../behavior_pack/scripts/quests/operation-freshman/dialog.js) | Dialoge, Eingaben und Wiederaufnahme gespeicherter Seiten. |
+| [run.js](../../behavior_pack/scripts/quests/operation-freshman/run.js) | Abbruch laufender Warteaktionen und Dialoge bei Reset oder Verlassen. |
+| [utils.js](../../behavior_pack/scripts/quests/operation-freshman/utils.js) | NPC-Auswahl, Platzierung, Bewegung, Effekte und Cleanup. |
+
+Es gibt keine globalen Map-Konfigurationen mehr in einer `config.js`. Jeder Durchlauf erhält einen neuen, validierten Stand aus der Persistenz. Unvollständige Einstellungen werden dabei nicht durch feste Standardkoordinaten ersetzt.
+
+## Prüfen und bisheriger Stand
+
+Der Nutzer hat einen In-Game-Check des automatischen Starts/Fortsetzens als funktionierend gemeldet. Das ist keine Bestätigung sämtlicher Randfälle. Agentenseitig wurden Syntax, lokale Importpfade und Whitespace statisch geprüft; es wurden keine Verhaltenstests ausgeführt.
+
+Weitere Prüfungen führt der Nutzer durch:
+
+- Eingang hinzufügen, beide Ecken setzen, eine Ecke bearbeiten und einen bestimmten Eingang entfernen; unvollständige Eingänge nach erneutem Weltbeitritt kontrollieren.
+- Fehlende Sommer-Platzierung oder Ecke beim Start erkennen; anschließend vollständige Einrichtung starten.
+- Vor dem ersten Eintritt und während beider Dialoge die Welt verlassen und wieder betreten; gespeicherte Eingaben und Seiten prüfen.
+- Einen abgeschlossenen Durchlauf erneut laden und auf unveränderten Abschluss sowie ausbleibende erneute Belohnung achten.
+- Während eines offenen Quest-Schritts das Setup-Menü öffnen und Start/Reset wählen; auf einen einzelnen Questlog-Eintrag und einen einzelnen Dialog achten.
+- Sommer-Raum erst nach dem Resume laden; die spätere NPC-Bereitstellung prüfen.
+- „Konfiguration löschen“ prüfen und anschließend kontrollieren, dass die Konfiguration fehlt, der gespeicherte Fortschritt aber erhalten ist.
