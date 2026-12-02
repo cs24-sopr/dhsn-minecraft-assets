@@ -63,10 +63,12 @@ export function lookPoint(player) {
  * @param {import("@minecraft/server").Player} player
  * @param {(typeId: string) => boolean} accepts
  * @param {string} what Name of the expected block for the error text.
+ * @param {{ includePassableBlocks?: boolean }} [options] includePassableBlocks: also hit blocks without collision,
+ *     e.g. a pile of paper.
  * @returns {{ location?: import("@minecraft/server").Vector3, error?: string }}
  */
-export function lookedBlock(player, accepts, what) {
-    const hit = player.getBlockFromViewDirection({ maxDistance: LOOK_DISTANCE });
+export function lookedBlock(player, accepts, what, options = {}) {
+    const hit = player.getBlockFromViewDirection({ maxDistance: LOOK_DISTANCE, includePassableBlocks: options.includePassableBlocks ?? false });
     if (!hit) return { error: `Du schaust auf keinen Block (max. ${LOOK_DISTANCE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.` };
     const block = hit.block;
     if (!accepts(block.typeId)) return { error: `Du schaust auf ${block.typeId}, erwartet: ${what}.` };
