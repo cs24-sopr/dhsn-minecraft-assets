@@ -190,6 +190,8 @@ Reusable building blocks for detecting what players do in quests (picking up ite
 
 The quest "Schaltalgebra" (redstone puzzle room) is described in [docs/quests/schaltalgebra-quest.md](docs/quests/schaltalgebra-quest.md), the quest "Auf Wohnungssuche" (apartment offers in seminar room 209) in [docs/quests/housing-quest.md](docs/quests/housing-quest.md), the quest "Gefahr aus dem Netz" (IT security in rooms 103, 108 and 110) in [docs/quests/net-threat-quest.md](docs/quests/net-threat-quest.md).
 
+"Operation Erstsemester" uses `/scriptevent dhsn:operation_freshman_setup` to configure Frau Sommer in rooms 113/114 and any number of entrance zones through the same compass. Valid configuration starts/resumes the quest automatically when joining the world; the menu's start/reset action explicitly clears quest progress. See [docs/quests/operation-freshman-map-guide.md](docs/quests/operation-freshman-map-guide.md) (German).
+
 ## Scripts: ECTS
 
 Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Erstie, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).

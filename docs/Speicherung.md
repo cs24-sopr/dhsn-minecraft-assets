@@ -31,11 +31,17 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Fortschritt „Gefahr aus dem Netz“ (Aufgabe, Fehler, Hinweise, gelesene Mail/Zettel) | `dhsn:quest_net_threat` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Gefahr aus dem Netz“ übersprungen (Test) | `dhsn:net_threat_requirement_override` | gelöscht |
 | Orte von „Gefahr aus dem Netz“ in der fertigen Map | `dhsn:net_threat_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:net_threat_setup`) | **bleibt** |
+| Frau Sommer in Raum 113 | `dhsn:operation_freshman_mrs_sommer_113_map_layout` | **bleibt** |
+| Frau Sommer in Raum 114 | `dhsn:operation_freshman_mrs_sommer_114_map_layout` | **bleibt** |
+| Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken | `dhsn:operation_freshman_zones_map_layout` | **bleibt** |
+| Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_sommer_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
 | Einstellungen der fertigen Map | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`) | **bleibt** |
 
 Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte der fertigen Map setzt man am einfachsten mit einem Setup-Menü (Kompass „Quest-Setup“, siehe [setup-menu.md](setup-menu.md)).
+
+„Operation Erstsemester“ liest seine drei Konfigurationswerte bei jedem Weltbeitritt und setzt gespeicherten Fortschritt automatisch fort. Der Menüknopf „Quest starten / zurücksetzen“ behält die Konfiguration und löscht den Quest-Fortschritt. „Konfiguration löschen“ entfernt dagegen die drei Konfigurationswerte und behält den Fortschritt. Bereits laufende Durchläufe verwenden weiterhin ihr beim Start eingelesenes Konfigurationsobjekt. Siehe [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
 
 **Einzige Ausnahme, am Spieler gespeichert:** `dhsn:setup_menu_last`, welches Setup-Menü der Kompass dieses Spielers zuletzt geöffnet hat. So können mehrere Spieler gleichzeitig verschiedene Quests einrichten. Die Orte selbst liegen weiter in der Welt. `dhsn:progress` und `dhsn:map_cleanup` sehen diesen Wert nicht.
 
