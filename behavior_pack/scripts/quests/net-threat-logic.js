@@ -101,25 +101,54 @@ export const WRONG_SERVER = "B";
 // ECTS
 // --------------------------------------------------
 
-// Per task: ECTS_PER_TASK, one less if Lucas' hint was used or after more than MAX_FREE_MISTAKES wrong answers,
+// Per task: ECTS_PER_TASK, one less if Lucas' hint was used or after more than MAX_FREE_MISTAKES wrong answers (0: the
+// first wrong answer already costs one),
 // never less than ECTS_MIN_PER_TASK. So 12 at most, 6 at least. Placeholders until the story team decides.
 export const ECTS_PER_TASK = 2;
 export const ECTS_MIN_PER_TASK = 1;
-export const MAX_FREE_MISTAKES = 2;
+export const MAX_FREE_MISTAKES = 0;
 
 /**
- * @param {{ mistakes?: Record<string, number>, hints?: Record<string, boolean> }} progress
+ * @typedef {{ mistakes?: Record<string, number>, hints?: Record<string, boolean>, retaken?: Record<string, boolean> }} Progress
+ *     retaken: tasks whose retake ("Nachprüfung") after the quest was passed; they count in full.
+ */
+
+/**
+ * The ECTS of one task.
+ * @param {Progress} progress
+ * @param {string} task
+ */
+export function taskEcts(progress, task) {
+    if (progress.retaken?.[task] === true) return ECTS_PER_TASK;
+    const mistakes = progress.mistakes?.[task] ?? 0;
+    const hint = progress.hints?.[task] === true;
+    const minus = hint || mistakes > MAX_FREE_MISTAKES ? 1 : 0;
+    return Math.max(ECTS_MIN_PER_TASK, ECTS_PER_TASK - minus);
+}
+
+/**
+ * @param {Progress} progress
  * @returns {number}
  */
 export function gradeEcts(progress) {
-    let total = 0;
-    for (const task of TASKS) {
-        const mistakes = progress.mistakes?.[task] ?? 0;
-        const hint = progress.hints?.[task] === true;
-        const minus = hint || mistakes > MAX_FREE_MISTAKES ? 1 : 0;
-        total += Math.max(ECTS_MIN_PER_TASK, ECTS_PER_TASK - minus);
-    }
-    return total;
+    return TASKS.reduce((total, task) => total + taskEcts(progress, task), 0);
 }
 
 export const MAX_QUEST_ECTS = TASKS.length * ECTS_PER_TASK;
+
+// --------------------------------------------------
+// RETAKE ("NACHPRÜFUNG") AFTER THE QUEST
+// --------------------------------------------------
+
+// Tasks that can be retaken at the lecturer after the quest, as one question each. The firewall task cannot lose ECTS
+// (no mistakes, no hint), so it has no retake.
+export const RETAKE_TASKS = ["phishing", "oldPassword", "newPassword", "caesar", "server"];
+
+/**
+ * The tasks that gave less than the full ECTS and can still be retaken, in the order of the quest.
+ * @param {Progress} progress
+ * @returns {string[]}
+ */
+export function retakeTasks(progress) {
+    return RETAKE_TASKS.filter((task) => taskEcts(progress, task) < ECTS_PER_TASK);
+}

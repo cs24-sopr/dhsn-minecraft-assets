@@ -10,18 +10,18 @@ Datei: [net-threat-setup.js](../../behavior_pack/scripts/quests/net-threat-setup
 
 | Schritt | Raum | Spieler |
 | --- | --- | --- |
-| 1 | 111 | Geht zu Frau Prof. Dr. Ada Lovelace. Sie erzählt vom Angriff auf Campus Dual und fragt, ob er hilft. |
-| 2 | 111 → 108 | Nimmt an und drückt „Auf nach Raum 108!“. Erst dann wird der Bildschirm kurz schwarz und Lovelace steht in Raum 108. Der Ersti-Coach Lucas taucht auf und läuft mit (Rechtsklick auf ihn = Hinweis). |
+| 1 | 103 | Geht zu Frau Prof. Dr. Ada Lovelace. Sie erzählt vom Angriff auf Campus Dual und fragt, ob er hilft. |
+| 2 | 103 → 108 | Nimmt an und drückt „Auf nach Raum 108!“. Erst dann wird der Bildschirm kurz schwarz und Lovelace steht in Raum 108. Der Ersti-Coach Lucas taucht auf und läuft mit (Rechtsklick auf ihn = Hinweis). |
 | 3 | 108 | Findet die ausgedruckte E-Mail und den Zettel mit dem Passwort-Hinweis und beantwortet bei Lovelace vier Fragen: Phishing, altes Passwort, neues Passwort, Caesar. |
 | 4 | 108 → 110 | Nach „Auf zum Serverraum!“ geht Lovelace in den Serverraum vor (Bildschirm schwarz). |
 | 5 | 110 | Netzwerkübersicht am Monitor lesen, Server B ausschalten, den versteckten Firewall-Hebel umlegen. |
-| 6 | 110 → 111 | ECTS. Lovelace steht wieder in 111, Lucas geht. |
+| 6 | 110 → 103 | ECTS, großer Titel „Geschafft!“, im Questlog kurz „abgeschlossen“. Lovelace steht wieder in 103, Lucas geht. |
 
 ## 1. Vorbereitung: was in der Map stehen muss
 
 | Was | Anforderung |
 | --- | --- |
-| Raum 111 | Platz der Dozentin. Die Quest startet, wenn man ihr auf etwa **4 Blöcke** nahekommt (nicht schon an der Tür: in 111 startet auch „Finanzielle Zukunft“ mit einem anderen NPC). |
+| Raum 103 | Platz der Dozentin. Die Quest startet, wenn man ihr auf etwa **4 Blöcke** nahekommt (nicht schon an der Tür: in 103 steht auch die Lampe der Schaltalgebra). |
 | Raum 108 | Ein Arbeitsplatz mit der **ausgedruckten E-Mail** (irgendein Block, z. B. ein Papierstapel) und einem **Zettel** (z. B. `dhsn:postit`) „unter der Tastatur“. Platz für Lovelace. |
 | Serverraum 110 | Ein Raum mit **einem Stockwerk**: ein **Monitor** (z. B. `dhsn:server_monitor`), die vier **Server** `dhsn:server_a` bis `dhsn:server_d` (je zwei Blöcke hoch, am besten an), ein **Hebel** als Firewall-Schalter, **versteckt** (nicht direkt neben dem Monitor). Platz für Lovelace. |
 | Dozentin | Ein NPC `dhsn:tanaka_yasuko` (das Asset von Lovelace, `#133`). Den Namen „Prof. Dr. Ada Lovelace“ setzt die Quest. |
@@ -43,8 +43,8 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 
 | Knopf | So geht’s |
 | --- | --- |
-| Raum 111: Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:tanaka_yasuko` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
-| Raum 111: Platz der Dozentin (Position + Blick) | Wo sie vor und nach der Quest steht. Sie geht sofort dorthin. |
+| Raum 103: Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:tanaka_yasuko` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
+| Raum 103: Platz der Dozentin (Position + Blick) | Wo sie vor und nach der Quest steht. Sie geht sofort dorthin. |
 | Raum 108: Platz der Dozentin (Position + Blick) | Wo sie während der Fragen steht, z. B. neben dem Arbeitsplatz. |
 | Raum 108: Ausgedruckte E-Mail (ansehen) | Den Block ansehen, der die Mail ist. **Jeder Block** geht, auch einer ohne Kollision (Papierstapel). |
 | Raum 108: Passwort-Zettel (ansehen) | Den Zettel ansehen. Auch hier geht jeder Block. |
@@ -55,7 +55,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 | Raum 110: Server A / B / C / D (ansehen) | Jeden Server ansehen (oberer oder unterer Block). Nur der Server mit dem passenden Buchstaben wird angenommen. **B** ist der, den der Spieler ausschalten muss. |
 | Raum 110: Firewall-Hebel (ansehen) | Den versteckten Hebel ansehen. |
 | Aufbau prüfen | Zeigt, was fehlt, und prüft: richtige Server und Hebel an ihren Plätzen, Platz der Dozentin in 110 und alles vom Serverraum liegt im Bereich, die anderen Plätze außerhalb, genau ein NPC mit dem Tag. |
-| Quest-Stand zurücksetzen | Löscht den Fortschritt: Server B an, Hebel aus, Lovelace zurück nach 111, Lucas geht. Schon vergebene ECTS bleiben. |
+| Quest-Stand zurücksetzen | Löscht den Fortschritt: Server B an, Hebel aus, Lovelace zurück nach 103, Lucas geht. Schon vergebene ECTS bleiben. |
 | Alles löschen | Löscht alle Orte (mit Rückfrage). Der Tag an Lovelace bleibt. |
 | Quest-Stand anzeigen | Zeigt im Chat: Aufgabe, Fehler, Hinweise, ECTS bei Abschluss, was fehlt, Dozentin, Voraussetzung. |
 | Test: zu einer Aufgabe springen | Nur zum Testen: springt zu einer Aufgabe (Mail und Zettel gelten als gelesen, Lovelace steht im passenden Raum). |
@@ -72,9 +72,9 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | # | Prüfen | Erwartung |
 | --- | --- | --- |
 | 1 | Zu Lovelace ohne Ausweis (bzw. ohne „Operation Erstsemester“) | Nur ein Hinweis, keine Quest. |
-| 2 | In 111 am anderen Ende des Raums | Lovelace spricht nicht (erst in ihrer Nähe). |
+| 2 | In 103 am anderen Ende des Raums | Lovelace spricht nicht (erst in ihrer Nähe). |
 | 3 | Ablehnen, später wieder hingehen | Sie fragt erneut. |
-| 4 | Annehmen | Lovelace bleibt in 111, bis „Auf nach Raum 108!“ gedrückt ist. Dann Bildschirm kurz schwarz, Lovelace in 108, Lucas taucht auf und läuft mit (auch durch Türen und über Treppen). Questlog mit Ziel 1. |
+| 4 | Annehmen | Lovelace bleibt in 103, bis „Auf nach Raum 108!“ gedrückt ist. Dann Bildschirm kurz schwarz, Lovelace in 108, Lucas taucht auf und läuft mit (auch durch Türen und über Treppen). Questlog mit Ziel 1. |
 | 5 | Lovelace ansprechen, bevor Mail bzw. Zettel gelesen sind | Sie bittet, erst zu suchen. |
 | 6 | Mail lesen, falsche Merkmale | „Sie haben bereits *n* Elemente korrekt erkannt“; *n* = richtig angekreuzte. |
 | 7 | Rechtsklick auf Lucas | Hinweis zur aktuellen Aufgabe. |
@@ -84,8 +84,9 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | 11 | Server vor Aufgabe 5 anklicken | Gesperrt, Hinweis. |
 | 12 | 110 betreten | Lovelace erklärt die Aufgabe. |
 | 13 | Monitor, Server A, dann B | Übersicht; A bleibt an („Oh nein …“); B geht aus. |
-| 14 | Firewall-Hebel umlegen | Abschluss, ECTS (6 bis 12), Questlog weg, Lovelace wieder in 111, Lucas weg. |
+| 14 | Firewall-Hebel umlegen | Abschluss, ECTS (6 bis 12). Nach dem Schließen des Dialogs: Titel „Geschafft!“ mit „Gefahr aus dem Netz · +N ECTS“, im Questlog 10 s „Gefahr aus dem Netz abgeschlossen“, dann weg; das ECTS-Label über der XP-Leiste stimmt. Lovelace wieder in 103, Lucas weg. |
 | 15 | Danach Server anklicken | Sie lassen sich wieder frei schalten. |
+| 15a | Mit einem Fehler (z. B. bei der Phishing-Mail) abgeschlossen: Lovelace in 103 ansprechen | Angebot „Nachprüfung: Phishing-Mail (+1 ECTS)“. Falsch: keine ECTS, später nochmal. Richtig: +1 ECTS, nach dem Schließen Titel „Bestanden!“. Danach kein Angebot mehr für diese Aufgabe. |
 | 16 | Mittendrin Welt verlassen und neu betreten | Stand bleibt, Lovelace und Lucas am richtigen Ort. |
 
 Alles Weitere geht über das Menü, die Quest hat keine eigenen Befehle: **Quest-Stand anzeigen**, **Quest-Stand zurücksetzen**, **Test: zu einer Aufgabe springen**.
@@ -98,7 +99,7 @@ Das Setup-Menü darf bleiben. Du kannst `quests/net-threat-setup.js` samt Import
 
 ## 6. Map sauber ausliefern
 
-1. Stand zurücksetzen: im Menü **Quest-Stand zurücksetzen** (Server B an, Hebel aus, Lovelace in 111, Lucas weg).
+1. Stand zurücksetzen: im Menü **Quest-Stand zurücksetzen** (Server B an, Hebel aus, Lovelace in 103, Lucas weg).
 2. Alles andere Gespeicherte (Fortschritt, Testdaten, übersprungene Voraussetzung) löschen, die Orte aus dem Menü bleiben: `/scriptevent dhsn:map_cleanup confirm`.
 3. Prüfen: `/scriptevent dhsn:progress` zeigt `dhsn:net_threat_map_layout`; das Menü zeigt kein ✘.
 4. Welt neu betreten. Wenn möglich: frische Kopie der Map als neuer Spieler öffnen und die Quest einmal durchspielen.
@@ -109,8 +110,8 @@ Content-Log einschalten, dort stehen Skriptfehler.
 
 | Problem | Ursache |
 | --- | --- |
-| Lovelace spricht nicht | Layout unvollständig (Menü zeigt ✘), kein NPC mit Tag, oder man ist nicht nah genug an ihrem Platz in 111. „Aufbau prüfen“. |
-| Lovelace heißt „Tanaka Yasuko“ / steht am falschen Ort | Sie hat den Tag nicht, oder ihr Platz ist nicht geladen. Im Menü „Raum 111: Dozentin (NPC ansehen)“; sie geht hin, sobald der Bereich geladen ist. |
+| Lovelace spricht nicht | Layout unvollständig (Menü zeigt ✘), kein NPC mit Tag, oder man ist nicht nah genug an ihrem Platz in 103. „Aufbau prüfen“. |
+| Lovelace heißt „Tanaka Yasuko“ / steht am falschen Ort | Sie hat den Tag nicht, oder ihr Platz ist nicht geladen. Im Menü „Raum 103: Dozentin (NPC ansehen)“; sie geht hin, sobald der Bereich geladen ist. |
 | Server B geht nicht aus / A geht aus | Server falsch gesetzt (Buchstabe), oder die Sperre greift im Spiel nicht. „Aufbau prüfen“; sonst dem Coding-Team melden. |
 | Lucas bleibt hängen | Ist er mehr als 20 Blöcke weg, setzt ihn die Quest neben den Spieler. |
 | Hebel zählt nicht | Er war schon an: einmal aus- und wieder einschalten. |
@@ -120,5 +121,5 @@ Content-Log einschalten, dort stehen Skriptfehler.
 
 Nicht deine Aufgabe, aber gut zu wissen:
 
-- **ECTS:** 2 pro Aufgabe, 1 mit Hinweis oder nach mehr als 2 Fehlern (6 bis 12).
+- **ECTS:** 2 pro Aufgabe, 1 mit Hinweis oder schon nach einem Fehler (6 bis 12). Fehlende ECTS kann man nach der Quest per Nachprüfung bei Lovelace holen.
 - **Texte**, die nicht in der Quest-Beschreibung stehen (z. B. Lucas’ Begrüßung).

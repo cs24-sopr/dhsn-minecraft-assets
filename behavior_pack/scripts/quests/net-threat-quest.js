@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { addEcts, getEcts, MAX_ECTS } from "../ects.js";
+import { addEcts, getEcts, getTitle, MAX_ECTS, refreshEctsLabel } from "../ects.js";
 import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { createArea, isInArea } from "../events/area.js";
 import { questlog } from "../questlog.js";
@@ -15,14 +15,17 @@ import {
     gradeEcts,
     NEW_PASSWORD_RIGHT,
     NEW_PASSWORDS,
+    ECTS_PER_TASK,
     PHISHING_OPTIONS,
+    retakeTasks,
     SERVERS,
     TASKS,
+    taskEcts,
     WRONG_SERVER,
 } from "./net-threat-logic.js";
 
 // Quest "Gefahr aus dem Netz" (dhsn-minecraft-assets#142), study program Informatik:
-// 1. Room 111: the lecturer Prof. Dr. Ada Lovelace speaks to the player as soon as they come near her. A hacker got
+// 1. Room 103: the lecturer Prof. Dr. Ada Lovelace speaks to the player as soon as they come near her. A hacker got
 //    into the university portal Campus Dual. Accept or decline (declining: she asks again next time).
 // 2. Accepted: she sends the player to room 108 (the desk of the staff member who fell for the phishing mail) and
 //    meets them there: the screen turns black and she stands in 108. The Ersti-Coach Lucas appears and follows the
@@ -31,7 +34,9 @@ import {
 //    Lovelace: phishing features, old password, new password, Caesar cipher.
 // 4. Then she goes ahead to the server room 110 (screen black again). There the player reads the network overview
 //    on the monitor, switches off server B (the wrong servers stay on) and finds the hidden firewall lever.
-// 5. Lovelace thanks the player, ECTS (by mistakes and hints), she goes back to 111 and Lucas leaves.
+// 5. Lovelace thanks the player, ECTS (by mistakes and hints), she goes back to 103 and Lucas leaves.
+// 6. Afterwards, in room 103, Lovelace offers a retake ("Nachprüfung") of every task that gave less than the full ECTS
+//    (a mistake or Lucas' hint): one question each; passed, the missing ECTS are given.
 // The game is single player: the progress is stored once per world. The player may walk away at any time and go on
 // later; nothing is lost. Puzzles: quests/net-threat-logic.js. Places: setup menu (quests/net-threat-setup.js).
 // Documentation: docs/quests/net-threat-quest.md
@@ -49,7 +54,7 @@ import {
  * Everything the quest needs to know about the map, built from the setup menu values (see mapLayout).
  * @typedef {object} NetThreatLayout
  * @property {string} dimension
- * @property {{ home: Place, office: Place, serverRoom: Place }} lecturerPlaces Lovelace in room 111, 108 and 110.
+ * @property {{ home: Place, office: Place, serverRoom: Place }} lecturerPlaces Lovelace in room 103, 108 and 110.
  * @property {Vector3} mail The block that is the printed mail (room 108).
  * @property {Vector3} note The note with the password hint (room 108).
  * @property {{ from: Vector3, to: Vector3 }} serverRoom Room 110; entering it the first time in task 5 makes Lovelace speak.
@@ -76,13 +81,20 @@ const OWN_FOLLOW_TAG = "dhsn:net_threat_follow";
 // Lucas is put next to the player when he is farther away than this (stuck at a door, stairs, ...).
 const LUCAS_MAX_DISTANCE = 20;
 
-// Lovelace starts the quest when the player comes this close to her place in room 111 (blocks, sideways); not the
-// whole room, because "Finanzielle Zukunft" starts in room 111 as well, with another NPC.
+// Lovelace starts the quest when the player comes this close to her place in room 103 (blocks, sideways); not the
+// whole room, because room 103 is also the lamp room of the quest "Schaltalgebra".
 const GREETING_RADIUS = 4;
 // Ticks between coming near and Lovelace speaking.
 const GREETING_DELAY = 10;
 // Ticks between the reconcile runs (Lovelace's place, Lucas, pending ECTS).
 const RECONCILE_INTERVAL = 20;
+// The end on the screen (see celebrate): the ECTS label above the XP bar is updated by a hidden 1-tick title (ects.js);
+// our big title comes this many ticks later, so the HUD sees the label first.
+const REWARD_TITLE_DELAY = 40;
+// How long a big title stays: fade in 10 + stay 60 + fade out 20 ticks. Afterwards the ECTS label is sent again.
+const BIG_TITLE_TICKS = 90;
+// How long "Gefahr aus dem Netz abgeschlossen" stays in the questlog (ticks).
+const COMPLETED_SHOWN = 200;
 
 // Server blocks by letter (assets#135; switched by server.js outside the quest).
 export const SERVER_BLOCKS = { A: "dhsn:server_a", B: "dhsn:server_b", C: "dhsn:server_c", D: "dhsn:server_d" };
@@ -91,7 +103,7 @@ export const SERVER_BLOCKS = { A: "dhsn:server_a", B: "dhsn:server_b", C: "dhsn:
 function onQuestFinished(player) {}
 
 // Dialog texts from the quest description of the story team (notizen, "Quest_beschreibung_gefahr_aus_netz.md"),
-// adapted to the rooms 111 → 108 → 110 and to the decisions in the plan: the person who fell for the mail is
+// adapted to the rooms 103 → 108 → 110 and to the decisions in the plan: the person who fell for the mail is
 // "der Mitarbeitende", lecturers say "Sie", Lucas says "du". Texts that are not in the description are marked.
 // All chat output is yellow (see chat()), so chat texts contain no color codes.
 const HINT = (text) => `\n\n§7${text}§r`;
@@ -133,7 +145,7 @@ export const TEXTS = {
     accept: "Na klar. Das klingt auf jeden Fall echt interessant.",
     decline: "Tut mir leid, aber ich habe dafür leider gerade keine Zeit. Vielleicht komme ich später nochmal wieder.",
     declined: "Kein Problem. Vielleicht haben Sie später noch Zeit und Interesse. Ich bin jedenfalls noch eine Weile mit der Untersuchung beschäftigt.",
-    // Phase 2, first part, still in room 111; the last sentences are new (room 108).
+    // Phase 2, first part, still in room 103; the last sentences are new (room 108).
     accepted:
         "Ausgezeichnet! Dann gehen wir die einzelnen Schritte gemeinsam durch. Ich erkläre Ihnen jeweils, worauf es ankommt. Die Aufgaben dürfen Sie aber selbst übernehmen – schließlich sollen Sie dabei auch etwas lernen.\n"
         + "Beginnen wir mit dem Ursprung des Problems. Der Mitarbeitende hat eine E-Mail erhalten, die angeblich von unserem IT-Support stammt. "
@@ -271,8 +283,34 @@ export const TEXTS = {
     },
     // Before and after. Not in the description.
     done: "Schön, Sie wiederzusehen! Campus Dual ist dank Ihrer Hilfe wieder sicher.",
-    ectsReward: (ects) => `Dafür bekommst du ${ects} ECTS.`,
     questFinished: "Quest abgeschlossen: Gefahr aus dem Netz",
+    // Retake ("Nachprüfung") after the quest. Not in the description.
+    retakeOffer: (count) =>
+        "Schön, Sie wiederzusehen! Campus Dual ist dank Ihrer Hilfe wieder sicher.\n"
+        + `Bei ${count === 1 ? "einer Aufgabe" : `${count} Aufgaben`} haben Sie noch nicht die volle Punktzahl. Möchten Sie eine Nachprüfung machen? Für jede bestandene Nachprüfung bekommen Sie die fehlenden ECTS.`,
+    retakeNames: {
+        phishing: "Phishing-Mail",
+        oldPassword: "Altes Passwort",
+        newPassword: "Neues Passwort",
+        caesar: "Verschlüsselte Nachricht",
+        server: "Unbekannte Verbindung",
+    },
+    retakeButton: (name, ects) => `Nachprüfung: ${name} (+${ects} ECTS)`,
+    retakeNo: "Nein, danke.",
+    retakeTitle: "Nachprüfung",
+    retakeOldPassword: "Auf dem Zettel stand: „Portal + Raum + !“.\nWie lautete das alte Passwort?",
+    retakeNewPassword: "Welches dieser Passwörter ist am sichersten?",
+    retakeServer: "Welcher Server gehörte nicht zu unserem regulären Netzwerk?",
+    retakeRight: "Ausgezeichnet, das ist richtig! Damit haben Sie bei dieser Aufgabe die volle Punktzahl.",
+    retakeWrong: "Das ist leider noch nicht richtig. Sie können die Nachprüfung jederzeit wiederholen.",
+    retakePassedTitle: "Bestanden!",
+    retakePassedSubtitle: (ects) => `Nachprüfung · +${ects} ECTS`,
+    // The end on the screen, like the other quests (e.g. "Hitze-Hilfe"): a short big title with the ECTS as subtitle,
+    // and the questlog entry "abgeschlossen" for a few seconds. Not in the description.
+    rewardTitle: "Geschafft!",
+    rewardSubtitle: (ects) => `Gefahr aus dem Netz · +${ects} ECTS`,
+    questlogCompletedTitle: "Gefahr aus dem Netz abgeschlossen",
+    questlogCompleted: (ects) => `Campus Dual ist wieder sicher · +${ects} ECTS`,
 };
 
 // Saved in the world, once per world (single player), see docs/Speicherung.md.
@@ -287,7 +325,7 @@ const REQUIREMENT_PROPERTY = "dhsn:net_threat_requirement_override";
 
 // Values the setup menu saves and their names in the menu. The layout is complete when all of them are set.
 export const MAP_VALUES = {
-    lecturer_home: "Platz der Dozentin in Raum 111",
+    lecturer_home: "Platz der Dozentin in Raum 103",
     lecturer_office: "Platz der Dozentin in Raum 108",
     mail: "Ausgedruckte E-Mail",
     note: "Passwort-Zettel",
@@ -378,7 +416,7 @@ export function clearNetThreatMapValues() {
     applyLayout();
 }
 
-/** The area around Lovelace's place in room 111 in which she speaks to the player. */
+/** The area around Lovelace's place in room 103 in which she speaks to the player. */
 function greetingArea(layout) {
     const { x, y, z } = layout.lecturerPlaces.home.location;
     return { from: { x: x - GREETING_RADIUS, y: y - 1, z: z - GREETING_RADIUS }, to: { x: x + GREETING_RADIUS, y: y + 3, z: z + GREETING_RADIUS } };
@@ -446,6 +484,8 @@ export function checkNetThreatMapValues() {
  * @property {"home" | "office" | "serverRoom"} [lecturerAt] Where Lovelace stands. She changes the room only after the
  *     button of her last page ("Auf nach Raum 108", "Auf zum Serverraum!", the farewell), not when the task changes.
  * @property {boolean} [rewarded] Only with "done": the ECTS were given.
+ * @property {number} [ectsGiven] ECTS given so far (at the end and by passed retakes).
+ * @property {Record<string, boolean>} [retaken] Tasks whose retake ("Nachprüfung") after the quest was passed.
  */
 
 const PHASES = [...TASKS, "done"];
@@ -454,7 +494,10 @@ const PHASES = [...TASKS, "done"];
 function readState() {
     const state = readJson(STATE_PROPERTY);
     if (!state || typeof state !== "object" || !PHASES.includes(state.phase)) return undefined;
-    return { mistakes: {}, hints: {}, readMail: false, readNote: false, greetedServerRoom: false, ...state };
+    const full = { mistakes: {}, hints: {}, retaken: {}, readMail: false, readNote: false, greetedServerRoom: false, ...state };
+    // ECTS given so far; older saves without the number gave the grade without retakes.
+    if (typeof full.ectsGiven !== "number") full.ectsGiven = full.rewarded ? gradeEcts({ ...full, retaken: {} }) : 0;
+    return full;
 }
 
 /** @param {QuestState | undefined} state */
@@ -464,7 +507,7 @@ function writeState(state) {
 
 const isRunning = (state) => state !== undefined && state.phase !== "done";
 
-/** The room Lovelace stands in for a phase: 111 before and after the quest, 108 for tasks 1–4, 110 for tasks 5–6. */
+/** The room Lovelace stands in for a phase: 103 before and after the quest, 108 for tasks 1–4, 110 for tasks 5–6. */
 function roomForPhase(phase) {
     if (phase === undefined || phase === "done") return "home";
     return phase === "server" || phase === "firewall" ? "serverRoom" : "office";
@@ -495,9 +538,24 @@ function requirementOverridden() {
 /** @type {any} The entry of this quest in the shared questlog, if shown. */
 let questlogEntry;
 
-/** Shown while the quest runs: the finished goals in green and the current one. */
+// Until this tick the questlog shows "Gefahr aus dem Netz abgeschlossen" (set by finish).
+let completedShownUntil = 0;
+
+/**
+ * Shown while the quest runs: the finished goals in green and the current one. After the end, for a few seconds:
+ * "Gefahr aus dem Netz abgeschlossen" with the ECTS.
+ */
 function updateQuestlog() {
     const state = readState();
+    if (state?.phase === "done" && state.rewarded && system.currentTick < completedShownUntil) {
+        const lines = [TEXTS.questlogCompleted(gradeEcts(state))];
+        if (!questlogEntry) questlogEntry = questlog.createEntry({ title: TEXTS.questlogCompletedTitle, lines, order: 5 });
+        else {
+            if (questlogEntry.title !== TEXTS.questlogCompletedTitle) questlogEntry.title = TEXTS.questlogCompletedTitle;
+            questlogEntry.lines = lines;
+        }
+        return;
+    }
     if (!isRunning(state)) {
         if (questlogEntry) questlog.removeEntry(questlogEntry);
         questlogEntry = undefined;
@@ -512,12 +570,14 @@ function updateQuestlog() {
     // Where Lovelace actually stands (she changes the room only after the button of her last page).
     const room = state.lecturerAt ?? roomForPhase(state.phase);
     if (room !== "home") lines.push(`§7${room === "serverRoom" ? TEXTS.whereServerRoom : TEXTS.whereOffice}§r`);
-    if (questlogEntry) questlogEntry.lines = lines;
-    else questlogEntry = questlog.createEntry({ title: TEXTS.questTitle, lines, order: 5 });
+    if (questlogEntry) {
+        if (questlogEntry.title !== TEXTS.questTitle) questlogEntry.title = TEXTS.questTitle;
+        questlogEntry.lines = lines;
+    } else questlogEntry = questlog.createEntry({ title: TEXTS.questTitle, lines, order: 5 });
 }
 
 // --------------------------------------------------
-// DEWEHN AND LUCAS IN THE WORLD
+// LOVELACE AND LUCAS IN THE WORLD
 // --------------------------------------------------
 
 function findLecturers() {
@@ -558,7 +618,7 @@ function placeLecturer(layout, state) {
 }
 
 /**
- * Lucas is there and follows the player while Lovelace is away from room 111: from "Auf nach Raum 108" until her
+ * Lucas is there and follows the player while Lovelace is away from room 103: from "Auf nach Raum 108" until her
  * farewell. Otherwise he is gone.
  */
 function placeLucas(layout, state, player) {
@@ -619,6 +679,7 @@ function reconcile() {
         placeLecturer(layout, state);
         placeLucas(layout, state, player);
         if (state?.phase === "done" && !state.rewarded && player) finish(player);
+        else if (state?.phase === "done" && player && gradeEcts(state) > state.ectsGiven) giveRetakeEcts(player);
     } catch (error) {
         console.warn(`[net-threat] Reconcile failed: ${error}`);
     }
@@ -648,6 +709,8 @@ async function inDialog(player, run) {
         await run();
     } finally {
         playersInDialog.delete(player.id);
+        // The end on the screen waits until no dialog is open (see celebrate).
+        if (pendingCelebration && player.isValid) celebrate(player);
     }
 }
 
@@ -688,7 +751,7 @@ function advance(phase, next) {
     return state !== undefined;
 }
 
-/** Phase 1: Lovelace in room 111 offers the quest. */
+/** Phase 1: Lovelace in room 103 offers the quest. */
 async function offerQuest(player) {
     const requirement = checkStudentRequirement(player, { skipOperationFreshman: requirementOverridden() });
     if (!requirement.ok) {
@@ -830,7 +893,7 @@ function talkToLecturer(player) {
                 break;
             case "done":
                 if (!state.rewarded) finish(player);
-                await page(player, TEXTS.lecturerName, TEXTS.done, TEXTS.close);
+                await afterQuest(player);
                 break;
         }
     });
@@ -946,10 +1009,141 @@ function onLever(player, layout, isPowered) {
     inDialog(player, async () => {
         await lecturerPages(player, TEXTS.firewallFound, TEXTS.farewellButton);
         finish(player);
-        // Back to room 111 after the farewell.
+        // Back to room 103 after the farewell.
         moveLecturer(player, "home");
         applyLayout();
     });
+}
+
+/** @type {{ ects: number, newAcademicTitle: boolean, retake?: boolean } | undefined} Set by finish() and giveRetakeEcts(), shown by celebrate(). */
+let pendingCelebration;
+
+/**
+ * The end on the screen, like the other quests: the ECTS label above the XP bar is sent again (the HUD misses its
+ * update while a form is open), then the big title "Geschafft!" with the ECTS and a sound, then the label once more
+ * (a big title can hide it). With a new academic title, ects.js shows that title itself and ours is left out. Runs
+ * only when no dialog of this quest is open.
+ * @param {import("@minecraft/server").Player} player
+ */
+function celebrate(player) {
+    const pending = pendingCelebration;
+    if (!pending) return;
+    pendingCelebration = undefined;
+    refreshEctsLabel(player, 2);
+    system.runTimeout(() => {
+        try {
+            if (!pending.newAcademicTitle) {
+                const title = pending.retake ? TEXTS.retakePassedTitle : TEXTS.rewardTitle;
+                const subtitle = pending.retake ? TEXTS.retakePassedSubtitle(pending.ects) : TEXTS.rewardSubtitle(pending.ects);
+                player.onScreenDisplay.setTitle(title, { subtitle, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
+            }
+            player.dimension.playSound("random.levelup", player.location);
+        } catch {
+            // The player left.
+        }
+        refreshEctsLabel(player, BIG_TITLE_TICKS + 5);
+    }, REWARD_TITLE_DELAY);
+}
+
+/**
+ * Gives the ECTS that passed retakes added (the grade now minus the ECTS given so far). "ectsGiven" is saved only after
+ * the ECTS really went up, so a failed attempt is repeated by the next reconcile; never twice.
+ * @param {import("@minecraft/server").Player} player
+ */
+function giveRetakeEcts(player) {
+    const state = readState();
+    if (state?.phase !== "done" || !state.rewarded || !player.isValid) return;
+    const grade = gradeEcts(state);
+    const missing = grade - state.ectsGiven;
+    if (missing <= 0) return;
+    const before = getEcts(player);
+    try {
+        addEcts(player, missing);
+    } catch (error) {
+        console.warn(`[net-threat] addEcts (retake) failed: ${error}`);
+    }
+    if (!(getEcts(player) > before || before >= MAX_ECTS)) {
+        console.warn("[net-threat] The retake ECTS were not credited; trying again later.");
+        return;
+    }
+    writeState({ ...state, ectsGiven: grade });
+    pendingCelebration = { ects: missing, newAcademicTitle: getTitle(before) !== getTitle(getEcts(player)), retake: true };
+    if (!playersInDialog.has(player.id)) celebrate(player);
+}
+
+/**
+ * One retake question. Resolves to true (right), false (wrong) or undefined (closed without an answer).
+ * @param {import("@minecraft/server").Player} player
+ * @param {string} task
+ */
+async function askRetake(player, task) {
+    const textOf = (response) => String(response?.formValues?.find((value) => typeof value === "string") ?? "");
+    switch (task) {
+        case "phishing": {
+            const form = new ModalFormData().title(TEXTS.retakeTitle).label(`${TEXTS.mail}\n\n${TEXTS.phishingQuestion}`);
+            for (const option of PHISHING_OPTIONS) form.toggle(option);
+            form.submitButton(TEXTS.phishingSubmit);
+            const response = await showForm(player, form);
+            if (!response) return undefined;
+            return checkPhishing((response.formValues ?? []).filter((value) => typeof value === "boolean")).right;
+        }
+        case "oldPassword": {
+            const response = await showForm(player, new ModalFormData().title(TEXTS.retakeTitle).textField(TEXTS.retakeOldPassword, TEXTS.oldPasswordPlaceholder));
+            if (!response) return undefined;
+            return checkOldPassword(textOf(response)) === "right";
+        }
+        case "newPassword": {
+            const form = new ActionFormData().title(TEXTS.retakeTitle).body(TEXTS.retakeNewPassword);
+            for (const password of NEW_PASSWORDS) form.button(password);
+            const response = await showForm(player, form);
+            if (response?.selection === undefined) return undefined;
+            return response.selection === NEW_PASSWORD_RIGHT;
+        }
+        case "caesar": {
+            const response = await showForm(player, new ModalFormData().title(TEXTS.retakeTitle).textField(TEXTS.caesarLabel, TEXTS.caesarPlaceholder));
+            if (!response) return undefined;
+            return checkCaesar(textOf(response));
+        }
+        case "server": {
+            const form = new ActionFormData().title(TEXTS.retakeTitle).body(`${TEXTS.network}\n\n${TEXTS.retakeServer}`);
+            for (const letter of SERVERS) form.button(`Server ${letter}`);
+            const response = await showForm(player, form);
+            if (response?.selection === undefined) return undefined;
+            return SERVERS[response.selection] === WRONG_SERVER;
+        }
+    }
+    return undefined;
+}
+
+/**
+ * Lovelace after the quest: offers a retake ("Nachprüfung") of every task that gave less than the full ECTS. A right
+ * answer gives the missing ECTS (giveRetakeEcts); a wrong one can be tried again any time.
+ * @param {import("@minecraft/server").Player} player
+ */
+async function afterQuest(player) {
+    const state = readState();
+    const open = state ? retakeTasks(state) : [];
+    if (!state || open.length === 0) {
+        await page(player, TEXTS.lecturerName, TEXTS.done, TEXTS.close);
+        return;
+    }
+    const form = new ActionFormData().title(TEXTS.lecturerName).body(TEXTS.retakeOffer(open.length));
+    for (const task of open) form.button(TEXTS.retakeButton(TEXTS.retakeNames[task], ECTS_PER_TASK - taskEcts(state, task)));
+    form.button(TEXTS.retakeNo);
+    const response = await showForm(player, form);
+    const task = open[response?.selection ?? -1];
+    if (!task) return;
+    const right = await askRetake(player, task);
+    if (right === undefined) return;
+    const now = readState();
+    if (now?.phase !== "done") return; // reset meanwhile
+    if (!right) {
+        await page(player, TEXTS.lecturerName, TEXTS.retakeWrong, TEXTS.close);
+        return;
+    }
+    writeState({ ...now, retaken: { ...now.retaken, [task]: true } });
+    giveRetakeEcts(player);
+    await page(player, TEXTS.lecturerName, TEXTS.retakeRight, TEXTS.close);
 }
 
 /**
@@ -970,13 +1164,17 @@ function finish(player) {
         console.warn("[net-threat] The ECTS were not credited; trying again later.");
         return;
     }
-    writeState({ ...state, rewarded: true });
+    writeState({ ...state, rewarded: true, ectsGiven: ects });
+    completedShownUntil = system.currentTick + COMPLETED_SHOWN;
+    system.runTimeout(() => updateQuestlog(), COMPLETED_SHOWN + 1);
+    updateQuestlog();
     try {
         chat(player, TEXTS.questFinished);
-        chat(player, TEXTS.ectsReward(ects));
     } catch {
         // The player left meanwhile; the ECTS are given.
     }
+    pendingCelebration = { ects, newAcademicTitle: getTitle(before) !== getTitle(getEcts(player)) };
+    if (!playersInDialog.has(player.id)) celebrate(player);
     try {
         onQuestFinished(player);
     } catch (error) {
@@ -1068,11 +1266,13 @@ system.runInterval(() => reconcile(), RECONCILE_INTERVAL);
 // buttons in the setup menu (quests/net-threat-setup.js). Decision of the user (30.11.2026).
 
 /**
- * Throws away the progress (ECTS already given stay): server B on, lever off, Lovelace back to 111, Lucas gone.
+ * Throws away the progress (ECTS already given stay): server B on, lever off, Lovelace back to 103, Lucas gone.
  */
 export function resetNetThreat() {
     const layout = getLayout();
     writeState(undefined);
+    completedShownUntil = 0;
+    pendingCelebration = undefined;
     if (layout) {
         setServer(layout, WRONG_SERVER, true);
         setLever(layout, false);
@@ -1093,7 +1293,7 @@ export function describeNetThreatState() {
     const state = readState();
     const lines = [
         state
-            ? `Gefahr aus dem Netz: ${state.phase}${state.phase === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}, Fehler: ${JSON.stringify(state.mistakes)}, Hinweise: ${Object.keys(state.hints).join(", ") || "keine"}, Mail gelesen: ${state.readMail ? "ja" : "nein"}, Zettel gelesen: ${state.readNote ? "ja" : "nein"}, ECTS bei Abschluss: ${gradeEcts(state)}`
+            ? `Gefahr aus dem Netz: ${state.phase}${state.phase === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}, Fehler: ${JSON.stringify(state.mistakes)}, Hinweise: ${Object.keys(state.hints).join(", ") || "keine"}, Mail gelesen: ${state.readMail ? "ja" : "nein"}, Zettel gelesen: ${state.readNote ? "ja" : "nein"}, ECTS: ${gradeEcts(state)} (vergeben: ${state.ectsGiven}), Nachprüfung bestanden: ${Object.keys(state.retaken).join(", ") || "keine"}, offen: ${retakeTasks(state).join(", ") || "keine"}`
             : "Gefahr aus dem Netz: nicht begonnen",
     ];
     const missing = getMissingNetThreatMapValues();

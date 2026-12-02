@@ -61,7 +61,7 @@ Außerdem exportiert `index.js` `SHELF_TYPES` (alle unterstützten Regal-Blöcke
 | `events/test-awakening.js`  | Testaufbau für die Quest „Das Erwachen“, siehe [test-awakening.md](events/test-awakening.md). Gehört nicht zur echten Map. |
 | `events/test-schaltalgebra.js` | Testaufbau (Hochschulraum und Rätselraum) für die Quest Schaltalgebra, siehe [test-schaltalgebra.md](events/test-schaltalgebra.md). |
 | `events/test-housing.js` | Testaufbau (Seminarraum 209) für die Quest „Auf Wohnungssuche“, siehe [test-housing.md](events/test-housing.md). Gehört nicht zur echten Map. |
-| `events/test-net-threat.js` | Testaufbau (Räume 111, 108, 110) für die Quest „Gefahr aus dem Netz“, siehe [test-net-threat.md](events/test-net-threat.md). Gehört nicht zur echten Map. |
+| `events/test-net-threat.js` | Testaufbau (Räume 103, 108, 110) für die Quest „Gefahr aus dem Netz“, siehe [test-net-threat.md](events/test-net-threat.md). Gehört nicht zur echten Map. |
 | `custom_bookshelf.js`       | Macht unsere eigenen Bücherregale benutzbar (liegt direkt in `behavior_pack/scripts/`). Siehe [item-in-shelf.md](events/item-in-shelf.md#eigene-bücherregale). |
 
 ## Hilfsfunktionen in `area.js`

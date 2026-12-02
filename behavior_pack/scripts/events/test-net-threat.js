@@ -4,11 +4,11 @@ import { giveSetupCompass } from "../util/setup-menu.js";
 import { STUDENT_ID } from "../util/student-id.js";
 
 // Test setup for the quest "Gefahr aus dem Netz" (see quests/net-threat-quest.js), until the building team has built
-// rooms 111, 108 and 110. Stand on flat ground (best: flat world, adventure mode, cheats on) with about 36 blocks free
+// rooms 103, 108 and 110. Stand on flat ground (best: flat world, adventure mode, cheats on) with about 36 blocks free
 // to the east and run
 //   /scriptevent dhsn:quest_test_net_threat
 // It builds, from the player towards the east (+X), three rooms with doors between them:
-// - "Raum 111": the lecturer (dhsn:tanaka_yasuko) and a chest with the student ID,
+// - "Raum 103": the lecturer (dhsn:tanaka_yasuko) and a chest with the student ID,
 // - "Raum 108": a desk with the printed mail (a pile of paper) and the note with the password hint,
 // - "Raum 110": the monitor, servers A–D (all on) and a hidden firewall lever behind server D.
 // Like in the real map, the test does NOT tell the quest where things are: the player sets every place and the
@@ -72,20 +72,20 @@ function buildScene(player) {
     fill(at(-1, 0, -6), at(36, 5, 6), "minecraft:air");
     fill(at(-1, -1, -6), at(36, -1, 6), FLOOR);
 
-    // Three rooms side by side, walls 4 high, inside z -4..4: 111 (x 0..10), 108 (x 12..22), 110 (x 24..35).
+    // Three rooms side by side, walls 4 high, inside z -4..4: 103 (x 0..10), 108 (x 12..22), 110 (x 24..35).
     const room = (x1, x2, label, signX) => {
         fill(at(x1, 0, -5), at(x2, 3, 5), WALL);
         fill(at(x1 + 1, 0, -4), at(x2 - 1, 3, 4), "minecraft:air");
         placeSign(dimension, at(signX, 0, 4), label, 8);
     };
-    room(0, 11, "Raum 111\n(Start)", 2);
+    room(0, 11, "Raum 103\n(Start)", 2);
     room(11, 23, "Raum 108", 13);
     room(23, 35, "Serverraum\n110", 25);
     fill(at(24, -1, -4), at(34, -1, 4), SERVER_FLOOR);
-    // Doors: into 111 from the west, 111 → 108, 108 → 110.
+    // Doors: into 103 from the west, 103 → 108, 108 → 110.
     for (const x of [0, 11, 23]) fill(at(x, 0, 0), at(x, 1, 0), "minecraft:air");
 
-    // Room 111: chest with the student ID, the lecturer at the front.
+    // Room 103: chest with the student ID, the lecturer at the front.
     const chest = at(2, 0, -3);
     dimension.setBlockType(chest, "minecraft:chest");
     try {
@@ -119,7 +119,7 @@ function buildScene(player) {
     // The lever stands on the floor in the corner behind server D (x 34, z -4): hard to see from the door.
     dimension.setBlockPermutation(at(34, 0, -4), BlockPermutation.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
 
-    // In the door of room 111, looking in. The same block as before, so running the command again builds at the same place.
+    // In the door of room 103, looking in. The same block as before, so running the command again builds at the same place.
     player.teleport(at(0.5, 0, 0.5), { dimension, facingLocation: at(8.5, 1.6, 0.5) });
 }
 
@@ -136,11 +136,11 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     giveSetupCompass(player);
 
     const say = (text) => player.sendMessage(`§e${text}`);
-    say("Test für „Gefahr aus dem Netz“ aufgebaut: Raum 111 (Start), 108 (Arbeitsplatz), 110 (Server). Die Orte setzt du selbst mit dem Setup-Menü:");
+    say("Test für „Gefahr aus dem Netz“ aufgebaut: Raum 103 (Start), 108 (Arbeitsplatz), 110 (Server). Die Orte setzt du selbst mit dem Setup-Menü:");
     say(" 1. Kompass „Quest-Setup“: Rechtsklick (oder Schleichen + Rechtsklick → „Gefahr aus dem Netz“).");
-    say(" 2. Lovelace ansehen; in 111, 108 und 110 je ihren Platz (hinstellen, Blick zur Tür); in 108 E-Mail (Papierstapel) und Zettel ansehen.");
+    say(" 2. Lovelace ansehen; in 103, 108 und 110 je ihren Platz (hinstellen, Blick zur Tür); in 108 E-Mail (Papierstapel) und Zettel ansehen.");
     say(" 3. In 110: Ecke 1 und 2 innen in gegenüberliegenden Ecken, Monitor, Server A–D, Hebel hinter Server D.");
-    say(" 4. „Aufbau prüfen“, Menü schließen, Ausweis aus der Kiste nehmen, zu Lovelace in Raum 111 gehen.");
+    say(" 4. „Aufbau prüfen“, Menü schließen, Ausweis aus der Kiste nehmen, zu Lovelace in Raum 103 gehen.");
     say(" „Operation Erstsemester“ gilt in dieser Welt als erledigt. Neu starten: im Menü „Quest-Stand zurücksetzen“.");
     if (Object.keys(getNetThreatMapValues()).length > 0) {
         say("Achtung: Es sind schon Orte gespeichert (z. B. von einem früheren Aufbau). Im Menü „Alles löschen“ und neu setzen.");

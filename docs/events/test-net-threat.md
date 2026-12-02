@@ -2,7 +2,7 @@
 
 Datei: [test-net-threat.js](../../behavior_pack/scripts/events/test-net-threat.js) · [Übersicht](../Events.md) · [Quest-Doku](../quests/net-threat-quest.md) (Englisch) · [Anleitung für das Map-Team](../quests/net-threat-quest-map-guide.md)
 
-Ersetzt die Räume 111, 108 und 110, solange das Building-Team sie noch nicht gebaut hat (`project#194`–`#196`). **Er gehört nicht zur ausgelieferten Map.**
+Ersetzt die Räume 103, 108 und 110, solange das Building-Team sie noch nicht gebaut hat (`project#194`–`#196`). **Er gehört nicht zur ausgelieferten Map.**
 
 Der Testaufbau **baut nur die Räume**. Wo Lovelace steht, wo Mail, Zettel, Monitor, Server und Hebel sind, setzt du selbst mit dem [Setup-Menü](../setup-menu.md), genau wie in der echten Map.
 
@@ -21,14 +21,14 @@ Der Testaufbau **baut nur die Räume**. Wo Lovelace steht, wo Mail, Zettel, Moni
    /scriptevent dhsn:quest_test_net_threat
    ```
 
-3. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert. Du stehst danach in der Tür von Raum 111.
+3. Es entsteht, vom Spieler aus nach Osten (+X); alles über dem Boden wird zuerst geleert. Du stehst danach in der Tür von Raum 103.
 
 | Was | Wo (relativ zur Startposition) | Details |
 | --- | --- | --- |
-| Raum 111 | x 0 bis 11 | Tür nach Westen. Schild „Raum 111 (Start)“. |
+| Raum 103 | x 0 bis 11 | Tür nach Westen. Schild „Raum 103 (Start)“. |
 | Lovelace | x 8, Mitte | `dhsn:tanaka_yasuko` mit dem Namen „Dozentin (im Menü setzen)“, noch **ohne** Tag der Quest. |
 | Kiste mit Studierendenausweis | x 2, Nordseite | Mit Schild. Wird bei jedem Aufbau neu befüllt. |
-| Raum 108 | x 11 bis 23 | Tür von 111 aus. Schild „Raum 108“. |
+| Raum 108 | x 11 bis 23 | Tür von 103 aus. Schild „Raum 108“. |
 | Arbeitsplatz | x 17 bis 19, Nordseite | Tisch aus Fichtenholz; darauf die **E-Mail** (Papierstapel `dhsn:pile_of_papers_2`, x 17) und der **Zettel** (`dhsn:postit`, x 19). |
 | Serverraum 110 | x 23 bis 35 | Tür von 108 aus, Steinboden. Schild „Serverraum 110“. Innen x 24 bis 34. |
 | Monitor | x 26, an der Nordwand | `dhsn:server_monitor` |
@@ -38,7 +38,7 @@ Der Testaufbau **baut nur die Räume**. Wo Lovelace steht, wo Mail, Zettel, Moni
 4. Du bekommst den **Kompass „Quest-Setup“**. Im Chat steht, was zu setzen ist. Sind schon Orte gespeichert, steht dort ein Hinweis: dann im Menü **Alles löschen** und neu setzen.
 5. „Operation Erstsemester“ gilt in dieser Welt als erledigt (`dhsn:net_threat_requirement_override`), damit man nicht erst die ganze Quest spielen muss. Den Studierendenausweis braucht man trotzdem: Er liegt in der Kiste.
 
-Ein erneuter Aufbau ersetzt das Test-NPC und setzt den Quest-Stand zurück. Den Tag musst du dann im Menü neu setzen („Raum 111: Dozentin (NPC ansehen)“).
+Ein erneuter Aufbau ersetzt das Test-NPC und setzt den Quest-Stand zurück. Den Tag musst du dann im Menü neu setzen („Raum 103: Dozentin (NPC ansehen)“).
 
 ## Orte mit dem Setup-Menü setzen
 
@@ -46,8 +46,8 @@ Rechtsklick mit dem Kompass öffnet das Menü (sonst Schleichen + Rechtsklick �
 
 | Knopf im Menü | Im Testaufbau |
 | --- | --- |
-| Raum 111: Dozentin (NPC ansehen) | das NPC in Raum 111 |
-| Raum 111: Platz der Dozentin (Position + Blick) | z. B. x 8 in der Mitte von 111, Blick zur Tür |
+| Raum 103: Dozentin (NPC ansehen) | das NPC in Raum 103 |
+| Raum 103: Platz der Dozentin (Position + Blick) | z. B. x 8 in der Mitte von 103, Blick zur Tür |
 | Raum 108: Platz der Dozentin (Position + Blick) | z. B. x 15 in 108, Blick zum Arbeitsplatz |
 | Raum 108: Ausgedruckte E-Mail (ansehen) | Papierstapel auf dem Tisch |
 | Raum 108: Passwort-Zettel (ansehen) | Zettel auf dem Tisch |
@@ -71,7 +71,7 @@ Es gibt nur zwei Befehle, alles andere geht über das Setup-Menü:
 | Knopf im Menü | Wirkung |
 | --- | --- |
 | Quest-Stand anzeigen | Stand im Chat (Aufgabe, Fehler, Hinweise, ECTS bei Abschluss). |
-| Quest-Stand zurücksetzen | Server B an, Hebel aus, Lovelace in 111, Lucas geht. |
+| Quest-Stand zurücksetzen | Server B an, Hebel aus, Lovelace in 103, Lucas geht. |
 | Test: zu einer Aufgabe springen | Springt zu einer der sechs Aufgaben oder zu „Abgeschlossen“. |
 | Test: Operation Erstsemester überspringen / wieder prüfen | Schaltet die Voraussetzung für diese Welt aus bzw. wieder ein. |
 

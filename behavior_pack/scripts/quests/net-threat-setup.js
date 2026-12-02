@@ -19,7 +19,7 @@ import {
     skipNetThreatTo,
 } from "./net-threat-quest.js";
 
-// Setup menu for the quest "Gefahr aus dem Netz": the places in rooms 111, 108 and 110 and the lecturer are entered in
+// Setup menu for the quest "Gefahr aus dem Netz": the places in rooms 103, 108 and 110 and the lecturer are entered in
 // the game instead of in the code, like the setup menus of the other quests.
 //   /scriptevent dhsn:net_threat_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking the
 //                                        compass opens the menu opened last, sneaking + right-click offers all quests.
@@ -72,7 +72,7 @@ function setLecturer(player) {
     for (const old of lecturers()) if (old.id !== result.entity.id) old.removeTag(LECTURER_TAG);
     result.entity.addTag(LECTURER_TAG);
     result.entity.nameTag = "Prof. Dr. Ada Lovelace";
-    return "Dozentin gesetzt. Sie geht zu ihrem Platz in Raum 111, sobald der gesetzt ist.";
+    return "Dozentin gesetzt. Sie geht zu ihrem Platz in Raum 103, sobald der gesetzt ist.";
 }
 
 function checkSetup() {
@@ -85,7 +85,7 @@ function checkSetup() {
 }
 
 async function resetProgress(player) {
-    if (!(await confirm(player, "Quest-Stand zurücksetzen?", "Der Fortschritt von „Gefahr aus dem Netz“ wird gelöscht: Server B an, Firewall-Hebel aus, Lovelace zurück in Raum 111, Lucas geht. Schon vergebene ECTS bleiben.", "Ja, zurücksetzen"))) {
+    if (!(await confirm(player, "Quest-Stand zurücksetzen?", "Der Fortschritt von „Gefahr aus dem Netz“ wird gelöscht: Server B an, Firewall-Hebel aus, Lovelace zurück in Raum 103, Lucas geht. Schon vergebene ECTS bleiben.", "Ja, zurücksetzen"))) {
         return "Nichts zurückgesetzt.";
     }
     resetNetThreat();
@@ -157,8 +157,8 @@ function openMenu(player, note) {
                 run: () => setBlock(player, `server_${letter.toLowerCase()}`, (typeId) => typeId === SERVER_BLOCKS[letter], SERVER_BLOCKS[letter], `Server ${letter}`),
             });
             const entries = [
-                { text: `${mark(count === 1)}Raum 111: Dozentin (NPC ansehen)`, run: () => setLecturer(player) },
-                { text: `${mark(values.lecturer_home)}Raum 111: Platz der Dozentin (Position + Blick)`, run: () => setPlace(player, "lecturer_home", "Platz der Dozentin in Raum 111") },
+                { text: `${mark(count === 1)}Raum 103: Dozentin (NPC ansehen)`, run: () => setLecturer(player) },
+                { text: `${mark(values.lecturer_home)}Raum 103: Platz der Dozentin (Position + Blick)`, run: () => setPlace(player, "lecturer_home", "Platz der Dozentin in Raum 103") },
                 { text: `${mark(values.lecturer_office)}Raum 108: Platz der Dozentin (Position + Blick)`, run: () => setPlace(player, "lecturer_office", "Platz der Dozentin in Raum 108") },
                 { text: `${mark(values.mail)}Raum 108: Ausgedruckte E-Mail (ansehen)`, run: () => setBlock(player, "mail", anyBlock, "ein Block", "Ausgedruckte E-Mail") },
                 { text: `${mark(values.note)}Raum 108: Passwort-Zettel (ansehen)`, run: () => setBlock(player, "note", anyBlock, "ein Block", "Passwort-Zettel") },

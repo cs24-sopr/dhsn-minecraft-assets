@@ -1,10 +1,10 @@
 # Quest "Gefahr aus dem Netz"
 
-Source: [behavior_pack/scripts/quests/net-threat-quest.js](../../behavior_pack/scripts/quests/net-threat-quest.js) (flow) and [net-threat-logic.js](../../behavior_pack/scripts/quests/net-threat-logic.js) (puzzles) · Setup menu: [net-threat-quest-map-guide.md](net-threat-quest-map-guide.md) (German) · Test setup: [test-net-threat.md](../events/test-net-threat.md) (German) · Ticket: `dhsn-minecraft-assets#142` · Rooms: `project#194` (111), `project#195` (108), `project#196` (110) · Assets: `#133` (lecturer), `#135` (servers), `#136` (note), `#137` (monitor)
+Source: [behavior_pack/scripts/quests/net-threat-quest.js](../../behavior_pack/scripts/quests/net-threat-quest.js) (flow) and [net-threat-logic.js](../../behavior_pack/scripts/quests/net-threat-logic.js) (puzzles) · Setup menu: [net-threat-quest-map-guide.md](net-threat-quest-map-guide.md) (German) · Test setup: [test-net-threat.md](../events/test-net-threat.md) (German) · Ticket: `dhsn-minecraft-assets#142` · Rooms: `project#194` (103), `project#195` (108), `project#196` (110) · Assets: `#133` (lecturer), `#135` (servers), `#136` (note), `#137` (monitor)
 
 A quest of the study program Informatik about IT security. The lecturer Prof. Dr. Ada Lovelace (in the story team's description still "Miriam Dewehn"; renamed by decision of 30.11.2026) investigates an attack on the university portal Campus Dual. The player solves six tasks: phishing mail, old password, new password, Caesar cipher, unknown server, firewall. The Ersti-Coach Lucas comes along and gives hints.
 
-The dialog texts come from the quest description of the story team. They are adapted to the rooms (111 → 108 → 110) and to the decisions of the plan: lecturers say "Sie", Lucas says "du", the person who fell for the mail is "der Mitarbeitende". Texts that are not in the description are marked in `TEXTS`. All chat output is **yellow**.
+The dialog texts come from the quest description of the story team. They are adapted to the rooms (103 → 108 → 110) and to the decisions of the plan: lecturers say "Sie", Lucas says "du", the person who fell for the mail is "der Mitarbeitende". Texts that are not in the description are marked in `TEXTS`. All chat output is **yellow**.
 
 ## Contents
 
@@ -12,6 +12,7 @@ The dialog texts come from the quest description of the story team. They are ada
 - [Tasks and answers](#tasks-and-answers)
 - [Lucas](#lucas)
 - [ECTS](#ects)
+- [Retake after the quest](#retake-after-the-quest)
 - [Places and setup menu](#places-and-setup-menu)
 - [Servers and firewall lever](#servers-and-firewall-lever)
 - [Requirement](#requirement)
@@ -24,15 +25,15 @@ The dialog texts come from the quest description of the story team. They are ada
 
 | Phase | Room | Player | Script |
 | --- | --- | --- | --- |
-| Start | 111 | comes near Lovelace (4 blocks around her place) | Checks the [requirement](#requirement). Then two pages: the incident, and the question whether the player wants to help. Declining saves nothing; she asks again next time. |
-| Accepted | 111 → 108 | accepts | Lovelace explains the phishing mail and says "Treffen Sie mich dort" (room 108). Only after the button "Auf nach Raum 108!" (or closing the page) the screen fades to black and she stands at her place in 108; Lucas appears next to the player, says hello and follows. Questlog: goal 1. |
+| Start | 103 | comes near Lovelace (4 blocks around her place) | Checks the [requirement](#requirement). Then two pages: the incident, and the question whether the player wants to help. Declining saves nothing; she asks again next time. |
+| Accepted | 103 → 108 | accepts | Lovelace explains the phishing mail and says "Treffen Sie mich dort" (room 108). Only after the button "Auf nach Raum 108!" (or closing the page) the screen fades to black and she stands at her place in 108; Lucas appears next to the player, says hello and follows. Questlog: goal 1. |
 | 1 Phishing | 108 | finds the printed mail, answers at Lovelace | Right-clicking the mail block shows the mail. At Lovelace: a form with the mail and 7 check boxes. Before the mail was read, Lovelace asks to find it. |
 | 2 Old password | 108 | reads the note, answers at Lovelace | Right-clicking the note shows "Portal + Raum + !" (readable from task 1 on, so one visit to the desk is enough). Text input; "1" cancels. |
 | 3 New password | 108 | chooses at Lovelace | Five buttons; a wrong one is explained, then the choice again. The right one is explained on five pages. |
 | 4 Caesar | 108 | types the solution | Text input. Then Lovelace explains and says she goes ahead to the server room; only after the button "Auf zum Serverraum!" (or closing the page) the screen fades to black and she stands in 110. Entering 110 before that does not start her greeting. |
 | 5 Server | 110 | enters 110, reads the monitor, switches off server B | Entering 110 the first time: Lovelace explains. The monitor shows the network overview. A, C, D stay on ("Oh nein …"); B goes off. |
 | 6 Firewall | 110 | finds the hidden lever | Switching the lever on counts (a real change from off to on). |
-| End | 110 → 111 | reads the last pages | ECTS, "Quest abgeschlossen", the questlog entry disappears. Black screen: Lovelace is back in 111, Lucas leaves. |
+| End | 110 → 103 | reads the last pages | ECTS and "Quest abgeschlossen" in the chat. After the dialog is closed, like the other quests: the big title "Geschafft!" with "Gefahr aus dem Netz · +N ECTS" and a sound (left out when `ects.js` shows a new academic title), the questlog shows "Gefahr aus dem Netz abgeschlossen" for 10 seconds; the ECTS label above the XP bar is sent again (`refreshEctsLabel`, because the HUD misses its update while a form is open). Black screen: Lovelace is back in 103, Lucas leaves. |
 
 - **No failure:** every answer can be repeated. The player can walk away at any time and go on later; nothing is lost (also after leaving the world).
 - **Mail, note, monitor before their time:** a neutral chat line ("Ein Stapel Papier …"), so nobody can read ahead.
@@ -61,7 +62,26 @@ Right-clicking Lucas: in tasks 1, 2 and 4 the hint of the description ("Hilfeste
 
 ## ECTS
 
-Per task 2 ECTS, one less if Lucas' hint was used or after more than 2 wrong answers in that task, at least 1. So **6 to 12** (placeholders, constants at the end of `net-threat-logic.js`, see [docs/Ects.md](../Ects.md)). Given once; `rewarded` is saved only after the ECTS count really went up, otherwise the reconcile tries again.
+Per task 2 ECTS, one less if Lucas' hint was used or after the first wrong answer in that task (`MAX_FREE_MISTAKES = 0`), at least 1. So **6 to 12** (placeholders, constants at the end of `net-threat-logic.js`, see [docs/Ects.md](../Ects.md)). Given once; `rewarded` is saved only after the ECTS count really went up, otherwise the reconcile tries again. Example: one mistake in the phishing task gives 2 + 2 + 2 + 2 + 2 + 1 = **11**.
+
+## Retake after the quest
+
+After the quest, Lovelace in room 103 offers a **retake ("Nachprüfung")** of every task that gave less than 2 ECTS (a mistake or Lucas' hint). Not in the quest description.
+
+| Task | Retake question |
+| --- | --- |
+| Phishing mail | the mail and the 7 boxes, as in the task |
+| Old password | text field; the note "Portal + Raum + !" is shown |
+| New password | the five passwords as buttons |
+| Encrypted message | text field with the encrypted message |
+| Unknown connection | the network overview, servers A–D as buttons |
+
+The firewall task cannot lose ECTS, so it has no retake.
+
+- **Right on the first answer:** the task counts in full (`retaken`), the missing ECTS are given. After the dialog is closed: the ECTS label is sent again and the title "Bestanden!" with "Nachprüfung · +1 ECTS" appears (left out when `ects.js` shows a new academic title).
+- **Wrong:** no ECTS; the retake can be tried again any time.
+- When every task counts in full, Lovelace only says "Schön, Sie wiederzusehen!".
+- ECTS are never given twice: `ectsGiven` holds what was given; a retake gives the grade minus `ectsGiven`. If giving fails, the reconcile tries again.
 
 ## Places and setup menu
 
@@ -69,8 +89,8 @@ No coordinates in the code: everything is set with the setup menu (`/scriptevent
 
 | Value (`dhsn:net_threat_map_layout`) | Menu button |
 | --- | --- |
-| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Raum 111: Dozentin (NPC ansehen); only `dhsn:tanaka_yasuko`, the asset of Lovelace (`#133`) |
-| `lecturer_home`, `lecturer_office`, `lecturer_server_room` | Platz der Dozentin in 111 / 108 / 110 (position + view) |
+| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Raum 103: Dozentin (NPC ansehen); only `dhsn:tanaka_yasuko`, the asset of Lovelace (`#133`) |
+| `lecturer_home`, `lecturer_office`, `lecturer_server_room` | Platz der Dozentin in 103 / 108 / 110 (position + view) |
 | `mail`, `note` | Ausgedruckte E-Mail, Passwort-Zettel: **any block** the player looks at, also without collision (e.g. `dhsn:pile_of_papers_2`, `dhsn:postit`) |
 | `server_room` (+ `server_room_corners`) | Raum 110: Ecke 1 / 2 (floor level; 1 below to 3 above the feet) |
 | `monitor` | any block |
@@ -78,8 +98,8 @@ No coordinates in the code: everything is set with the setup menu (`/scriptevent
 | `lever` | a lever |
 
 - The quest is active as soon as all 12 values are set. "Aufbau prüfen" checks the block types, that the room 110 places are inside the server room and the others outside, and that exactly one NPC carries the lecturer tag.
-- **Lovelace's place:** 111 before and after the quest, 108 in tasks 1–4, 110 in tasks 5–6. She changes the room only after the button of her last page (saved as `lecturerAt`), not as soon as the task changes. A reconcile every second moves her there if she is loaded and more than 1.5 blocks away, and gives her the name "Prof. Dr. Ada Lovelace" (the asset is called "Tanaka Yasuko").
-- **Start area:** 4 blocks around her place in 111, not the whole room, because "Finanzielle Zukunft" (`#146`) starts in room 111 too, with another NPC.
+- **Lovelace's place:** 103 before and after the quest, 108 in tasks 1–4, 110 in tasks 5–6. She changes the room only after the button of her last page (saved as `lecturerAt`), not as soon as the task changes. A reconcile every second moves her there if she is loaded and more than 1.5 blocks away, and gives her the name "Prof. Dr. Ada Lovelace" (the asset is called "Tanaka Yasuko").
+- **Start area:** 4 blocks around her place in 103, not the whole room, because room 103 is also the lamp room of "Schaltalgebra" (players there should not be greeted).
 
 ## Servers and firewall lever
 
@@ -99,7 +119,7 @@ In the world (the map), once per world (single player), see [Speicherung](../Spe
 
 | Property | Content | Cleanup |
 | --- | --- | --- |
-| `dhsn:quest_net_threat` | `{ phase, mistakes, hints, readMail, readNote, greetedServerRoom, lecturerAt, rewarded }`; `lecturerAt` is the room Lovelace stands in (`home`, `office`, `serverRoom`); `phase` is the current task or `done`; none = not started | deleted |
+| `dhsn:quest_net_threat` | `{ phase, mistakes, hints, readMail, readNote, greetedServerRoom, lecturerAt, rewarded, ectsGiven, retaken }`; `ectsGiven` = ECTS given so far (older saves without it count the grade without retakes), `retaken` = passed retakes; `lecturerAt` is the room Lovelace stands in (`home`, `office`, `serverRoom`); `phase` is the current task or `done`; none = not started | deleted |
 | `dhsn:net_threat_map_layout` | places from the setup menu | **kept** |
 | `dhsn:net_threat_requirement_override` | "Operation Erstsemester" skipped (test) | deleted |
 
@@ -120,7 +140,7 @@ Tools in the setup menu (instead of commands):
 | --- | --- |
 | Aufbau prüfen | Missing places, wrong blocks, places outside the server room, number of NPCs with the lecturer tag. |
 | Quest-Stand anzeigen | Phase, mistakes, hints, mail/note read, ECTS at the end, layout, lecturer, requirement. |
-| Quest-Stand zurücksetzen | Resets the progress (with confirmation): server B on, lever off, Lovelace back to 111, Lucas leaves. ECTS already given stay. |
+| Quest-Stand zurücksetzen | Resets the progress (with confirmation): server B on, lever off, Lovelace back to 103, Lucas leaves. ECTS already given stay. |
 | Test: zu einer Aufgabe springen | Jumps to a phase (1 Phishing … 6 Firewall, Abgeschlossen) for testing; mail and note count as read, Lovelace stands in the right room. |
 | Test: Operation Erstsemester überspringen / wieder prüfen | Skips the requirement "Operation Erstsemester" for this world (testing) or checks it again. `dhsn:map_cleanup` deletes the skip. |
 | Alles löschen | Deletes all places (with confirmation). |
