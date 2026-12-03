@@ -111,6 +111,17 @@
                     ]
                 },
                 "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_macgyver_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:mac_gyver.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
             }
         ]
     }

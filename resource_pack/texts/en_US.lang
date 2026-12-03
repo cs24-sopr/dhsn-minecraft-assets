@@ -66,6 +66,8 @@ entity.dhsn:elisabeth_selbert.name=Frau Prof. Elisabeth Selbert
 item.spawn_egg.entity.dhsn:elisabeth_selbert.name=Frau Prof. Elisabeth Selbert Egg
 entity.dhsn:luca_pacioli.name=Frau Luca Pacioli
 item.spawn_egg.entity.dhsn:luca_pacioli.name=Frau Luca Pacioli Egg
+entity.dhsn:mac_gyver.name=Hausmeister Herr MacGyver
+item.spawn_egg.entity.dhsn:mac_gyver.name=Hausmeister Herr MacGyver Egg
 
 item.myname:cs_book=Buch Informatik
 item.myname:niia_book=Buch Nachhaltige Ingenieurwissenschaft
