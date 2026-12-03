@@ -74,7 +74,7 @@ jobs:
           VERSION=$(jq -er '.header.version | map(tostring) | join(".")' behavior_pack/manifest.json)
           ARCHIVE="dhsn-datapack-${VERSION}.zip"
 
-          zip -r "$ARCHIVE" behavior_pack resource_pack
+          zip -r "$ARCHIVE" behavior_pack resource_pack LICENSE
 
       - name: Publish GitHub release
         env:
