@@ -1,92 +1,92 @@
 {
-  "entity_sounds": {
-    "entities": {
-      "dhsn:invisible_seat": {
-        "events": {
-          "hurt": {}
+    "entity_sounds": {
+        "entities": {
+            "dhsn:invisible_seat": {
+                "events": {
+                    "hurt": {}
+                }
+            },
+            "dhsn:luca_pacioli": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [0.8, 1.2],
+                "volume": 1
+            },
+            "dhsn:elisabeth_selbert": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [1.5, 1.2],
+                "volume": 1
+            },
+            "dhsn:alan_turing": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [1.5, 1.2],
+                "volume": 1
+            },
+            "dhsn:librarian": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [1.5, 1.2],
+                "volume": 1
+            },
+            "dhsn:ersti_coach": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [0.8, 1.2],
+                "volume": 1
+            },
+            "dhsn:frau_humboldt": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [0.8, 1.2],
+                "volume": 1
+            },
+            "dhsn:ada_lovelace": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [0.8, 1.2],
+                "volume": 1
+            },
+            "dhsn:cafeteria_cook": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [1.1, 1.2],
+                "volume": 1
+            },
+            "dhsn:zaha_hadid": {
+                "events": {
+                    "death": "dig.wood",
+                    "hurt": "mob.villager.hit",
+                    "spawn": "mob.villager.idle"
+                },
+                "pitch": [0.8, 1.2],
+                "volume": 1
+            }
         }
-      },
-      "dhsn:luca_pacioli": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [0.8, 1.2],
-        "volume": 1
-      },
-      "dhsn:elisabeth_selbert": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [1.5, 1.2],
-        "volume": 1
-      },
-      "dhsn:alan_turing": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [1.5, 1.2],
-        "volume": 1
-      },
-      "dhsn:librarian": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [1.5, 1.2],
-        "volume": 1
-      },
-      "dhsn:ersti_coach": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [0.8, 1.2],
-        "volume": 1
-      },
-      "dhsn:frau_humboldt": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [0.8, 1.2],
-        "volume": 1
-      },
-      "dhsn:ada_lovelace": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [0.8, 1.2],
-        "volume": 1
-      },
-      "dhsn:cafeteria_cook": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [1.1, 1.2],
-        "volume": 1
-      },
-      "dhsn:zaha_hadid": {
-        "events": {
-          "death": "dig.wood",
-          "hurt": "mob.villager.hit",
-          "spawn": "mob.villager.idle"
-        },
-        "pitch": [0.8, 1.2],
-        "volume": 1
-      }
     }
-  }
 }
