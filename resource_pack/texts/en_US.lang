@@ -66,8 +66,8 @@ entity.dhsn:professor_tieserg.name=Professor Tieserg
 item.spawn_egg.entity.dhsn:professor_tieserg.name=Professor Tieserg Egg
 entity.dhsn:sabine_graser.name=Sabine Glaser
 item.spawn_egg.entity.dhsn:sabine_graser.name=Sabine Glaser Egg
-entity.dhsn:manfred_koehler.name=Manfred Koehler
-item.spawn_egg.entity.dhsn:manfred_koehler.name=Manfred Koehler Egg
+entity.dhsn:mac_gyver.name=Hausmeister Herr MacGyver
+item.spawn_egg.entity.dhsn:mac_gyver.name=Hausmeister Herr MacGyver
 
 item.myname:cs_book=Buch Informatik
 item.myname:niia_book=Buch Nachhaltige Ingenieurwissenschaft

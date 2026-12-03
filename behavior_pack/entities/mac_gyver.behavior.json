@@ -2,7 +2,7 @@
 	"format_version": "1.19.30",
 	"minecraft:entity": {
 		"description": {
-			"identifier": "dhsn:manfred_koehler",
+			"identifier": "dhsn:mac_gyver",
 			"runtime_identifier": "minecraft:npc",
 			"is_spawnable": true,
 			"is_summonable": true,

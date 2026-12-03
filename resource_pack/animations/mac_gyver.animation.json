@@ -1,7 +1,7 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.manfred_koehler.baby_transform": {
+		"animation.mac_gyver.baby_transform": {
 			"loop": true,
 			"bones": {
 				"head": {
@@ -9,7 +9,7 @@
 				}
 			}
 		},
-		"animation.manfred_koehler.get_in_bed": {
+		"animation.mac_gyver.get_in_bed": {
 			"loop": true,
 			"bones": {
 				"body": {
@@ -18,7 +18,7 @@
 				}
 			}
 		},
-		"animation.manfred_koehler.move": {
+		"animation.mac_gyver.move": {
 			"anim_time_update": "query.modified_distance_moved",
 			"loop": true,
 			"bones": {
@@ -30,7 +30,7 @@
 				}
 			}
 		},
-		"animation.manfred_koehler.raise_arms": {
+		"animation.mac_gyver.raise_arms": {
 			"loop": true,
 			"bones": {
 				"arms": {

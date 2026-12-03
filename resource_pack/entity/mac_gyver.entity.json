@@ -2,15 +2,15 @@
 	"format_version": "1.12.0",
 	"minecraft:client_entity": {
 		"description": {
-			"identifier": "dhsn:manfred_koehler",
+			"identifier": "dhsn:mac_gyver",
 			"materials": {
 				"default": "npc"
 			},
 			"textures": {
-				"default": "textures/entity/manfred_koehler"
+				"default": "textures/entity/mac_gyver"
 			},
 			"geometry": {
-				"default": "geometry.manfred_koehler"
+				"default": "geometry.mac_gyver"
 			},
 			"scripts": {
 				"animate": [
