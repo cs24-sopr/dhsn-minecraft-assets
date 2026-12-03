@@ -38,7 +38,7 @@ export async function stopQuest() {
  * Complete, validated map configuration captured at the start of one quest run.
  * Menu edits are persisted separately and affect subsequent starts only.
  * @typedef {object} QuestConfig
- * @property {Record<113 | 114, import('./persist.js').MrsSommerPlacement>} mrsSommer Office placements by room.
+ * @property {Record<113 | 114, import('./persist.js').MrsHumboldtPlacement>} mrsHumboldt Office placements by room.
  * @property {QuestZone[]} zones Configured entrance volumes; at least one is required.
  */
 
@@ -189,15 +189,15 @@ async function stepCompletedLucasDialog(run) {
 }
 
 /**
- * Waits for the configured office chunk before reusing or spawning Frau Sommer.
+ * Waits for the configured office chunk before reusing or spawning Frau Humboldt.
  * Resuming elsewhere on the map must not fail because the office is unloaded.
  * Cancellation is checked between retries, allowing reset/disconnect cleanup.
- * @param {import('./persist.js').MrsSommerPlacement} placement Saved office placement.
+ * @param {import('./persist.js').MrsHumboldtPlacement} placement Saved office placement.
  * @param {QuestRun} run Cancellation scope of the active quest.
- * @returns {Promise<void>} Resolves after Frau Sommer is available at her placement.
+ * @returns {Promise<void>} Resolves after Frau Humboldt is available at her placement.
  * @throws {Error} If cancelled, the placement is out of bounds, or NPC setup fails.
  */
-async function stepSpawnMrsSommer(placement, run) {
+async function stepSpawnMrsHumboldt(placement, run) {
     const dimension = world.getDimension(placement.dimensionId)
     const blockPosition = {
         x: Math.floor(placement.position.x),
@@ -208,7 +208,7 @@ async function stepSpawnMrsSommer(placement, run) {
         run.check()
         try {
             if (dimension.getBlock(blockPosition)) {
-                Utils.spawnMrsSommer(placement)
+                Utils.spawnMrsHumboldt(placement)
                 return
             }
         } catch (error) {
@@ -219,7 +219,7 @@ async function stepSpawnMrsSommer(placement, run) {
 }
 
 /**
- * Marks the ID handoff pending, waits for Frau Sommer's dialogue, then delivers it.
+ * Marks the ID handoff pending, waits for Frau Humboldt's dialogue, then delivers it.
  * The pending checkpoint allows a reload after confirmation to resume delivery.
  * If the inventory is full, the ID is dropped at the player's location.
  * @param {QuestRun} run Cancellation scope of the active quest.
@@ -228,7 +228,7 @@ async function stepSpawnMrsSommer(placement, run) {
  */
 async function stepCompletedSummerDialog(run) {
     Persist.writeStudentIdDelivered(false)
-    await Dialog.completedMrsSommerDialog(run)
+    await Dialog.completedMrsHumboldtDialog(run)
     run.check()
 
     const name = Persist.readPlayerName()
@@ -265,7 +265,7 @@ async function stepCompletedSummerDialog(run) {
 export function initializeQuest(config) {
     if (activeQuest) return activeQuest.task
     if (
-        Persist.readMrsSommerDialogResult()?.confirmed &&
+        Persist.readMrsHumboldtDialogResult()?.confirmed &&
         Persist.readStudentIdDelivered() !== false
     ) {
         return Promise.resolve()
@@ -308,17 +308,17 @@ async function runQuest(config, run) {
         }
         run.check()
 
-        const mrsSommerRoom = Utils.getMrsSommerRoom(Persist.readPlayerCourse())
+        const mrsHumboldtRoom = Utils.getMrsHumboldtRoom(Persist.readPlayerCourse())
 
-        const secondLine = `mit Frau Sommer sprechen (Raum ${mrsSommerRoom})`
+        const secondLine = `mit Frau Humboldt sprechen (Raum ${mrsHumboldtRoom})`
         questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
 
-        if (!Persist.readMrsSommerDialogResult()?.confirmed) {
-            await stepSpawnMrsSommer(config.mrsSommer[mrsSommerRoom], run)
+        if (!Persist.readMrsHumboldtDialogResult()?.confirmed) {
+            await stepSpawnMrsHumboldt(config.mrsHumboldt[mrsHumboldtRoom], run)
         }
         run.check()
         if (
-            !Persist.readMrsSommerDialogResult()?.confirmed ||
+            !Persist.readMrsHumboldtDialogResult()?.confirmed ||
             Persist.readStudentIdDelivered() === false
         ) {
             await stepCompletedSummerDialog(run)

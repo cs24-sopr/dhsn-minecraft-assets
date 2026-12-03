@@ -11,30 +11,30 @@ Das Spiel ist **Einzelspieler**. Quest-Fortschritt wird deshalb **einmal pro Wel
 Frühere Versionen speicherten pro Spieler (`dhsn:quest_library:<Spieler-ID>`). `takeOverPerPlayerValue(key)` übernimmt solche Werte beim ersten Lesen unter den neuen Schlüssel und löscht die alten. Schlägt das Schreiben fehl, versucht es der nächste Lesezugriff erneut. Werte, die zur Map gehören, aber nicht auf `_map_layout` enden, meldet eine Quest mit `keepOnCleanup(key)` an, damit `dhsn:map_cleanup` sie behält.
 
 ```js
-import { takeOverPerPlayerValue } from "../util/storage.js";
+import { takeOverPerPlayerValue } from '../util/storage.js'
 
-const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird übernommen, falls vorhanden
+const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird übernommen, falls vorhanden
 ```
 
 ## Was gespeichert wird
 
-| Art | Beispiele | Bei `dhsn:map_cleanup` |
-| --- | --- | --- |
-| Quest-Fortschritt | `dhsn:quest_library`, `dhsn:ects`, `dhsn:quest_schaltalgebra` | gelöscht |
-| Redstone-Block unter der Schaltalgebra-Lampe: Ort und ursprünglicher Block | `dhsn:schaltalgebra_lamp_power` | **bleibt** (gehört zur Map, per `keepOnCleanup`) |
-| Testaufbau der Schaltalgebra | `dhsn:schaltalgebra_test_layout`, `dhsn:schaltalgebra_test_substitute` | gelöscht |
-| Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (per Befehlsblock gesetzt) | **bleibt** |
-| Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
-| Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
-| Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
-| Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
-| Frau Sommer in Raum 113 | `dhsn:operation_freshman_mrs_sommer_113_map_layout` | **bleibt** |
-| Frau Sommer in Raum 114 | `dhsn:operation_freshman_mrs_sommer_114_map_layout` | **bleibt** |
-| Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken | `dhsn:operation_freshman_zones_map_layout` | **bleibt** |
-| Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_sommer_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht |
-| Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
-| Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
-| Einstellungen der fertigen Map | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`) | **bleibt** |
+| Art                                                                                                 | Beispiele                                                                                                                                                                                                                                         | Bei `dhsn:map_cleanup`                           |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Quest-Fortschritt                                                                                   | `dhsn:quest_library`, `dhsn:ects`, `dhsn:quest_schaltalgebra`                                                                                                                                                                                     | gelöscht                                         |
+| Redstone-Block unter der Schaltalgebra-Lampe: Ort und ursprünglicher Block                          | `dhsn:schaltalgebra_lamp_power`                                                                                                                                                                                                                   | **bleibt** (gehört zur Map, per `keepOnCleanup`) |
+| Testaufbau der Schaltalgebra                                                                        | `dhsn:schaltalgebra_test_layout`, `dhsn:schaltalgebra_test_substitute`                                                                                                                                                                            | gelöscht                                         |
+| Orte der Schaltalgebra in der fertigen Map                                                          | `dhsn:schaltalgebra_map_layout` (per Befehlsblock gesetzt)                                                                                                                                                                                        | **bleibt**                                       |
+| Fortschritt „Auf Wohnungssuche“                                                                     | `dhsn:quest_housing`                                                                                                                                                                                                                              | gelöscht                                         |
+| Testaufbau „Auf Wohnungssuche“                                                                      | `dhsn:housing_test_layout`                                                                                                                                                                                                                        | gelöscht                                         |
+| Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test)                  | `dhsn:housing_requirement_override`                                                                                                                                                                                                               | gelöscht                                         |
+| Orte von „Auf Wohnungssuche“ in der fertigen Map                                                    | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`)                                                                                                                                                         | **bleibt**                                       |
+| Frau Humboldt in Raum 113                                                                           | `dhsn:operation_freshman_mrs_humboldt_113_map_layout`                                                                                                                                                                                             | **bleibt**                                       |
+| Frau Humboldt in Raum 114                                                                           | `dhsn:operation_freshman_mrs_humboldt_114_map_layout`                                                                                                                                                                                             | **bleibt**                                       |
+| Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken                                | `dhsn:operation_freshman_zones_map_layout`                                                                                                                                                                                                        | **bleibt**                                       |
+| Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_humboldt_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht                                         |
+| Zustand der Map-Welt                                                                                | `dhsn:library_highscores`, `dhsn:shelf_contents:…`                                                                                                                                                                                                | gelöscht                                         |
+| Testaufbauten                                                                                       | `dhsn:library_test_area`, `dhsn:library_test_sign`                                                                                                                                                                                                | gelöscht                                         |
+| Einstellungen der fertigen Map                                                                      | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`)                                                                                                                                                         | **bleibt**                                       |
 
 Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte der fertigen Map setzt man am einfachsten mit einem Setup-Menü (Kompass „Quest-Setup“, siehe [setup-menu.md](setup-menu.md)).
 
@@ -44,9 +44,9 @@ Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte d
 
 ## Befehle
 
-| Befehl | Wirkung |
-| --- | --- |
-| `/scriptevent dhsn:progress` | Listet alles, was in dieser Welt gespeichert ist. Regal-Zähler werden nur gezählt. |
+| Befehl                                  | Wirkung                                                                                                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/scriptevent dhsn:progress`            | Listet alles, was in dieser Welt gespeichert ist. Regal-Zähler werden nur gezählt.                                                                                                                                      |
 | `/scriptevent dhsn:map_cleanup confirm` | Löscht **allen Fortschritt und alle Testdaten** dieser Welt. Nur die Map-Einstellungen (`…_map_layout` und per `keepOnCleanup` angemeldete Werte) bleiben. Ohne `confirm` passiert nichts, es kommt nur eine Erklärung. |
 
 ### Vor dem Ausliefern der Map

@@ -692,36 +692,36 @@ export async function walkTo(
 }
 
 /**
- * Reuses or spawns Frau Sommer, then applies the configured study office position and rotation.
- * @param {import('./persist.js').MrsSommerPlacement} placement Office placement from the active run's configuration.
- * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Sommer entity.
+ * Reuses or spawns Frau Humboldt, then applies the configured study office position and rotation.
+ * @param {import('./persist.js').MrsHumboldtPlacement} placement Office placement from the active run's configuration.
+ * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Humboldt entity.
  * @throws {Error} If querying, spawning, or configuring the entity fails.
  */
-export function spawnMrsSommer(placement) {
+export function spawnMrsHumboldt(placement) {
     const dimension = world.getDimension(placement.dimensionId)
 
-    const existingSommer = dimension.getEntities({
-        type: 'dhsn:studienorganisation',
+    const existingHumboldt = dimension.getEntities({
+        type: 'dhsn:frau_humboldt',
     })[0]
 
     const { position, rotation } = placement
 
-    const sommer =
-        existingSommer ??
-        dimension.spawnEntity('dhsn:studienorganisation', position)
+    const humboldt =
+        existingHumboldt ??
+        dimension.spawnEntity('dhsn:frau_humboldt', position)
 
-    sommer.nameTag = 'Frau Sommer'
-    sommer.teleport(position, { rotation })
+    humboldt.nameTag = 'Frau Humboldt'
+    humboldt.teleport(position, { rotation })
 
-    return sommer
+    return humboldt
 }
 
 /**
- * Selects Frau Sommer's study office room for the player's course.
+ * Selects Frau Humboldt's study office room for the player's course.
  * @param {import('./persist.js').PlayerCourse | undefined} playerCourse Selected course, if available.
  * @returns {'113' | '114'} Room 113 for Informatik and NIIA; room 114 for other or missing courses.
  */
-export function getMrsSommerRoom(playerCourse) {
+export function getMrsHumboldtRoom(playerCourse) {
     if (
         playerCourse === 'computer-science' ||
         playerCourse === 'sustainable-engineering'
