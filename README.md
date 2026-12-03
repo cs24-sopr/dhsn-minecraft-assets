@@ -38,8 +38,6 @@ If you want to create a Multiblock-Item with Dimensions bigger than 16x16x16 you
 
 Creating entities requires linking the 3D model, textures, animations, and gameplay logic together through specific JSON configuration files.
 
-**You can use the entitiy structure for the ventilator entity for reference **
-
 #### Step-by-Step Creation Guide
 
 1. **Create the Project in Blockbench:**
