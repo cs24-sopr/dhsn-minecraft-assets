@@ -8,7 +8,7 @@ import { LECTURER_TAG, resetHousing, setHousingTestLayout } from "../quests/hous
 // It builds, from the player towards the east (+X):
 // - seminar room 209 with a door in the west wall and a sign next to it,
 // - three desks with a pile of paper each (offers A, B, C) and a sign per desk,
-// - the lecturer Prof. Dr. Martina Thönert (dhsn:martina_thoenert with the tag of the quest) at the front.
+// - the lecturer Prof. Dr. Zaha Hadid (dhsn:zaha_hadid with the tag of the quest) at the front.
 // The layout is saved in the world (see setHousingTestLayout) and takes precedence over the setup menu and LAYOUT;
 // /scriptevent dhsn:quest_test_housing_clear removes it. The test layout skips the requirement "Operation
 // Erstsemester", so the quest can be tried in a new world.
@@ -19,8 +19,8 @@ import { LECTURER_TAG, resetHousing, setHousingTestLayout } from "../quests/hous
 
 const TEST_COMMAND = "dhsn:quest_test_housing";
 
-const LECTURER_ENTITY = "dhsn:martina_thoenert";
-const LECTURER_NAME = "Prof. Dr. Martina Thönert";
+const LECTURER_ENTITY = "dhsn:zaha_hadid";
+const LECTURER_NAME = "Prof. Dr. Zaha Hadid";
 
 const WALL = "minecraft:white_concrete";
 const FLOOR = "minecraft:oak_planks";
