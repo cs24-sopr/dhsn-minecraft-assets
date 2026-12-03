@@ -7,6 +7,7 @@ import {
     showIntroduction,
     showLucasHint,
     showMathTask,
+    showMissingStudentIdDialog,
 } from './dialog.js'
 import { QuestRun } from './run.js'
 import {
@@ -133,26 +134,24 @@ async function runQuest(run) {
     /** @type {Array<() => void>} Listener cleanup, including partial registration. */
     const cleanup = []
 
-    /** @returns {void} Creates or removes the runtime log from the saved checkpoint. */
+    /** @returns {void} Shows the runtime log only for accepted, unfinished quests. */
     function refreshQuestlog() {
         const progress = Persist.readIntroResult()
         const task = Persist.readTaskResult()
         const final = Persist.readFinalResult()
-        if (progress && !final?.completed && !entry) {
+        if (progress?.accepted && !final?.completed && !entry) {
             entry = questlog.createEntry({
                 title: 'Zahlenchaos im Hörsaal',
                 lines: ['Hilf Prof. Dr. Albert Brenner im Hörsaal (Raum 120).'],
             })
-        } else if ((!progress || final?.completed) && entry) {
+        } else if ((!progress?.accepted || final?.completed) && entry) {
             questlog.removeEntry(entry)
             entry = undefined
         }
         if (entry) {
             const objective = task?.solved
                 ? 'Aufgabe gelöst. Sprich mit Prof. Dr. Albert Brenner.'
-                : progress?.accepted
-                  ? 'Berechne die benötigten Sitzreihen für Professor Brenner (Raum 120).'
-                  : 'Hilf Prof. Dr. Albert Brenner im Hörsaal (Raum 120).'
+                : 'Berechne die benötigten Sitzreihen für Professor Brenner (Raum 120).'
             entry.lines = task?.hintUsed
                 ? [objective, 'Hinweis von Lucas genutzt.']
                 : [objective]
@@ -178,7 +177,11 @@ async function runQuest(run) {
                 return
             }
             if (!hasStudentId(player)) {
-                player.sendMessage('§eBring bitte deinen Studentenausweis mit.')
+                if (npc.typeId !== PROFESSOR_TYPE) return
+                talkingProfessorId = npc.id
+                await withProfessorFacingPlayer(player, npc, () =>
+                    showMissingStudentIdDialog(player, run)
+                )
                 return
             }
             if (npc.typeId === 'dhsn:ersti_coach') {
@@ -190,7 +193,7 @@ async function runQuest(run) {
             talkingProfessorId = npc.id
             await withProfessorFacingPlayer(player, npc, async () => {
                 run.check()
-                // Save the initial page before creating its questlog entry.
+                // Save the introduction page; the questlog stays hidden until acceptance.
                 if (!Persist.readIntroResult()) {
                     Persist.writeIntroResult({ page: 0, accepted: false })
                 }

@@ -5,6 +5,45 @@ import {
 } from '@minecraft/server-ui'
 import * as Persist from './persist.js'
 
+/**
+ *
+ * @param {string} text Text to highlight
+ * @returns {string}
+ */
+function highlight(text) {
+    return `§6${text}§r`
+}
+
+/**
+ * Explains the missing student ID without creating or changing quest progress.
+ * Cancellation closes the form; ordinary closure uses its built-in close control.
+ * @param {import('@minecraft/server').Player} player Player speaking to Brenner.
+ * @param {import('./run.js').QuestRun} run Active cancellation scope.
+ * @returns {Promise<void>} Resolves after the reminder is closed.
+ * @throws {Error} If cancelled, the player is unavailable, or the form fails.
+ */
+export async function showMissingStudentIdDialog(player, run) {
+    run.check()
+    if (!player.isValid) throw new Error('Player is no longer available.')
+    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+    form.divider()
+        .label(
+            `Halt, halt! Diese Quest ist leider noch nichts für dich. Dafür brauchst du erst deinen Studentenausweis! Also auf zur Studienorganisation in ${highlight('Raum 113/114')}`
+        )
+        .divider()
+
+    const stopWatching = run.onCancel(() => {
+        if (form.isShowing()) form.close()
+    })
+    try {
+        await form.show()
+        run.check()
+    } finally {
+        stopWatching()
+        if (form.isShowing()) form.close()
+    }
+}
+
 /** @type {string[]} Introduction followed by the farewell after declining. */
 const introPages = [
     'Guten Tag! Ein neues Gesicht an unserer Hochschule! Ich bin Prof. Dr. Albert Brenner. Bitte entschuldigen Sie das Durcheinander hier.',
@@ -62,7 +101,8 @@ export async function showIntroduction(player, run) {
             result === 'accepted' ||
             !player.isValid ||
             !form.isShowing()
-        ) return
+        )
+            return
         try {
             action()
         } catch (error) {
@@ -76,43 +116,47 @@ export async function showIntroduction(player, run) {
         .divider()
         .button(
             'Zurück',
-            () => act(() => {
-                if (page > 0 && page < 3) {
-                    page--
-                    updatePage()
-                }
-            }),
+            () =>
+                act(() => {
+                    if (page > 0 && page < 3) {
+                        page--
+                        updatePage()
+                    }
+                }),
             { disabled: previousDisabled }
         )
         .button(
             'Weiter',
-            () => act(() => {
-                if (page < 2) {
-                    page++
-                    updatePage()
-                }
-            }),
+            () =>
+                act(() => {
+                    if (page < 2) {
+                        page++
+                        updatePage()
+                    }
+                }),
             { visible: nextVisible }
         )
         .button(
             'Ich helfe Ihnen gerne.',
-            () => act(() => {
-                if (page !== 2) return
-                Persist.writeIntroResult({ page, accepted: true })
-                result = 'accepted'
-                form.close()
-            }),
+            () =>
+                act(() => {
+                    if (page !== 2) return
+                    Persist.writeIntroResult({ page, accepted: true })
+                    result = 'accepted'
+                    form.close()
+                }),
             { visible: choiceVisible }
         )
         .button(
-            'Vielleicht später. Im Moment traue ich mir das nicht zu.',
-            () => act(() => {
-                if (page !== 2) return
-                Persist.resetQuestProgress()
-                result = 'declined'
-                page = 3
-                updatePage()
-            }),
+            'Vielleicht später.',
+            () =>
+                act(() => {
+                    if (page !== 2) return
+                    Persist.resetQuestProgress()
+                    result = 'declined'
+                    page = 3
+                    updatePage()
+                }),
             { visible: choiceVisible }
         )
         .button('Auf Wiedersehen', () => act(() => form.close()), {
@@ -201,7 +245,8 @@ export async function showMathTask(player, run) {
      * @returns {void}
      */
     function act(action) {
-        if (run.cancelled || solved || !player.isValid || !form.isShowing()) return
+        if (run.cancelled || solved || !player.isValid || !form.isShowing())
+            return
         try {
             action()
         } catch (error) {
@@ -215,7 +260,9 @@ export async function showMathTask(player, run) {
         if (page !== 1) return
         const value = answer.getData().trim()
         if (!/^[0-9]+$/.test(value)) {
-            feedback.setData('Bitte geben Sie die Anzahl der Reihen als ganze Zahl ein.')
+            feedback.setData(
+                'Bitte geben Sie die Anzahl der Reihen als ganze Zahl ein.'
+            )
             return
         }
         if (Number(value) !== 8) {
@@ -245,17 +292,29 @@ export async function showMathTask(player, run) {
             { visible: inputVisible }
         )
         .divider()
-        .button('Zur Aufgabe', () => act(() => {
-            if (page !== 0) return
-            page = 1
-            updatePage()
-        }), { visible: explanationVisible })
-        .button('Erklärung noch einmal', () => act(() => {
-            if (page !== 1) return
-            page = 0
-            updatePage()
-        }), { visible: inputVisible })
-        .button('Antwort prüfen', () => act(submitAnswer), { visible: inputVisible })
+        .button(
+            'Zur Aufgabe',
+            () =>
+                act(() => {
+                    if (page !== 0) return
+                    page = 1
+                    updatePage()
+                }),
+            { visible: explanationVisible }
+        )
+        .button(
+            'Erklärung noch einmal',
+            () =>
+                act(() => {
+                    if (page !== 1) return
+                    page = 0
+                    updatePage()
+                }),
+            { visible: inputVisible }
+        )
+        .button('Antwort prüfen', () => act(submitAnswer), {
+            visible: inputVisible,
+        })
 
     const stopWatching = run.onCancel(() => {
         if (form.isShowing()) form.close()
@@ -302,7 +361,8 @@ export async function showLucasHint(player, run) {
 
     /** @returns {void} Saves hint usage only on an explicit request, then reveals it. */
     function revealHint() {
-        if (run.cancelled || revealed || !player.isValid || !form.isShowing()) return
+        if (run.cancelled || revealed || !player.isValid || !form.isShowing())
+            return
         try {
             const progress = Persist.readTaskResult()
             if (!Persist.readIntroResult()?.accepted || progress?.solved) {
@@ -326,7 +386,9 @@ export async function showLucasHint(player, run) {
     form.divider()
         .label(text)
         .divider()
-        .button('Hinweis ansehen (weniger ECTS)', revealHint, { visible: offerVisible })
+        .button('Hinweis ansehen (weniger ECTS)', revealHint, {
+            visible: offerVisible,
+        })
 
     const stopWatching = run.onCancel(() => {
         if (form.isShowing()) form.close()
@@ -361,7 +423,10 @@ const finalPages = [
 export async function showFinalDialog(player, run, rewardAmount) {
     run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
-    if (!Persist.readIntroResult()?.accepted || !Persist.readTaskResult()?.solved) {
+    if (
+        !Persist.readIntroResult()?.accepted ||
+        !Persist.readTaskResult()?.solved
+    ) {
         throw new Error('Die Aufgabe ist noch nicht gelöst.')
     }
     const saved = Persist.readFinalResult()
@@ -392,7 +457,8 @@ export async function showFinalDialog(player, run, rewardAmount) {
      * @returns {void}
      */
     function act(action) {
-        if (run.cancelled || confirmed || !player.isValid || !form.isShowing()) return
+        if (run.cancelled || confirmed || !player.isValid || !form.isShowing())
+            return
         try {
             action()
         } catch (error) {
@@ -405,21 +471,32 @@ export async function showFinalDialog(player, run, rewardAmount) {
         .label(text)
         .label(`Belohnung: ${rewardAmount} ECTS`, { visible: rewardVisible })
         .divider()
-        .button('Zurück', () => act(() => {
-            if (page === 0) return
-            page--
-            updatePage()
-        }), { disabled: previousDisabled })
-        .button(nextLabel, () => act(() => {
-            if (page < 2) {
-                page++
-                updatePage()
-                return
-            }
-            Persist.writeFinalResult({ page, confirmed: true, completed: false })
-            confirmed = true
-            form.close()
-        }))
+        .button(
+            'Zurück',
+            () =>
+                act(() => {
+                    if (page === 0) return
+                    page--
+                    updatePage()
+                }),
+            { disabled: previousDisabled }
+        )
+        .button(nextLabel, () =>
+            act(() => {
+                if (page < 2) {
+                    page++
+                    updatePage()
+                    return
+                }
+                Persist.writeFinalResult({
+                    page,
+                    confirmed: true,
+                    completed: false,
+                })
+                confirmed = true
+                form.close()
+            })
+        )
 
     const stopWatching = run.onCancel(() => {
         if (form.isShowing()) form.close()

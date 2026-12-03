@@ -32,12 +32,12 @@ Die deutschen Einleitungsseiten bilden Begrüßung, Überlastung des Professors 
 
 | Aktion | Ergebnis |
 | --- | --- |
-| NPC ohne Ausweis im Inventar ansprechen | Hinweis im Chat; kein Fortschritt und kein neuer Questlog-Eintrag. |
-| Berechtigte Interaktion | Professor dreht sich zum Spieler; seine Idle-Gesten pausieren während des Dialogs. |
+| Brenner ohne Ausweis im Inventar ansprechen | Alternativer Dialog verweist auf den Studentenausweis bei der Studienorganisation in Raum 113/114; kein Fortschritt und kein neuer Questlog-Eintrag. |
+| Berechtigte Interaktion | Professor dreht sich zum Spieler; seine Idle-Gesten pausieren während des Dialogs. Vor der Zusage bleibt der Questlog-Eintrag ausgeblendet, auch bei erneutem Ansprechen oder Reload. |
 | Zurück / Weiter | Einleitungs-, Aufgaben- beziehungsweise Abschlussseite wird sofort in der Welt gespeichert. |
 | Dialog schließen | Kein automatisches Wiederöffnen; die nächste Interaktion setzt die gespeicherte Seite fort. |
-| Hilfe ablehnen | Abschied anzeigen und Einleitungsstand löschen; nach Schließen des Abschieds verschwindet der Questlog-Eintrag. Nächste Interaktion beginnt von vorn. |
-| Hilfe zusagen | Zusage speichern; direkt zur Aufgabenerklärung übergehen. Bereits gespeicherte Zusagen aus Phase 1 können ohne Reset durch Ansprechen Brenners fortgesetzt werden. |
+| Hilfe ablehnen | Abschied anzeigen und Einleitungsstand löschen; kein Questlog-Eintrag. Nächste Interaktion beginnt von vorn. |
+| Hilfe zusagen | Zusage speichern, Questlog-Eintrag erstellen und direkt zur Aufgabenerklärung übergehen. Bereits gespeicherte Zusagen aus Phase 1 stellen den Eintrag beim Weltbeitritt oder Reload wieder her und können ohne Reset durch Ansprechen Brenners fortgesetzt werden. |
 | Leere oder nicht ganzzahlige Antwort | Eingabehinweis im selben Formular; Aufgabe bleibt sichtbar. |
 | Falsche ganze Zahl | Professor erinnert an die Reserveplätze; weitere Eingaben sind möglich. |
 | Richtige Antwort | `solved: true` speichern und unmittelbar Brenners Abschlussgespräch öffnen. Ein vorhandener gelöster Phase-2-Spielstand setzt hier ohne Reset fort. |
@@ -70,10 +70,10 @@ Die Bestätigung wird vor der Auszahlung gespeichert. Zahlenchaos verwendet unve
 
 Agentenseitig sind ausschließlich statische Prüfungen vorgesehen. Folgende Verhaltenstests führt der Nutzer aus:
 
-1. Raum betreten: kein Dialog. Brenner ohne Ausweis ansprechen: nur Hinweis im Chat, kein neuer Fortschritt. Mit Ausweis: Einleitung; der Ausweis bleibt erhalten.
+1. Raum betreten: kein Dialog. Brenner ohne Ausweis ansprechen: alternativer Dialog mit Verweis auf die Studienorganisation in Raum 113/114, kein neuer Fortschritt oder Questlog-Eintrag. Eingebauten Schließen-Knopf, erneute Interaktion und Wiederherstellung seiner Idle-Gesten prüfen. Mit Ausweis: Einleitung; der Ausweis bleibt erhalten.
 2. Einen Ausweis ohne gespeicherten Erstsemester-Abschluss im Inventar haben: Einleitung ist trotzdem verfügbar. Ein gespeicherter Abschluss ohne Ausweis im Inventar genügt dagegen nicht.
-3. Vorwärts und zurück blättern, schließen und erneut ansprechen: gespeicherte Seite wiederherstellen. Ablehnen und erneut ansprechen: von vorn beginnen, keine ECTS erhalten.
-4. Zusagen: Erklärung und danach Aufgabe öffnen sich. Welt erneut betreten und Brenner ansprechen: Zusage und Aufgabenseite bleiben erhalten, kein erneuter Einleitungsdialog.
+3. Vorwärts und zurück blättern, schließen und erneut ansprechen: gespeicherte Seite wiederherstellen, kein Questlog-Eintrag vor der Zusage, auch nach erneutem Weltbeitritt oder Reload. Ablehnen und erneut ansprechen: von vorn beginnen, kein Questlog-Eintrag und keine ECTS.
+4. Zusagen: Erst jetzt erscheint der Questlog-Eintrag; Erklärung und danach Aufgabe öffnen sich. Welt erneut betreten und Brenner ansprechen: Questlog-Eintrag, Zusage und Aufgabenseite bleiben erhalten, kein erneuter Einleitungsdialog.
 5. Wiederholt schnell interagieren: höchstens ein Dialog und ein Questlog-Eintrag. Nach Gesprächsende und nach erneutem Weltbeitritt Idle-Gesten kontrollieren.
 6. Während eines offenen Einleitungsschritts verlassen, Skripte neu laden oder bewusst über das Setup-Menü zurücksetzen: keine doppelten Listener und keine nachträglichen Fortschrittsänderungen durch alte Formulare.
 7. Mit zunächst ungeladenem Professor die Welt betreten, danach Raum 120 aufsuchen: Interaktion bleibt verfügbar, kein weiterer NPC wird erzeugt. Normalen Todes-Respawn ebenfalls auf doppelte Dialoge prüfen.
