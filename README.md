@@ -199,7 +199,7 @@ The NPC rename history and corresponding entity identifier changes are documente
 
 ## Scripts: ECTS
 
-Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Erstie, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).
+Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Ersti, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).
 
 ## Scripts: Saved data
 

@@ -1,5 +1,5 @@
 {
-    "format_version": "1.19.30",
+    "format_version": "1.20.80",
     "minecraft:entity": {
         "description": {
             "identifier": "dhsn:alan_turing",
@@ -54,6 +54,13 @@
                 "allow_name_tag_renaming": false
             },
             "minecraft:physics": {}
+        },
+        "events": {
+            "minecraft:entity_spawned": {
+                "queue_command": {
+                    "command": ["dialogue change @s dhsn_alan_turing_default"]
+                }
+            }
         }
     }
 }

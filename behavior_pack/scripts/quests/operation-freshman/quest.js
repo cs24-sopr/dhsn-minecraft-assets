@@ -308,7 +308,9 @@ async function runQuest(config, run) {
         }
         run.check()
 
-        const mrsHumboldtRoom = Utils.getMrsHumboldtRoom(Persist.readPlayerCourse())
+        const mrsHumboldtRoom = Utils.getMrsHumboldtRoom(
+            Persist.readPlayerCourse()
+        )
 
         const secondLine = `mit Frau Humboldt sprechen (Raum ${mrsHumboldtRoom})`
         questlogEntry.lines = [`§a${firstLine}§r`, secondLine]
