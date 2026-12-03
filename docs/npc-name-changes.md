@@ -19,4 +19,4 @@ The MacGyver rename has no matching NPC entity asset or reference in this reposi
 
 Entity identifiers are part of the add-on's asset API. Worlds containing NPCs spawned under the previous IDs may need those NPCs replaced or respawned to use the renamed assets.
 
-The operation-freshman dialogue progress property remains `dhsn:operation_freshman_mrs_sommer_dialog` intentionally, so existing saved dialogue progress is not lost.
+The operation-freshman dialogue progress property remains `dhsn:operation_freshman_mrs_humboldt_dialog` intentionally, so existing saved dialogue progress is not lost.
