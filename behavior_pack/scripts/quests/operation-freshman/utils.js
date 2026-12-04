@@ -728,9 +728,6 @@ export function getMrsSommerRoom(playerCourse) {
 /** @type {string} Existing coach entity type; every instance participates in this quest. */
 const LUCAS_TYPE = 'dhsn:ersti_coach'
 
-/** @type {string} Lucas of the quest "Das große Finale" (LUCAS_TAG in finale-quest.js); never removed here. */
-const FINALE_LUCAS_TAG = 'dhsn:finale_lucas'
-
 /**
  * Removes other loaded coaches after an entrance has been claimed.
  * The selected ID remains authoritative even if its entity is currently unloaded.
@@ -745,8 +742,7 @@ export function removeOtherLucases() {
         for (const lucas of world
             .getDimension(dimensionId)
             .getEntities({ type: LUCAS_TYPE })) {
-            if (lucas.id !== selectedId && !lucas.hasTag(FINALE_LUCAS_TAG))
-                lucas.remove()
+            if (lucas.id !== selectedId) lucas.remove()
         }
     }
 }
@@ -760,14 +756,10 @@ export function removeOtherLucases() {
  */
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
-    const coaches = player.dimension.getEntities({ type: LUCAS_TYPE })
+    const candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
     if (selectedId) {
-        return coaches.find((lucas) => lucas.id === selectedId)
+        return candidates.find((lucas) => lucas.id === selectedId)
     }
-    // The Lucas of "Das große Finale" (room 403) is never picked as the nearest one.
-    const candidates = coaches.filter(
-        (lucas) => !lucas.hasTag(FINALE_LUCAS_TAG)
-    )
 
     const origin = player.location
     /**
@@ -814,12 +806,7 @@ function onEntityLoad(event) {
 
     try {
         const selectedId = Persist.readSelectedLucasId()
-        if (
-            selectedId &&
-            entity.id !== selectedId &&
-            !entity.hasTag(FINALE_LUCAS_TAG)
-        )
-            entity.remove()
+        if (selectedId && entity.id !== selectedId) entity.remove()
     } catch (error) {
         console.error(`[Operation Erstsemester]: ${String(error)}`)
     }
