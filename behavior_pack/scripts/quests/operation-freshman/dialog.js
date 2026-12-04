@@ -95,7 +95,7 @@ const lucasDialogPages = [
         text: `So! Jetzt will ich dich aber nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes holst du deinen Studierendenausweis bei der Studienorganisation in ${highlight('Raum {{mrsHumboldtRoom}}')}.`,
     },
     {
-        text: 'Ach, und fast hätte ich es vergessen: Hier, ein Gebäudeplan für dich! Damit findest du dich hoffentlich leichter zurecht und entdeckst vielleicht sogar ein paar Orte, die ich dir noch gar nicht gezeigt habe.',
+        text: 'Ach, und fast hätte ich es vergessen: Auf jeder Etage findest du einen Gebäudeplan. Schau dort einfach nach, wenn du einen Raum suchst oder dich orientieren möchtest. Vielleicht entdeckst du dabei sogar ein paar Orte, die du dir noch genauer ansehen willst!',
     },
     {
         text: `Also dann, ${highlight('{{playerName}}')}: Ich wünsche dir einen fantastischen Studienstart an der DHSN! Bleib neugierig und hab ganz viel Spaß!`,
