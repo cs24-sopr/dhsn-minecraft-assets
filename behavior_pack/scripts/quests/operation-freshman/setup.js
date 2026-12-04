@@ -102,7 +102,10 @@ async function removeEntries(player) {
         const selected = response && snapshot[response.selection]
         if (!selected) return note
 
-        if (JSON.stringify(Persist.readEntryZones()) !== JSON.stringify(snapshot)) {
+        if (
+            JSON.stringify(Persist.readEntryZones()) !==
+            JSON.stringify(snapshot)
+        ) {
             note = 'Die Eingänge wurden geändert. Bitte erneut auswählen.'
             continue
         }
@@ -121,7 +124,7 @@ async function removeEntries(player) {
  */
 function clearSetup() {
     Persist.clearSetupConfig()
-    return 'Alle Eingänge und Positionen für Frau Sommer gelöscht.'
+    return 'Alle Eingänge und Positionen für Frau Humboldt gelöscht.'
 }
 
 /**
@@ -131,14 +134,14 @@ function clearSetup() {
  * @returns {string} Confirmation displayed above the refreshed form.
  * @throws {Error} If capturing the placement or writing world storage fails.
  */
-function setMrsSommer(player, room) {
+function setMrsHumboldt(player, room) {
     const position = player.location
-    Persist.writeMrsSommerConfig(room, {
+    Persist.writeMrsHumboldtConfig(room, {
         dimensionId: player.dimension.id,
         position,
         rotation: player.getRotation(),
     })
-    return `Frau Sommer, Raum ${room}: ${format(position)} gespeichert.`
+    return `Frau Humboldt, Raum ${room}: ${format(position)} gespeichert.`
 }
 
 /**
@@ -169,40 +172,48 @@ export function openSetupMenu(player) {
         title: 'Quest-Setup: Operation Erstsemester',
         render: () => {
             const entries = Persist.readEntryZones()
-            const sommer113 = Persist.readMrsSommerConfig(113)
-            const sommer114 = Persist.readMrsSommerConfig(114)
+            const humboldt113 = Persist.readMrsHumboldtConfig(113)
+            const humboldt114 = Persist.readMrsHumboldtConfig(114)
             return {
                 lines: [
                     'Einstellungen werden sofort gespeichert. „Quest starten / zurücksetzen“ übernimmt sie und setzt den Quest-Fortschritt zurück.',
-                    `Frau Sommer, Raum 113: ${sommer113 ? `${format(sommer113.position)} (${sommer113.dimensionId})` : 'nicht gesetzt'}`,
-                    `Frau Sommer, Raum 114: ${sommer114 ? `${format(sommer114.position)} (${sommer114.dimensionId})` : 'nicht gesetzt'}`,
+                    `Frau Humboldt, Raum 113: ${humboldt113 ? `${format(humboldt113.position)} (${humboldt113.dimensionId})` : 'nicht gesetzt'}`,
+                    `Frau Humboldt, Raum 114: ${humboldt114 ? `${format(humboldt114.position)} (${humboldt114.dimensionId})` : 'nicht gesetzt'}`,
                     `Eingänge: ${entries.length}`,
                     ...entries.map(describeEntry),
                     'Für jede Ecke: am Boden hinstellen, Menü öffnen und den passenden Knopf wählen. Höhe: 3 Blöcke bei gleicher Bodenhöhe.',
                 ],
                 entries: [
                     {
-                        text: `${mark(sommer113)}Frau Sommer: Raum 113 (Position und Blickrichtung)`,
-                        run: () => setMrsSommer(player, 113),
+                        text: `${mark(humboldt113)}Frau Humboldt: Raum 113 (Position und Blickrichtung)`,
+                        run: () => setMrsHumboldt(player, 113),
                     },
                     {
-                        text: `${mark(sommer114)}Frau Sommer: Raum 114 (Position und Blickrichtung)`,
-                        run: () => setMrsSommer(player, 114),
+                        text: `${mark(humboldt114)}Frau Humboldt: Raum 114 (Position und Blickrichtung)`,
+                        run: () => setMrsHumboldt(player, 114),
                     },
                     { text: 'Eingang hinzufügen', run: addEntry },
                     ...entries.flatMap((entry, index) => [
                         {
                             text: `${mark(entry.a)}Eingang ${index + 1}: Ecke 1 (am Boden)`,
-                            run: () => setEntryCorner(player, entries, index, 'a'),
+                            run: () =>
+                                setEntryCorner(player, entries, index, 'a'),
                         },
                         {
                             text: `${mark(entry.b)}Eingang ${index + 1}: Ecke 2 (gegenüber, am Boden)`,
-                            run: () => setEntryCorner(player, entries, index, 'b'),
+                            run: () =>
+                                setEntryCorner(player, entries, index, 'b'),
                         },
                     ]),
-                    { text: 'Eingänge entfernen', run: () => removeEntries(player) },
+                    {
+                        text: 'Eingänge entfernen',
+                        run: () => removeEntries(player),
+                    },
                     { text: 'Konfiguration löschen', run: clearSetup },
-                    { text: 'Quest starten / zurücksetzen', run: () => startQuest(player) },
+                    {
+                        text: 'Quest starten / zurücksetzen',
+                        run: () => startQuest(player),
+                    },
                     { text: 'Schließen', run: () => 'close' },
                 ],
             }
@@ -217,9 +228,12 @@ registerSetupMenu({
 })
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-    if (id !== SETUP_COMMAND || sourceEntity?.typeId !== 'minecraft:player') return
+    if (id !== SETUP_COMMAND || sourceEntity?.typeId !== 'minecraft:player')
+        return
 
-    const player = /** @type {import('@minecraft/server').Player} */ (sourceEntity)
+    const player = /** @type {import('@minecraft/server').Player} */ (
+        sourceEntity
+    )
     giveSetupCompass(player)
     player.sendMessage(
         '§eQuest-Setup: Das Menü öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet es erneut.'

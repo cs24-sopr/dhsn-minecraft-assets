@@ -15,14 +15,14 @@ let restarting = false
  * @throws {Error} If settings are missing, malformed, or reference invalid dimensions.
  */
 export function readQuestConfig() {
-    const sommer113 = Persist.readMrsSommerConfig(113)
-    const sommer114 = Persist.readMrsSommerConfig(114)
-    if (!sommer113 || !sommer114) {
+    const humboldt113 = Persist.readMrsHumboldtConfig(113)
+    const humboldt114 = Persist.readMrsHumboldtConfig(114)
+    if (!humboldt113 || !humboldt114) {
         throw new Error(
-            'Bitte die Positionen für Frau Sommer in Raum 113 und 114 setzen.'
+            'Bitte die Positionen für Frau Humboldt in Raum 113 und 114 setzen.'
         )
     }
-    if (sommer113.dimensionId !== sommer114.dimensionId) {
+    if (humboldt113.dimensionId !== humboldt114.dimensionId) {
         throw new Error(
             'Die Räume 113 und 114 müssen in derselben Dimension liegen.'
         )
@@ -30,7 +30,9 @@ export function readQuestConfig() {
     const zones = Persist.readEntryZones().map((entry, index) => {
         const bounds = boxOf(entry, { below: 0, above: 2 })
         if (!bounds || !entry.dimensionId) {
-            throw new Error(`Bitte beide Ecken für Eingang ${index + 1} setzen.`)
+            throw new Error(
+                `Bitte beide Ecken für Eingang ${index + 1} setzen.`
+            )
         }
         return { dimensionId: entry.dimensionId, ...bounds }
     })
@@ -38,13 +40,13 @@ export function readQuestConfig() {
         throw new Error('Bitte mindestens einen Eingang hinzufügen.')
     }
     const dimensionIds = new Set([
-        sommer113.dimensionId,
-        sommer114.dimensionId,
+        humboldt113.dimensionId,
+        humboldt114.dimensionId,
         ...zones.map((zone) => zone.dimensionId),
     ])
     for (const dimensionId of dimensionIds) world.getDimension(dimensionId)
 
-    return { mrsSommer: { 113: sommer113, 114: sommer114 }, zones }
+    return { mrsHumboldt: { 113: humboldt113, 114: humboldt114 }, zones }
 }
 
 /**
@@ -73,7 +75,8 @@ export function resumeConfiguredQuest(player) {
     void initializeQuest(config).catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)
-        if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
+        if (player.isValid)
+            player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
     })
 }
 
@@ -89,9 +92,9 @@ export function resumeConfiguredQuest(player) {
  */
 async function restartQuest(player, config) {
     if (restarting) throw new Error('Die Quest wird bereits neu gestartet.')
-    const dimensions = [...new Set(config.zones.map((zone) => zone.dimensionId))].map(
-        (dimensionId) => world.getDimension(dimensionId)
-    )
+    const dimensions = [
+        ...new Set(config.zones.map((zone) => zone.dimensionId)),
+    ].map((dimensionId) => world.getDimension(dimensionId))
     if (
         !dimensions.some(
             (dimension) =>
@@ -112,9 +115,11 @@ async function restartQuest(player, config) {
         Persist.resetQuestProgress()
         initializeLucasCleanup()
         void initializeQuest(config).catch((error) => {
-            const message = error instanceof Error ? error.message : String(error)
+            const message =
+                error instanceof Error ? error.message : String(error)
             console.error(`[Operation Erstsemester]: ${message}`)
-            if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
+            if (player.isValid)
+                player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
         })
         player.sendMessage(
             `§aOperation Erstsemester gestartet/zurückgesetzt (${config.zones.length} Eingänge). Betritt einen Eingang, um zu beginnen.`
