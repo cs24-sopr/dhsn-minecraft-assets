@@ -21,7 +21,7 @@ import { PROFESSOR_TAG, resetAwakening, setAwakeningTestLayout, startAwakening }
 const TEST_COMMAND = "dhsn:quest_test_awakening";
 
 // The professor of the test is a placeholder: any NPC entity works, it only needs the tag of the quest.
-const PROFESSOR_ENTITY = "dhsn:studienorganisation";
+const PROFESSOR_ENTITY = "dhsn:frau_humboldt";
 const PROFESSOR_NAME = "Chaotischer Professor";
 
 const WALL = "minecraft:stone_bricks";
