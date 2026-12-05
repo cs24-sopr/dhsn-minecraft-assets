@@ -12,8 +12,11 @@ const FINAL_PROPERTY = 'dhsn:number_chaos_final_dialog'
 /** @type {string} Lucas placement; preserved by quest reset and general map cleanup. */
 const LUCAS_CONFIG_PROPERTY = 'dhsn:number_chaos_lucas_map_layout'
 
+/** @type {string} Quest-owned Lucas identity, cleared with progress rather than map settings. */
+const LUCAS_ENTITY_PROPERTY = 'dhsn:number_chaos_lucas_entity'
+
 /**
- * Saved Lucas placement for later spawning, separate from quest progress.
+ * Saved Lucas placement, separate from quest progress and copied for each active run.
  * @typedef {object} LucasPlacement
  * @property {import('@minecraft/server').Vector3} position Exact spawn coordinates.
  * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
@@ -91,6 +94,33 @@ export function writeLucasConfig(placement) {
  */
 export function clearSetupConfig() {
     world.setDynamicProperty(LUCAS_CONFIG_PROPERTY, undefined)
+}
+
+/**
+ * Reads the quest-owned entity identity, including while its chunk is unloaded.
+ * @returns {string | undefined} Saved Lucas ID, if one has been spawned.
+ * @throws {Error} If world storage fails or the saved identity is malformed.
+ */
+export function readLucasId() {
+    const value = world.getDynamicProperty(LUCAS_ENTITY_PROPERTY)
+    if (value === undefined) return undefined
+    if (typeof value !== 'string' || value.length === 0) {
+        throw new Error('Ungültige gespeicherte Lucas-Identität für Zahlenchaos.')
+    }
+    return value
+}
+
+/**
+ * Records or clears the quest-owned Lucas without changing placement or dialogue progress.
+ * @param {string | undefined} entityId Spawned entity ID, or undefined after removal.
+ * @returns {void}
+ * @throws {Error} If the identity is invalid or writing world storage fails.
+ */
+export function writeLucasId(entityId) {
+    if (entityId !== undefined && (typeof entityId !== 'string' || entityId.length === 0)) {
+        throw new Error('Ungültige Lucas-Identität für Zahlenchaos.')
+    }
+    world.setDynamicProperty(LUCAS_ENTITY_PROPERTY, entityId)
 }
 
 /**
@@ -253,12 +283,14 @@ export function writeFinalResult(result) {
 }
 
 /**
- * Clears all quest phases, preserving Lucas's placement, NPCs, and already awarded ECTS.
+ * Clears quest phases and Lucas's identity, preserving placement and already awarded ECTS.
+ * The caller removes loaded quest-owned NPCs; unloaded ones are cleaned up on load.
  * The caller must stop and await the active run before a manual reset.
  * @returns {void}
  * @throws {Error} If writing world storage fails.
  */
 export function resetQuestProgress() {
+    writeLucasId(undefined)
     world.setDynamicProperty(FINAL_PROPERTY, undefined)
     world.setDynamicProperty(TASK_PROPERTY, undefined)
     world.setDynamicProperty(INTRO_PROPERTY, undefined)

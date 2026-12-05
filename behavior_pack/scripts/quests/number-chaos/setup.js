@@ -42,7 +42,7 @@ function describeProgress() {
 }
 
 /**
- * Saves the builder's exact position and facing direction for Lucas's later spawn.
+ * Saves the builder's exact position and facing direction for Lucas's spawn.
  * @param {import('@minecraft/server').Player} player Builder at the spawn position.
  * @returns {string} Confirmation displayed above the refreshed setup form.
  * @throws {Error} If capturing the placement or writing world storage fails.
@@ -69,7 +69,7 @@ function clearSetup() {
 
 /**
  * Opens quest controls and Lucas placement settings using the shared compass.
- * Placement changes save immediately; spawning does not yet consume these settings.
+ * Placement changes save immediately; active runs retain their starting snapshot.
  * Closing leaves quest progress unchanged. Invalid placement is displayed as unset.
  * @param {import('@minecraft/server').Player} player Builder opening the menu.
  * @returns {Promise<void>} Resolves after closing or disconnecting.
@@ -84,13 +84,13 @@ export function openSetupMenu(player) {
             return {
                 lines: [
                     'Professor Turing (dhsn:alan_turing) muss bereits in Raum 120 stehen.',
-                    'Für Hinweise wird weiterhin ein vorhandener Lucas (dhsn:ersti_coach) im Raum benötigt.',
+                    'Bei Annahme der Quest erscheint ein eigener Lucas am konfigurierten Spawnpunkt. Nach Abschluss verschwindet er.',
                     `Lucas-Spawnpunkt: ${lucas ? `${format(lucas.position)} (${lucas.dimensionId}); Blickrichtung: ${lucas.rotation.x} / ${lucas.rotation.y}` : 'nicht gesetzt'}`,
                     'Für Lucas am gewünschten Spawnpunkt hinstellen und in seine spätere Blickrichtung schauen. Die Einstellung wird sofort gespeichert.',
-                    'Der gespeicherte Spawnpunkt wird noch nicht verwendet. Das Menü erzeugt oder versetzt keine NPCs.',
+                    'Änderungen gelten nach „Quest starten / zurücksetzen“ oder erneutem Weltbeitritt. Konfiguration löschen lässt den laufenden Durchlauf bestehen.',
                     'Interaktion startet den Dialog. Für Professor Turing werden keine Positionen oder Eingänge gespeichert.',
                     describeProgress(),
-                    'Start/Reset löscht nur den Fortschritt dieser Quest. Lucas-Spawnpunkt und Voraussetzungen bleiben bestehen.',
+                    'Start/Reset benötigt eine gültige Lucas-Position, entfernt den Quest-Lucas und löscht den Fortschritt dieser Quest. Spawnpunkt und Ausweis bleiben bestehen.',
                     'Bereits vergebene ECTS bleiben erhalten. Nach Reset kann die Belohnung erneut verdient werden.',
                 ],
                 entries: [

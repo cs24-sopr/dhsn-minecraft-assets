@@ -12,8 +12,11 @@ import {
 import { QuestRun } from './run.js'
 import {
     hasStudentId,
+    isQuestLucas,
     PROFESSOR_TYPE,
+    removeQuestLucases,
     restoreProfessorIdle,
+    spawnQuestLucas,
     withProfessorFacingPlayer,
 } from './utils.js'
 
@@ -71,15 +74,19 @@ function finishConfirmedQuest(player, run) {
 /**
  * Routes Lucas to this quest only while its accepted task is active and unsolved.
  * @param {import('@minecraft/server').Player} player Interacting player.
+ * @param {import('@minecraft/server').Entity} npc Coach supplied by the interaction.
  * @returns {boolean} Whether the active Number Chaos run owns Lucas's interaction.
  * Storage failures are reported and leave other Lucas interactions available.
  */
-function canOfferLucasHint(player) {
+function canOfferLucasHint(player, npc) {
     if (!activeQuest || activeQuest.run.cancelled) return false
     try {
         return (
+            isQuestLucas(npc) &&
+            npc.id === Persist.readLucasId() &&
             hasStudentId(player) &&
             Persist.readIntroResult()?.accepted === true &&
+            !Persist.readFinalResult()?.completed &&
             !Persist.readTaskResult()?.solved
         )
     } catch (error) {
@@ -101,14 +108,15 @@ export async function stopQuest() {
 
 /**
  * Arms NPC interaction and reconstructs the questlog from world progress.
- * Repeated initialization shares the same run. No zones or NPC placement are needed.
+ * Repeated initialization shares the same run and its Lucas placement snapshot.
+ * @param {Persist.LucasPlacement} [placement] Saved configuration captured at join/reset.
  * @returns {Promise<void>} Remains pending until reset or disconnect cancels the run.
  * @throws {Error} If progress cannot be read or listeners cannot be registered.
  */
-export function initializeQuest() {
+export function initializeQuest(placement) {
     if (activeQuest) return activeQuest.task
     const run = new QuestRun()
-    const task = runQuest(run).finally(() => {
+    const task = runQuest(run, placement).finally(() => {
         if (activeQuest?.run === run) activeQuest = undefined
     })
     activeQuest = { run, task }
@@ -119,10 +127,11 @@ export function initializeQuest() {
  * Owns one listener set, at most one scheduled interaction, and one questlog entry.
  * Failures in individual attempts are reported and allow a later interaction retry.
  * @param {QuestRun} run Runtime cancellation scope.
+ * @param {Persist.LucasPlacement} [placement] Independent placement snapshot for this run.
  * @returns {Promise<void>} Resolves after cancellation and all attempt cleanup.
  * @throws {Error} If initialization or listener registration fails.
  */
-async function runQuest(run) {
+async function runQuest(run, placement) {
     /** @type {ReturnType<typeof questlog.createEntry> | undefined} */
     let entry
     /** @type {Promise<void> | undefined} Includes work queued with system.run. */
@@ -131,6 +140,58 @@ async function runQuest(run) {
     let talkingProfessorId
     /** @type {Array<() => void>} Listener cleanup, including partial registration. */
     const cleanup = []
+
+    /** @type {import('@minecraft/server').Entity | undefined} Reused or newly spawned quest coach. */
+    let lucas
+    /** @type {boolean} Whether inactive progress has already removed all loaded quest coaches. */
+    let lucasRemoved = false
+    /** @type {string | undefined} Last lifecycle error, to avoid repeating the same warning each second. */
+    let lucasError
+
+    /**
+     * Keeps one quest coach from acceptance until completion without blocking dialogue on chunks.
+     * Uses this run's placement; menu changes take effect after a later reset or join.
+     * @returns {void} Unloaded spawn positions are retried by the lifecycle interval.
+     * @throws {Error} If progress, placement, entity operations, or world storage fail.
+     */
+    function synchronizeLucas() {
+        run.check()
+        const accepted = Persist.readIntroResult()?.accepted
+        const completed = Persist.readFinalResult()?.completed
+        if (!accepted || completed) {
+            if (!lucasRemoved) {
+                removeQuestLucases()
+                Persist.writeLucasId(undefined)
+                lucas = undefined
+                lucasRemoved = true
+            }
+            return
+        }
+        lucasRemoved = false
+        if (!placement) {
+            throw new Error('Bitte die Position für Lucas setzen und die Welt erneut betreten.')
+        }
+        if (!lucas?.isValid) {
+            removeQuestLucases(Persist.readLucasId())
+            lucas = spawnQuestLucas(placement)
+        }
+    }
+
+    /**
+     * Reports lifecycle failures separately so completed rewards and questlog cleanup stay completed.
+     * @returns {void} Failed spawning/removal is retried while this run remains active.
+     */
+    function refreshLucas() {
+        if (run.cancelled) return
+        try {
+            synchronizeLucas()
+            lucasError = undefined
+        } catch (error) {
+            const message = String(error)
+            if (message !== lucasError) console.warn(`[Zahlenchaos Lucas]: ${message}`)
+            lucasError = message
+        }
+    }
 
     /** @returns {void} Shows the runtime log only for accepted, unfinished quests. */
     function refreshQuestlog() {
@@ -182,15 +243,23 @@ async function runQuest(run) {
                 )
                 return
             }
-            if (npc.typeId === 'dhsn:ersti_coach') {
-                if (canOfferLucasHint(player)) await showLucasHint(player, run)
+            if (isQuestLucas(npc)) {
+                if (canOfferLucasHint(player, npc)) await showLucasHint(player, run)
                 run.check()
                 refreshQuestlog()
                 return
             }
+            if (npc.typeId !== PROFESSOR_TYPE) return
             talkingProfessorId = npc.id
             await withProfessorFacingPlayer(player, npc, async () => {
                 run.check()
+                if (!Persist.readIntroResult()?.accepted) {
+                    if (!placement) {
+                        player.sendMessage('§cBitte zuerst Lucas im Quest-Setup konfigurieren und die Quest zurücksetzen oder die Welt erneut betreten.')
+                        return
+                    }
+                    world.getDimension(placement.dimensionId)
+                }
                 // Save the introduction page; the questlog stays hidden until acceptance.
                 if (!Persist.readIntroResult()) {
                     Persist.writeIntroResult({ page: 0, accepted: false })
@@ -203,6 +272,7 @@ async function runQuest(run) {
                 }
                 run.check()
                 refreshQuestlog()
+                refreshLucas()
                 if (
                     Persist.readIntroResult()?.accepted &&
                     !Persist.readTaskResult()?.solved
@@ -216,6 +286,7 @@ async function runQuest(run) {
                     await showFinalDialog(player, run, readRewardAmount())
                     run.check()
                     finishConfirmedQuest(player, run)
+                    refreshLucas()
                 }
             })
             run.check()
@@ -233,17 +304,16 @@ async function runQuest(run) {
     }
 
     /**
-     * Routes existing Turing/Lucas NPCs and claims one shared attempt lock.
+     * Routes Turing and only the quest-owned Lucas, claiming one shared attempt lock.
      * @param {import('@minecraft/server').PlayerInteractWithEntityBeforeEvent} event Interaction.
      * @returns {void}
      */
     function onNpcInteraction(event) {
         if (event.cancel || run.cancelled) return
         if (event.target.typeId !== PROFESSOR_TYPE) {
-            if (
-                event.target.typeId !== 'dhsn:ersti_coach' ||
-                !canOfferLucasHint(event.player)
-            ) return
+            if (!isQuestLucas(event.target)) return
+            event.cancel = true
+            if (!canOfferLucasHint(event.player, event.target)) return
         }
         event.cancel = true
         if (run.cancelled || attempt) return
@@ -259,16 +329,25 @@ async function runQuest(run) {
     }
 
     /**
-     * Clears a visual flag saved during a former session when an NPC loads later.
+     * Removes stale quest coaches on chunk load and restores the professor's visual state.
      * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
      * @returns {void}
      */
     function onEntityLoad({ entity }) {
+        if (run.cancelled) return
         if (entity.id === talkingProfessorId) return
         try {
+            if (isQuestLucas(entity)) {
+                if (
+                    !Persist.readIntroResult()?.accepted ||
+                    Persist.readFinalResult()?.completed ||
+                    entity.id !== Persist.readLucasId()
+                ) entity.remove()
+                return
+            }
             restoreProfessorIdle(entity)
         } catch (error) {
-            console.warn(`[Zahlenchaos idle cleanup]: ${String(error)}`)
+            console.warn(`[Zahlenchaos NPC cleanup]: ${String(error)}`)
         }
     }
 
@@ -283,6 +362,9 @@ async function runQuest(run) {
         }
         world.afterEvents.entityLoad.subscribe(onEntityLoad)
         cleanup.push(() => world.afterEvents.entityLoad.unsubscribe(onEntityLoad))
+        refreshLucas()
+        const lucasInterval = system.runInterval(refreshLucas, 20)
+        cleanup.push(() => system.clearRun(lucasInterval))
         // Already loaded NPCs do not emit another load event after script reload.
         for (const dimensionId of ['overworld', 'nether', 'the_end']) {
             const professors = world.getDimension(dimensionId).getEntities({
