@@ -46,10 +46,10 @@ export async function showMissingStudentIdDialog(player, run) {
 
 /** @type {string[]} Introduction followed by the farewell after declining. */
 const introPages = [
-    'Guten Tag! Ein neues Gesicht an unserer Hochschule! Ich bin Prof. Dr. Alan Turing. Bitte entschuldigen Sie das Durcheinander hier.',
-    'Ich arbeite gerade an einer kleinen Rechnung. Eigentlich ist sie ganz einfach, doch bei all den anderen Aufgaben verliere ich heute den Überblick.',
-    'Könnten Sie mich bei dieser Berechnung unterstützen?',
-    'Das verstehe ich. Dann kümmere ich mich vorerst selbst darum. Falls Sie später doch helfen möchten, sprechen Sie mich einfach wieder an. Auf Wiedersehen!',
+    'Oh! Guten Tag! Sie müssen zum neuen Erstsemester gehören, richtig? Ich heiße Prof. Dr. Alan Turing.\nEntschuldigen Sie, normalerweise empfange ich unsere Studierenden etwas weniger chaotisch.',
+    'Wissen Sie, ich stecke gerade mitten in einer kleinen Berechnung und habe aber gerade so viel weiteres um die Ohren, dass ich diese simple mathematische Aufgabe einfach nicht gelöst bekomme.',
+    'Also könnte ich tatsächlich etwas Unterstützung gebrauchen. Wären Sie so nett, mir dabei zur Hand zu gehen?',
+    'Schade, aber in Ordnung. Es ist ja auch eigentlich mein persönliches Problem und nicht Ihres. Ich freue mich trotzdem auf ein erneutes Wiedersehen und hoffe, dass Sie Ihre Meinung bezüglich der Hilfe noch ändern. Einen schönen Tag noch.',
 ]
 
 /**
@@ -180,7 +180,7 @@ export async function showIntroduction(player, run) {
 
 /** @type {string} Problem remains visible beside the phase 2 answer field. */
 const mathProblem =
-    'Für die nächste Vorlesung benötigen 90 Studierende einen Sitzplatz. Zusätzlich sind 6 Reserveplätze vorgesehen. In jede Sitzreihe passen 12 Personen. Wie viele Sitzreihen werden mindestens benötigt?'
+    'Jede Sitzreihe bietet Platz für 12 Personen.\nZusätzlich möchte ich 6 Reserveplätze einplanen.\nInsgesamt rechne ich mit 90 Studierenden.\nKönnten Sie mir ausrechnen, wie viele Sitzreihen ich mindestens benötige?'
 
 /**
  * Explains the problem and accepts whole-number answers in one updating form.
@@ -231,7 +231,7 @@ export async function showMathTask(player, run) {
     function updatePage() {
         text.setData(
             page === 0
-                ? 'Danke für Ihre Unterstützung! Für meine nächste Vorlesung erwarte ich eine größere Gruppe. Ich muss die nötige Anzahl an Sitzreihen vorbereiten, komme heute aber bei meiner Rechnung nicht weiter.'
+                ? 'Das ist die richtige Einstellung! Es geht auch wirklich um eine recht einfache Angelegenheit.\nFür meine nächste Vorlesung erwarte ich eine größere Gruppe Studierender.\nDer Hörsaal verfügt allerdings nur über eine begrenzte Anzahl an Sitzreihen. Meine Aufgabe ist es also herausfinden, wie viele Reihen ich vorbereiten muss.'
                 : mathProblem
         )
         inputVisible.setData(page === 1)
@@ -267,7 +267,7 @@ export async function showMathTask(player, run) {
         }
         if (Number(value) !== 8) {
             feedback.setData(
-                'Das passt noch nicht. Berücksichtigen Sie auch die sechs Reserveplätze und versuchen Sie es erneut.'
+                'Hmm, das scheint noch nicht ganz zu stimmen. Denken Sie daran, dass wir zunächst die sechs zusätzlichen Reserveplätze berücksichtigen müssen. Versuchen Sie es ruhig noch einmal. Niemand erwartet, dass Sie hier direkt eine Eins schreiben.'
             )
             return
         }
@@ -333,8 +333,8 @@ export async function showMathTask(player, run) {
 /**
  * Offers Lucas's separate hint dialogue only during the accepted, unsolved task.
  * Opening or closing the offer does not consume the hint. Explicitly requesting
- * it saves hintUsed before revealing it, so reloads cannot restore the full reward.
- * A previously requested hint can be viewed again without another penalty.
+ * it saves hintUsed before revealing it. A previously requested hint can be viewed again.
+ * Hint usage does not change the quest reward.
  * @param {import('@minecraft/server').Player} player Player interacting with Lucas.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
  * @returns {Promise<void>} Resolves after the offer or hint is closed.
@@ -350,11 +350,11 @@ export async function showLucasHint(player, run) {
     /** @type {unknown} Callback failure forwarded after closing. */
     let failure
     const hintText =
-        'Zähle zuerst alle benötigten Plätze zusammen: die 90 für die Studierenden und die 6 als Reserve. Überlege dann, wie du diese Plätze auf Reihen mit jeweils 12 Sitzen verteilst. Gesucht ist die Anzahl der Reihen, nicht die Anzahl der Plätze.'
+        'Aus der Aufgabenstellung ergibt sich, dass die Anzahl an Reihen gesucht sind. Es ist bekannt, dass 90 Sitzplätze benötigt werden und noch 6 weitere. Bei der Anzahl der Reihen ist zu bedenken, dass jede Reihe 12 Sitzplätze hat. Also bekommen in einer Reihe 12 Studierende einen Sitzplatz.'
     const text = new ObservableString(
         revealed
             ? hintText
-            : 'Du rechnest an Professor Turings Aufgabe? Ich kann dir einen Tipp geben. Wenn du meine Hilfe nutzt, erhältst du für diese Quest weniger ECTS. Möchtest du den Hinweis trotzdem sehen?'
+            : 'Hilfestellung von Lucas:'
     )
     const offerVisible = new ObservableBoolean(!revealed)
     const form = new CustomForm(player, 'Lucas (mit c)')
@@ -386,7 +386,7 @@ export async function showLucasHint(player, run) {
     form.divider()
         .label(text)
         .divider()
-        .button('Hinweis ansehen (weniger ECTS)', revealHint, {
+        .button('Hinweis ansehen', revealHint, {
             visible: offerVisible,
         })
 
@@ -405,9 +405,9 @@ export async function showLucasHint(player, run) {
 
 /** @type {string[]} Turing's final conversation after a correct submission. */
 const finalPages = [
-    'Genau, acht Reihen! Sie haben mir sehr geholfen. Schön zu sehen, wie gut sich unsere neuen Studierenden schon zurechtfinden. Vielen Dank!',
-    'Solche Rechnungen tauchen im Hochschulalltag immer wieder auf. Behalten Sie diesen Blick für praktische Mathematik auch für Ihr weiteres Studium bei.',
-    'Damit sind wir hier fertig. Ich wünsche Ihnen viel Freude bei Ihren weiteren Entdeckungen auf dem Campus!',
+    'Acht Sitzreihen? Na, das ging ja schneller als gedacht! Vielen Dank für Ihre Hilfe. Ich wusste doch, dass unsere neuen Erstsemester etwas auf dem Kasten haben.',
+    'Und sehen Sie: Mathematik begegnet einem selbst bei ganz alltäglichen Dingen an der Universität.',
+    'Merken Sie sich das ruhig. Im Laufe Ihres Studiums werden Ihnen solche Berechnungen sicherlich noch häufiger begegnen.',
 ]
 
 /**
@@ -416,7 +416,7 @@ const finalPages = [
  * Cancellation closes the form and prevents stale progress writes after reset.
  * @param {import('@minecraft/server').Player} player Player speaking to Turing.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
- * @param {number} rewardAmount ECTS selected from the durable hint checkpoint.
+ * @param {number} rewardAmount Fixed ECTS reward for solving the task.
  * @returns {Promise<void>} Resolves after closing or explicitly confirming the final page.
  * @throws {Error} If cancelled, prerequisites are inconsistent, or storage/forms fail.
  */

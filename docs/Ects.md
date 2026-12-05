@@ -93,7 +93,7 @@ Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte le
 | Aushilfe in der Bibliothek            | `project#91`  | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`)                                                                | angebunden; die Challenge danach gibt keine ECTS |
 | Schaltalgebra                         | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`)                                                         | angebunden, einmalig beim Lösen des Rätsels      |
 | Auf Wohnungssuche                     | `#124`        | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`)                           | angebunden, einmalig beim Lösen                  |
-| Zahlenchaos im Hörsaal                | `#94`         | 2 ohne Hinweis, 1 mit Lucas-Hinweis (vorläufig, `ECTS_WITHOUT_HINT` / `ECTS_WITH_HINT` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
+| Zahlenchaos im Hörsaal                | `#94`         | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
 | …                                     |               |                                                                                                                    |                                                  |
 | **Summe (jeweils höchste Belohnung)** |               | **22 / 180**                                                                                                       |                                                  |
 

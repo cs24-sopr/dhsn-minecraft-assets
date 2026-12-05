@@ -23,20 +23,18 @@ import {
 /** @type {{ run: QuestRun, task: Promise<void> } | undefined} Single active world run. */
 let activeQuest
 
-/** @type {number} Provisional reward chosen by the user for solving without Lucas. */
-const ECTS_WITHOUT_HINT = 2
-/** @type {number} Provisional reward chosen by the user after using Lucas's hint. */
-const ECTS_WITH_HINT = 1
+/** @type {number} Provisional quest reward, independent of Lucas's hint. */
+const ECTS_REWARD = 2
 
 /**
- * Selects the earned reward from the saved solution/hint checkpoint.
+ * Reads the fixed quest reward after validating the saved solution checkpoint.
  * @returns {number} Provisional ECTS reward, before the shared total cap.
  * @throws {Error} If the task is not solved or storage fails.
  */
 function readRewardAmount() {
     const task = Persist.readTaskResult()
     if (!task?.solved) throw new Error('Die Aufgabe ist noch nicht gelöst.')
-    return task.hintUsed ? ECTS_WITH_HINT : ECTS_WITHOUT_HINT
+    return ECTS_REWARD
 }
 
 /**

@@ -1,6 +1,6 @@
 # Zahlenchaos im Hörsaal einrichten
 
-Phase 1 umfasst Begrüßung, Problembeschreibung und die Entscheidung, Professor Turing zu helfen. Phase 2 erklärt die Matheaufgabe und prüft die Antwort; Lucas bietet im eigenen Dialog einen Hinweis. In Phase 3 bedankt sich Turing und vergibt nach Bestätigung des Abschlussgesprächs vorläufig **2 ECTS ohne Hinweis oder 1 ECTS mit Hinweis**. Die Quest startet ausschließlich durch Interaktion mit dem vorhandenen Professor, nicht durch Betreten eines Bereichs. Phase 0 (Gemurmel) ist weiterhin nicht implementiert.
+Phase 1 umfasst Begrüßung, Problembeschreibung und die Entscheidung, Professor Turing zu helfen. Phase 2 erklärt die Matheaufgabe und prüft die Antwort; Lucas bietet im eigenen Dialog einen Hinweis. In Phase 3 bedankt sich Turing und vergibt nach Bestätigung des Abschlussgesprächs vorläufig **2 ECTS**. Die Quest startet ausschließlich durch Interaktion mit dem vorhandenen Professor, nicht durch Betreten eines Bereichs. Phase 0 (Gemurmel) ist weiterhin nicht implementiert.
 
 ## Vorbereitung und Start
 
@@ -32,7 +32,7 @@ Lucas trägt das Entity-Tag `dhsn:number_chaos_lucas`. Seine Entity-ID liegt ein
 
 ## Dialog und Speicherung
 
-Die deutschen Einleitungsseiten bilden Begrüßung, Überlastung des Professors und Hilfsangebot ab. Die Formulierungen sind für die Formularseiten angepasst.
+Die gesprochenen Texte der Phasen 1–3 einschließlich Ablehnung, Fehlermeldung und Lucas-Hinweis entsprechen dem Wortlaut der Quest-Spezifikation und sind auf Formularseiten verteilt. Der Professor heißt weiterhin Alan Turing. Die vorhandenen Knopftexte und ergänzenden Bedienhinweise bleiben erhalten; Lucas' Knopf heißt „Hinweis ansehen“.
 
 | Aktion | Ergebnis |
 | --- | --- |
@@ -56,9 +56,9 @@ Gespeichert werden `dhsn:number_chaos_intro_dialog` mit `{ page, accepted }`, `d
 
 Nach der kurzen Erklärung zeigt Turing die Aufgabe gleichzeitig mit dem Eingabefeld: **90 Studierende, 6 Reserveplätze, 12 Plätze pro Sitzreihe**. Die richtige Anzahl ist **8**. Führende Nullen und Leerzeichen um eine ganze Zahl sind erlaubt; Dezimalzahlen, Vorzeichen, Ausdrücke wie `96/12`, Text wie `8 Reihen` und leere Eingaben werden abgewiesen. Nicht abgesendete Eingaben bleiben nur während desselben Formularversuchs erhalten und werden nach Schließen oder Reload neu eingegeben.
 
-Wer Hilfe möchte, schließt Turings Dialog und spricht Lucas an. Während die Aufgabe angenommen und ungelöst ist und der Ausweis im Inventar liegt, öffnet sich dessen eigener Dialog mit dem Hinweis auf die spätere geringere ECTS-Belohnung. **Nur „Hinweis ansehen (weniger ECTS)“ setzt die Hinweisnutzung und zeigt die Hilfestellung.** Bloßes Ansprechen oder Schließen des Angebots setzt sie nicht. Lucas erklärt, dass zunächst alle Plätze zusammengezählt und dann auf Reihen mit je zwölf Sitzen verteilt werden müssen. Die fertige Antwort wird nicht genannt.
+Wer Hilfe möchte, schließt Turings Dialog und spricht Lucas an. Während die Aufgabe angenommen und ungelöst ist und der Ausweis im Inventar liegt, öffnet sich dessen eigener Dialog. **Nur „Hinweis ansehen“ setzt die Hinweisnutzung und zeigt die Hilfestellung.** Bloßes Ansprechen oder Schließen des Angebots setzt sie nicht. Lucas wiederholt die gesuchte Reihenzahl sowie die Angaben zu 90 Sitzplätzen, 6 weiteren Plätzen und 12 Sitzen pro Reihe. Die fertige Antwort wird nicht genannt.
 
-Bereits angeforderte Hinweise können erneut gelesen werden. `hintUsed` bleibt nach Schließen, falschen Antworten, erneutem Ansprechen und Reload erhalten. Zurück bei Turing wird die Aufgabenseite fortgesetzt. Nach richtiger Lösung ist der Hinweisdialog nicht mehr verfügbar. Die vorläufige Belohnung beträgt 2 ECTS ohne und 1 ECTS mit genutztem Hinweis.
+Bereits angeforderte Hinweise können erneut gelesen werden. `hintUsed` bleibt nach Schließen, falschen Antworten, erneutem Ansprechen und Reload erhalten und dient der Anzeige des Hinweisstatus. Zurück bei Turing wird die Aufgabenseite fortgesetzt. Nach richtiger Lösung ist der Hinweisdialog nicht mehr verfügbar. Die vorläufige Belohnung beträgt immer 2 ECTS.
 
 Beide NPCs teilen eine Laufzeitsperre gegen parallele Zahlenchaos-Formulare. Der Hinweisdialog wird ausschließlich von Zahlenchaos gesteuert. Im vorgesehenen Questablauf ist der Erstsemester-Lucas-Listener bereits vor der Ausgabe des Studentenausweises entfernt; eine questübergreifende Routing-Abfrage ist nicht nötig.
 
@@ -88,7 +88,7 @@ Für die Lucas-Konfiguration und den Lebenszyklus: Position mit Blickrichtung se
 10. Turings Dialog schließen, Lucas ansprechen und das Angebot schließen: Hinweisflag bleibt aus. Erneut ansprechen und Hinweis ausdrücklich ansehen: Flag bleibt bei weiteren Versuchen und Reload an; keine Zahl 8 im Hinweisdialog.
 11. Nach regulärem Abschluss von Operation Erstsemester den Lucas-Hinweis während der angenommenen, ungelösten Zahlenchaos-Aufgabe prüfen. Vor Annahme und nach richtiger Lösung darf er nicht als Zahlenchaos-Dialog angeboten werden.
 12. Während Aufgaben-, Hinweis- oder Abschlussdialog die Welt verlassen beziehungsweise über das Menü zurücksetzen: alte Formulare bleiben geschlossen, Seiten-/Hinweis-/Lösungs-/Abschlussstand passen zur Wiederaufnahme oder zum Reset. Bereits gelöste Aufgaben nach Reload nicht erneut abfragen.
-13. Abschlussgespräch auf jeder Seite schließen und erneut öffnen: gespeicherte Seite, keine vorzeitigen ECTS. Letzte Seite bestätigen: ohne Hinweis +2, mit Hinweis +1 (jeweils unterhalb des Gesamtlimits), Questlog-Eintrag verschwindet.
+13. Abschlussgespräch auf jeder Seite schließen und erneut öffnen: gespeicherte Seite, keine vorzeitigen ECTS. Letzte Seite bestätigen: immer +2 ECTS (unterhalb des Gesamtlimits), Questlog-Eintrag verschwindet. Sowohl einen Durchlauf mit als auch ohne Lucas-Hinweis prüfen.
 14. Nach Abschluss wiederholt interagieren und Welt/Skripte neu laden: Quest bleibt abgeschlossen, nur kurze Bestätigung, keine weiteren ECTS. Einen zuvor gelösten Phase-2-Spielstand ebenfalls ohne Reset abschließen.
 15. Am ECTS-Limit von 179 beziehungsweise 180 abschließen: Begrenzung auf 180 und trotzdem endgültiger Abschluss. ECTS und Abschlussflag mit den Inspektionsbefehlen vergleichen.
 16. Eine ausstehende bestätigte Übergabe im eigenen Testaufbau prüfen: nach fehlgeschlagener Gutschrift beim nächsten Beitritt oder Ansprechen erneut versuchen; ein bereits gespeicherter Gesamtabschluss verhindert weitere Vergaben. Agentenseitig werden keine Fehler injiziert oder Verhaltenstests ausgeführt.
