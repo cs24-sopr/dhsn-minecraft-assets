@@ -11,9 +11,9 @@ Das Spiel ist **Einzelspieler**. Quest-Fortschritt wird deshalb **einmal pro Wel
 Frühere Versionen speicherten pro Spieler (`dhsn:quest_library:<Spieler-ID>`). `takeOverPerPlayerValue(key)` übernimmt solche Werte beim ersten Lesen unter den neuen Schlüssel und löscht die alten. Schlägt das Schreiben fehl, versucht es der nächste Lesezugriff erneut. Werte, die zur Map gehören, aber nicht auf `_map_layout` enden, meldet eine Quest mit `keepOnCleanup(key)` an, damit `dhsn:map_cleanup` sie behält.
 
 ```js
-import { takeOverPerPlayerValue } from "../util/storage.js";
+import { takeOverPerPlayerValue } from '../util/storage.js'
 
-const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird übernommen, falls vorhanden
+const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird übernommen, falls vorhanden
 ```
 
 ## Was gespeichert wird
@@ -31,10 +31,10 @@ const raw = takeOverPerPlayerValue("dhsn:quest_meine_quest"); // alter Wert wird
 | Fortschritt „Gefahr aus dem Netz“ (Aufgabe, Fehler, Hinweise, gelesene Mail/Zettel) | `dhsn:quest_net_threat` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Gefahr aus dem Netz“ übersprungen (Test) | `dhsn:net_threat_requirement_override` | gelöscht |
 | Orte von „Gefahr aus dem Netz“ in der fertigen Map | `dhsn:net_threat_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:net_threat_setup`) | **bleibt** |
-| Frau Sommer in Raum 113 | `dhsn:operation_freshman_mrs_sommer_113_map_layout` | **bleibt** |
-| Frau Sommer in Raum 114 | `dhsn:operation_freshman_mrs_sommer_114_map_layout` | **bleibt** |
+| Frau Humboldt in Raum 113 | `dhsn:operation_freshman_mrs_humboldt_113_map_layout` | **bleibt** |
+| Frau Humboldt in Raum 114 | `dhsn:operation_freshman_mrs_humboldt_114_map_layout` | **bleibt** |
 | Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken | `dhsn:operation_freshman_zones_map_layout` | **bleibt** |
-| Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_sommer_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht |
+| Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_humboldt_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht |
 | Zustand der Map-Welt | `dhsn:library_highscores`, `dhsn:shelf_contents:…` | gelöscht |
 | Testaufbauten | `dhsn:library_test_area`, `dhsn:library_test_sign` | gelöscht |
 | Einstellungen der fertigen Map | `dhsn:library_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:library_setup`) | **bleibt** |
@@ -47,9 +47,9 @@ Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte d
 
 ## Befehle
 
-| Befehl | Wirkung |
-| --- | --- |
-| `/scriptevent dhsn:progress` | Listet alles, was in dieser Welt gespeichert ist. Regal-Zähler werden nur gezählt. |
+| Befehl                                  | Wirkung                                                                                                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/scriptevent dhsn:progress`            | Listet alles, was in dieser Welt gespeichert ist. Regal-Zähler werden nur gezählt.                                                                                                                                      |
 | `/scriptevent dhsn:map_cleanup confirm` | Löscht **allen Fortschritt und alle Testdaten** dieser Welt. Nur die Map-Einstellungen (`…_map_layout` und per `keepOnCleanup` angemeldete Werte) bleiben. Ohne `confirm` passiert nichts, es kommt nur eine Erklärung. |
 
 ### Vor dem Ausliefern der Map

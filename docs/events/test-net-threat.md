@@ -26,7 +26,7 @@ Der Testaufbau **baut nur die Räume**. Wo Lovelace steht, wo Mail, Zettel, Moni
 | Was | Wo (relativ zur Startposition) | Details |
 | --- | --- | --- |
 | Raum 103 | x 0 bis 11 | Tür nach Westen. Schild „Raum 103 (Start)“. |
-| Lovelace | x 8, Mitte | `dhsn:tanaka_yasuko` mit dem Namen „Dozentin (im Menü setzen)“, noch **ohne** Tag der Quest. |
+| Lovelace | x 8, Mitte | `dhsn:ada_lovelace` mit dem Namen „Dozentin (im Menü setzen)“, noch **ohne** Tag der Quest. |
 | Kiste mit Studierendenausweis | x 2, Nordseite | Mit Schild. Wird bei jedem Aufbau neu befüllt. |
 | Raum 108 | x 11 bis 23 | Tür von 103 aus. Schild „Raum 108“. |
 | Arbeitsplatz | x 17 bis 19, Nordseite | Tisch aus Fichtenholz; darauf die **E-Mail** (Papierstapel `dhsn:pile_of_papers_2`, x 17) und der **Zettel** (`dhsn:postit`, x 19). |

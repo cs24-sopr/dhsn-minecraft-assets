@@ -8,7 +8,7 @@ import { STUDENT_ID } from "../util/student-id.js";
 // to the east and run
 //   /scriptevent dhsn:quest_test_net_threat
 // It builds, from the player towards the east (+X), three rooms with doors between them:
-// - "Raum 103": the lecturer (dhsn:tanaka_yasuko) and a chest with the student ID,
+// - "Raum 103": the lecturer (dhsn:ada_lovelace) and a chest with the student ID,
 // - "Raum 108": a desk with the printed mail (a pile of paper) and the note with the password hint,
 // - "Raum 110": the monitor, servers A–D (all on) and a hidden firewall lever behind server D.
 // Like in the real map, the test does NOT tell the quest where things are: the player sets every place and the

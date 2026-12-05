@@ -92,7 +92,7 @@ const lucasDialogPages = [
         text: 'Ich helfe dir gerne weiter!',
     },
     {
-        text: `So! Jetzt will ich dich aber nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes holst du deinen Studentenausweis bei der Studienorganisation in ${highlight('Raum {{mrsSommerRoom}}')}.`,
+        text: `So! Jetzt will ich dich aber nicht länger aufhalten. Es gibt schließlich noch einiges zu entdecken! Als Nächstes holst du deinen Studierendenausweis bei der Studienorganisation in ${highlight('Raum {{mrsHumboldtRoom}}')}.`,
     },
     {
         text: 'Ach, und fast hätte ich es vergessen: Hier, ein Gebäudeplan für dich! Damit findest du dich hoffentlich leichter zurecht und entdeckst vielleicht sogar ein paar Orte, die ich dir noch gar nicht gezeigt habe.',
@@ -103,15 +103,15 @@ const lucasDialogPages = [
 ]
 
 /**
- * Text-only page for Frau Sommer's dialogue.
- * @typedef {object} MrsSommerDialogPage
+ * Text-only page for Frau Humboldt's dialogue.
+ * @typedef {object} MrsHumboldtDialogPage
  * @property {string} text Dialogue text displayed on this page.
  */
 
-/** @type {MrsSommerDialogPage[]} Ordered pages used by Frau Sommer's dialogue. */
-const mrsSommerDialogPages = [
+/** @type {MrsHumboldtDialogPage[]} Ordered pages used by Frau Humboldt's dialogue. */
+const mrsHumboldtDialogPages = [
     {
-        text: 'Ah, du gehörst wohl zu den neuen Erstsemestern. Herzlich willkommen, ich bin Frau Sommer! Lucas hat dich bereits angekündigt. Dann nehmen wir dich mal offiziell bei uns auf. Keine Sorge, das dauert auch gar nicht lange. Zumindest, wenn die Technik heute mitspielt ',
+        text: 'Ah, du gehörst wohl zu den neuen Erstsemestern. Herzlich willkommen, ich bin Frau Humboldt! Lucas hat dich bereits angekündigt. Dann nehmen wir dich mal offiziell bei uns auf. Keine Sorge, das dauert auch gar nicht lange. Zumindest, wenn die Technik heute mitspielt ',
     },
     {
         text: `Zunächst ist deine Einschreibung abzuschließen. Dazu gehört natürlich auch dein Studentenausweis. Schließlich sollst du auf dem Campus nicht ständig erklären müssen, dass du wirklich hier studierst. Einen kleinen Moment bitte ... Dein Ausweis ist gleich fertig!`,
@@ -230,24 +230,24 @@ export async function completedLucasDialog(run = new QuestRun()) {
 }
 
 /**
- * Saved page and completion status for Frau Sommer's dialogue.
- * @typedef {object} MrsSommerDialogResult
+ * Saved page and completion status for Frau Humboldt's dialogue.
+ * @typedef {object} MrsHumboldtDialogResult
  * @property {boolean} confirmed Whether the final page was explicitly confirmed.
  * @property {number} page Zero-based page to resume after closing.
  */
 
 /**
- * Waits for interaction with Frau Sommer until her dialogue is confirmed.
+ * Waits for interaction with Frau Humboldt until her dialogue is confirmed.
  * Each attempt resumes the saved page without an initial approach sequence.
  * Repeated interactions cannot open overlapping attempts. The listener is removed
  * when the dialogue completes or waiting fails.
  * @param {QuestRun} [run] Cancellation scope; listeners and attempts drain on reset.
- * @returns {Promise<MrsSommerDialogResult>} Confirmed result, immediately if already finished.
+ * @returns {Promise<MrsHumboldtDialogResult>} Confirmed result, immediately if already finished.
  * @throws {Error} If storage or an attempt fails, or no player remains while waiting.
  */
-export async function completedMrsSommerDialog(run = new QuestRun()) {
+export async function completedMrsHumboldtDialog(run = new QuestRun()) {
     run.check()
-    const savedResult = Persist.readMrsSommerDialogResult()
+    const savedResult = Persist.readMrsHumboldtDialogResult()
     if (savedResult?.confirmed) return savedResult
 
     /** @type {boolean} Whether this checkpoint is still waiting for completion. */
@@ -259,22 +259,22 @@ export async function completedMrsSommerDialog(run = new QuestRun()) {
 
     /**
      * Opens one attempt at the saved page and persists its closing result.
-     * @param {import('@minecraft/server').Player} player Player interacting with Frau Sommer.
+     * @param {import('@minecraft/server').Player} player Player interacting with Frau Humboldt.
      * @returns {Promise<void>} Resolves after this attempt has closed or failed.
      */
     async function runDialog(player) {
         try {
             if (!waiting) return
             run.check()
-            const result = Persist.readMrsSommerDialogResult()
+            const result = Persist.readMrsHumboldtDialogResult()
             if (result?.confirmed) return
-            const closedResult = await showMrsSommerDialog(
+            const closedResult = await showMrsHumboldtDialog(
                 player,
                 result?.page ?? 0,
                 run
             )
             run.check()
-            Persist.writeMrsSommerDialogResult(closedResult)
+            Persist.writeMrsHumboldtDialogResult(closedResult)
         } catch (error) {
             dialogError =
                 error instanceof Error ? error : new Error(String(error))
@@ -288,8 +288,8 @@ export async function completedMrsSommerDialog(run = new QuestRun()) {
      * @param {import('@minecraft/server').PlayerInteractWithEntityBeforeEvent} event Interaction to inspect.
      * @returns {void}
      */
-    function onMrsSommerInteraction(event) {
-        if (event.target.typeId !== 'dhsn:studienorganisation') return
+    function onMrsHumboldtInteraction(event) {
+        if (event.target.typeId !== 'dhsn:frau_humboldt') return
         event.cancel = true
         if (run.cancelled || !waiting || dialogActive || dialogError) return
 
@@ -301,17 +301,17 @@ export async function completedMrsSommerDialog(run = new QuestRun()) {
     }
 
     world.beforeEvents.playerInteractWithEntity.subscribe(
-        onMrsSommerInteraction
+        onMrsHumboldtInteraction
     )
     try {
         while (true) {
             run.check()
             if (dialogError) throw dialogError
-            const result = Persist.readMrsSommerDialogResult()
+            const result = Persist.readMrsHumboldtDialogResult()
             if (result?.confirmed) return result
             if (world.getAllPlayers().length === 0) {
                 throw new Error(
-                    'Player left before the Frau Sommer dialogue completed.'
+                    'Player left before the Frau Humboldt dialogue completed.'
                 )
             }
             await system.waitTicks(1)
@@ -319,22 +319,22 @@ export async function completedMrsSommerDialog(run = new QuestRun()) {
     } finally {
         waiting = false
         world.beforeEvents.playerInteractWithEntity.unsubscribe(
-            onMrsSommerInteraction
+            onMrsHumboldtInteraction
         )
         while (dialogActive) await system.waitTicks(1)
     }
 }
 
 /**
- * Displays Frau Sommer's prepared text pages in one updating form without inputs.
+ * Displays Frau Humboldt's prepared text pages in one updating form without inputs.
  * Navigation saves the current page; closing does not confirm the dialogue.
  * @param {import('@minecraft/server').Player} player Player viewing the dialogue.
  * @param {number} [startPage=0] Zero-based page at which to open the dialogue.
  * @param {QuestRun} [run] Cancellation scope; closes this form on reset.
- * @returns {Promise<MrsSommerDialogResult>} Completion status and last displayed page.
+ * @returns {Promise<MrsHumboldtDialogResult>} Completion status and last displayed page.
  * @throws {Error} If the player is invalid, storage fails, or form setup or display fails.
  */
-export async function showMrsSommerDialog(
+export async function showMrsHumboldtDialog(
     player,
     startPage = 0,
     run = new QuestRun()
@@ -344,9 +344,11 @@ export async function showMrsSommerDialog(
     if (
         !Number.isInteger(startPage) ||
         startPage < 0 ||
-        startPage >= mrsSommerDialogPages.length
+        startPage >= mrsHumboldtDialogPages.length
     ) {
-        throw new RangeError('Frau Sommer dialogue start page is out of range.')
+        throw new RangeError(
+            'Frau Humboldt dialogue start page is out of range.'
+        )
     }
 
     /** @type {number} Index of the currently displayed page. */
@@ -356,7 +358,7 @@ export async function showMrsSommerDialog(
     /** @type {ObservableString} Dialogue text selected by the current page. */
     const text = new ObservableString('')
     /** @type {ObservableString} Form title including the current page indicator. */
-    const title = new ObservableString('Frau Sommer')
+    const title = new ObservableString('Frau Humboldt')
     /** @type {ObservableBoolean} Whether the previous button is disabled. */
     const previousDisabled = new ObservableBoolean(true)
     /** @type {ObservableString} Next button label, changing on the final page. */
@@ -366,18 +368,18 @@ export async function showMrsSommerDialog(
 
     /** @returns {void} Applies and persists the current page while the form is showing. */
     function updatePage() {
-        text.setData(replaceMarkers(mrsSommerDialogPages[pageIndex].text))
+        text.setData(replaceMarkers(mrsHumboldtDialogPages[pageIndex].text))
         title.setData(
-            `Frau Sommer [${pageIndex + 1} von ${mrsSommerDialogPages.length}]`
+            `Frau Humboldt [${pageIndex + 1} von ${mrsHumboldtDialogPages.length}]`
         )
         previousDisabled.setData(pageIndex === 0)
         nextLabel.setData(
-            pageIndex === mrsSommerDialogPages.length - 1
+            pageIndex === mrsHumboldtDialogPages.length - 1
                 ? 'Abschließen'
                 : 'Weiter'
         )
         if (form.isShowing() && !run.cancelled) {
-            Persist.writeMrsSommerDialogResult({
+            Persist.writeMrsHumboldtDialogResult({
                 confirmed: false,
                 page: pageIndex,
             })
@@ -391,7 +393,8 @@ export async function showMrsSommerDialog(
             !player.isValid ||
             !form.isShowing() ||
             pageIndex === 0
-        ) return
+        )
+            return
         pageIndex--
         updatePage()
     }
@@ -399,7 +402,7 @@ export async function showMrsSommerDialog(
     /** @returns {void} Advances to the next page or confirms and closes the dialogue. */
     function nextPage() {
         if (run.cancelled || !player.isValid || !form.isShowing()) return
-        if (pageIndex < mrsSommerDialogPages.length - 1) {
+        if (pageIndex < mrsHumboldtDialogPages.length - 1) {
             pageIndex++
             updatePage()
             return
@@ -419,7 +422,10 @@ export async function showMrsSommerDialog(
     try {
         updatePage()
         const closed = form.show()
-        Persist.writeMrsSommerDialogResult({ confirmed: false, page: pageIndex })
+        Persist.writeMrsHumboldtDialogResult({
+            confirmed: false,
+            page: pageIndex,
+        })
         await closed
         run.check()
         return { confirmed, page: pageIndex }
@@ -450,22 +456,22 @@ function showsCourseInput(page) {
 /**
  * Replaces supported markers with saved values and German course labels.
  * Missing values leave their markers unchanged; inserted text is not processed again.
- * @param {string} text Text containing {{playerName}}, {{playerCourse}}, or {{mrsSommerRoom}} markers.
+ * @param {string} text Text containing {{playerName}}, {{playerCourse}}, or {{mrsHumboldtRoom}} markers.
  * @returns {string} Text with available player values substituted literally.
  * @throws {Error} If reading persistent world storage fails.
  */
 export function replaceMarkers(text) {
     const playerName = Persist.readPlayerName()
     const playerCourse = Persist.readPlayerCourse()
-    const mrsSommerRoom = Utils.getMrsSommerRoom(playerCourse)
+    const mrsHumboldtRoom = Utils.getMrsHumboldtRoom(playerCourse)
 
-    /** @type {{ playerName: string | undefined, playerCourse: import('./persist.js').PlayerCourse | undefined, mrsSommerRoom: string | undefined }} */
-    const values = { playerName, playerCourse, mrsSommerRoom }
+    /** @type {{ playerName: string | undefined, playerCourse: import('./persist.js').PlayerCourse | undefined, mrsHumboldtRoom: string | undefined }} */
+    const values = { playerName, playerCourse, mrsHumboldtRoom }
 
     /**
      * Supplies a literal replacement for one matched marker.
      * @param {string} marker Complete matched marker.
-     * @param {'playerName' | 'playerCourse' | 'mrsSommerRoom'} key Value to substitute.
+     * @param {'playerName' | 'playerCourse' | 'mrsHumboldtRoom'} key Value to substitute.
      * @returns {string} Saved value, German course label, or the original unresolved marker.
      */
     function replaceMarker(marker, key) {
@@ -479,7 +485,7 @@ export function replaceMarkers(text) {
     }
 
     return text.replace(
-        /\{\{(playerName|playerCourse|mrsSommerRoom)\}\}/g,
+        /\{\{(playerName|playerCourse|mrsHumboldtRoom)\}\}/g,
         replaceMarker
     )
 }

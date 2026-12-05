@@ -1,7 +1,7 @@
-import { readMrsSommerDialogResult } from "../quests/operation-freshman/persist.js";
+import { readMrsHumboldtDialogResult } from "../quests/operation-freshman/persist.js";
 
 // The common requirement of the study quests: the player has finished "Operation Erstsemester" (the dialog with
-// Frau Sommer is confirmed) AND carries the student ID. Checking both means nobody can skip "Operation
+// Frau Humboldt is confirmed) AND carries the student ID. Checking both means nobody can skip "Operation
 // Erstsemester" with a student ID from somewhere else, and a player who lost the ID can be sent to the study office
 // for a new one (that logic comes later; see the texts below).
 // First used by "Gefahr aus dem Netz"; the library, Schaltalgebra and "Auf Wohnungssuche" still check on their own.
@@ -16,7 +16,7 @@ export const STUDENT_ID_TEXTS = {
 /** True if "Operation Erstsemester" is finished. A broken saved value counts as "not finished". */
 export function hasFinishedOperationFreshman() {
     try {
-        return readMrsSommerDialogResult()?.confirmed === true;
+        return readMrsHumboldtDialogResult()?.confirmed === true;
     } catch {
         return false;
     }

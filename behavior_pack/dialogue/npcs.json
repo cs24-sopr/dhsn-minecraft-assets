@@ -1,0 +1,128 @@
+{
+    "format_version": "1.20.80",
+    "minecraft:npc_dialogue": {
+        "scenes": [
+            {
+                "scene_tag": "dhsn_librarian_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:librarian.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_ada_lovelace_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:ada_lovelace.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_alan_turing_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:alan_turing.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_cafeteria_cook_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:cafeteria_cook.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_carl_gauss_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:carl_gauss.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_elisabeth_selbert_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:elisabeth_selbert.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_ersti_coach_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:ersti_coach.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_frau_humboldt_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:frau_humboldt.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_luca_pacioli_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:luca_pacioli.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_zaha_hadid_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:zaha_hadid.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            },
+            {
+                "scene_tag": "dhsn_macgyver_default",
+                "npc_name": {
+                    "rawtext": [
+                        {
+                            "translate": "entity.dhsn:mac_gyver.name"
+                        }
+                    ]
+                },
+                "text": "Hallo!"
+            }
+        ]
+    }
+}

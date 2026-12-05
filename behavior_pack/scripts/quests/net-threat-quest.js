@@ -63,9 +63,9 @@ import {
  * @property {Vector3} lever The hidden firewall lever.
  */
 
-// The lecturer: the NPC with this tag (the asset is dhsn:tanaka_yasuko). The setup menu sets the tag.
+// The lecturer: the NPC with this tag (the asset is dhsn:ada_lovelace). The setup menu sets the tag.
 export const LECTURER_TAG = "dhsn:net_threat_lecturer";
-export const LECTURER_ENTITY = "dhsn:tanaka_yasuko";
+export const LECTURER_ENTITY = "dhsn:ada_lovelace";
 const LECTURER_NAME = "Prof. Dr. Ada Lovelace";
 
 // Lucas, the Ersti-Coach, who comes along and gives hints. Spawned by the quest with this tag, removed at the end.

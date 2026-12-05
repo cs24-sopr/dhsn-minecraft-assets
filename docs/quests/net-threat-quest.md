@@ -91,7 +91,7 @@ No coordinates in the code: everything is set with the setup menu (`/scriptevent
 
 | Value (`dhsn:net_threat_map_layout`) | Menu button |
 | --- | --- |
-| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Raum 103: Dozentin (NPC ansehen); only `dhsn:tanaka_yasuko`, the asset of Lovelace (`#133`) |
+| tag `dhsn:net_threat_lecturer` on the NPC (not in the layout) | Raum 103: Dozentin (NPC ansehen); only `dhsn:ada_lovelace`, the asset of Lovelace (`#133`) |
 | `lecturer_home`, `lecturer_office`, `lecturer_server_room` | Platz der Dozentin in 103 / 108 / 110 (position + view) |
 | `mail`, `note` | Ausgedruckte E-Mail, Passwort-Zettel: **any block** the player looks at, also without collision (e.g. `dhsn:pile_of_papers_2`, `dhsn:postit`) |
 | `server_room` (+ `server_room_corners`) | Raum 110: Ecke 1 / 2 (floor level; 1 below to 3 above the feet) |
@@ -111,7 +111,7 @@ At the start of task 5 the quest switches all four servers on and the firewall l
 
 ## Requirement
 
-Shared with other study quests in [util/student-id.js](../../behavior_pack/scripts/util/student-id.js): "Operation Erstsemester" is finished (Frau Sommer's dialog confirmed) **and** the player carries the student ID (`dhsn:studierendenausweis`). Otherwise Lovelace says what is missing. Checking both means nobody can skip "Operation Erstsemester", and a lost student ID can later be replaced at the study office (logic still to come).
+Shared with other study quests in [util/student-id.js](../../behavior_pack/scripts/util/student-id.js): "Operation Erstsemester" is finished (Frau Humboldt's dialog confirmed) **and** the player carries the student ID (`dhsn:studierendenausweis`). Otherwise Lovelace says what is missing. Checking both means nobody can skip "Operation Erstsemester", and a lost student ID can later be replaced at the study office (logic still to come).
 
 For tests, the setup menu button "Test: Operation Erstsemester überspringen" skips "Operation Erstsemester" for this world (the ID is still needed); the same button checks it again. The test setup sets it.
 

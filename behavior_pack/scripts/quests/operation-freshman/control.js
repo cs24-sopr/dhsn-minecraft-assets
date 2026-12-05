@@ -15,14 +15,14 @@ let restarting = false
  * @throws {Error} If settings are missing, malformed, or reference invalid dimensions.
  */
 export function readQuestConfig() {
-    const sommer113 = Persist.readMrsSommerConfig(113)
-    const sommer114 = Persist.readMrsSommerConfig(114)
-    if (!sommer113 || !sommer114) {
+    const humboldt113 = Persist.readMrsHumboldtConfig(113)
+    const humboldt114 = Persist.readMrsHumboldtConfig(114)
+    if (!humboldt113 || !humboldt114) {
         throw new Error(
-            'Bitte die Positionen für Frau Sommer in Raum 113 und 114 setzen.'
+            'Bitte die Positionen für Frau Humboldt in Raum 113 und 114 setzen.'
         )
     }
-    if (sommer113.dimensionId !== sommer114.dimensionId) {
+    if (humboldt113.dimensionId !== humboldt114.dimensionId) {
         throw new Error(
             'Die Räume 113 und 114 müssen in derselben Dimension liegen.'
         )
@@ -38,13 +38,13 @@ export function readQuestConfig() {
         throw new Error('Bitte mindestens einen Eingang hinzufügen.')
     }
     const dimensionIds = new Set([
-        sommer113.dimensionId,
-        sommer114.dimensionId,
+        humboldt113.dimensionId,
+        humboldt114.dimensionId,
         ...zones.map((zone) => zone.dimensionId),
     ])
     for (const dimensionId of dimensionIds) world.getDimension(dimensionId)
 
-    return { mrsSommer: { 113: sommer113, 114: sommer114 }, zones }
+    return { mrsHumboldt: { 113: humboldt113, 114: humboldt114 }, zones }
 }
 
 /**

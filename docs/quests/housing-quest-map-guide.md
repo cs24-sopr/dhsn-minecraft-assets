@@ -12,7 +12,7 @@ Datei: [housing-setup.js](../../behavior_pack/scripts/quests/housing-setup.js) �
 | --- | --- |
 | Seminarraum 209 | Ein Raum mit **einem Stockwerk**. Wer ihn betritt, startet die Quest; wer ihn vor der Lösung verlässt, beendet sie. |
 | Zettelhaufen | **Drei** Zettelhaufen (`dhsn:pile_of_papers_2`, `myname:pile_of_paper` oder `myname:papers`), z. B. auf Tischen. Jeder steht für ein Wohnungsangebot (A, B, C). Sie sollten **im Raum** liegen. |
-| Dozentin | Ein NPC Prof. Dr. Martina Thönert (`dhsn:martina_thoenert`) im Raum. |
+| Dozentin | Ein NPC Prof. Dr. Zaha Hadid (`dhsn:zaha_hadid`) im Raum. |
 
 Die Map läuft im **Abenteuermodus**, alles muss in **einer Dimension** liegen.
 

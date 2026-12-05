@@ -9,14 +9,16 @@ const COURSE_PROPERTY = 'dhsn:operation_freshman_course'
 /** @type {string} Persistent world property containing the last dialogue result. */
 const LUCAS_DIALOG_PROPERTY = 'dhsn:operation_freshman_lucas_dialog'
 
-/** @type {string} Persistent world property containing Frau Sommer's last dialogue result. */
-const MRS_SOMMER_DIALOG_PROPERTY = 'dhsn:operation_freshman_mrs_sommer_dialog'
+/** @type {string} Persistent world property containing Frau Humboldt's last dialogue result. */
+const MRS_HUMBOLDT_DIALOG_PROPERTY =
+    'dhsn:operation_freshman_mrs_humboldt_dialog'
 
 /** @type {string} Persistent entity ID of the Lucas selected by the first zone entry. */
 const SELECTED_LUCAS_PROPERTY = 'dhsn:operation_freshman_selected_lucas'
 
 /** @type {string} Whether the personalized student ID has been delivered. */
-const STUDENT_ID_DELIVERED_PROPERTY = 'dhsn:operation_freshman_student_id_delivered'
+const STUDENT_ID_DELIVERED_PROPERTY =
+    'dhsn:operation_freshman_student_id_delivered'
 
 /**
  * Reads the student-ID handoff checkpoint. False means delivery is still pending.
@@ -40,9 +42,9 @@ export function writeStudentIdDelivered(delivered) {
 }
 
 /** @type {Record<113 | 114, string>} Separate world layout properties by office. */
-const MRS_SOMMER_CONFIG_PROPERTIES = {
-    113: 'dhsn:operation_freshman_mrs_sommer_113_map_layout',
-    114: 'dhsn:operation_freshman_mrs_sommer_114_map_layout',
+const MRS_HUMBOLDT_CONFIG_PROPERTIES = {
+    113: 'dhsn:operation_freshman_mrs_humboldt_113_map_layout',
+    114: 'dhsn:operation_freshman_mrs_humboldt_114_map_layout',
 }
 
 /** @type {string} World layout property containing all entrance zones. */
@@ -50,13 +52,13 @@ const ENTRY_ZONES_PROPERTY = 'dhsn:operation_freshman_zones_map_layout'
 
 /** @type {Set<string>} Map configuration keys preserved by quest progress resets. */
 const SETUP_CONFIG_PROPERTIES = new Set([
-    ...Object.values(MRS_SOMMER_CONFIG_PROPERTIES),
+    ...Object.values(MRS_HUMBOLDT_CONFIG_PROPERTIES),
     ENTRY_ZONES_PROPERTY,
 ])
 
 /**
- * Saved Frau Sommer placement for one office, including its dimension.
- * @typedef {object} MrsSommerPlacement
+ * Saved Frau Humboldt placement for one office, including its dimension.
+ * @typedef {object} MrsHumboldtPlacement
  * @property {import('@minecraft/server').Vector3} position Spawn coordinates.
  * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
  * @property {string} dimensionId Dimension containing this office.
@@ -99,9 +101,9 @@ function isPosition(value) {
 /**
  * Validates a saved office placement without accessing entities or dimensions.
  * @param {unknown} value Value to inspect.
- * @returns {value is MrsSommerPlacement} Whether the placement is complete.
+ * @returns {value is MrsHumboldtPlacement} Whether the placement is complete.
  */
-function isMrsSommerPlacement(value) {
+function isMrsHumboldtPlacement(value) {
     return (
         isRecord(value) &&
         typeof value.dimensionId === 'string' &&
@@ -176,30 +178,30 @@ export function isSetupConfigProperty(propertyId) {
 }
 
 /**
- * Reads the independently saved Frau Sommer placement for one office.
+ * Reads the independently saved Frau Humboldt placement for one office.
  * @param {113 | 114} room Office to read.
- * @returns {MrsSommerPlacement | undefined} Saved placement, or undefined if absent or invalid.
+ * @returns {MrsHumboldtPlacement | undefined} Saved placement, or undefined if absent or invalid.
  * @throws {Error} If the room is unsupported or world storage cannot be read.
  */
-export function readMrsSommerConfig(room) {
-    const propertyId = MRS_SOMMER_CONFIG_PROPERTIES[room]
-    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Sommer.')
+export function readMrsHumboldtConfig(room) {
+    const propertyId = MRS_HUMBOLDT_CONFIG_PROPERTIES[room]
+    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Humboldt.')
     const value = readSetupValue(propertyId)
-    return isMrsSommerPlacement(value) ? value : undefined
+    return isMrsHumboldtPlacement(value) ? value : undefined
 }
 
 /**
- * Stores Frau Sommer's placement without changing the other office or quest progress.
+ * Stores Frau Humboldt's placement without changing the other office or quest progress.
  * @param {113 | 114} room Office to configure.
- * @param {MrsSommerPlacement} placement Position, rotation, and dimension to save.
+ * @param {MrsHumboldtPlacement} placement Position, rotation, and dimension to save.
  * @returns {void}
  * @throws {Error} If the room or placement is invalid, or writing storage fails.
  */
-export function writeMrsSommerConfig(room, placement) {
-    const propertyId = MRS_SOMMER_CONFIG_PROPERTIES[room]
-    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Sommer.')
-    if (!isMrsSommerPlacement(placement)) {
-        throw new Error('Ungültige Position für Frau Sommer.')
+export function writeMrsHumboldtConfig(room, placement) {
+    const propertyId = MRS_HUMBOLDT_CONFIG_PROPERTIES[room]
+    if (!propertyId) throw new RangeError('Ungültiger Raum für Frau Humboldt.')
+    if (!isMrsHumboldtPlacement(placement)) {
+        throw new Error('Ungültige Position für Frau Humboldt.')
     }
     world.setDynamicProperty(propertyId, JSON.stringify(placement))
 }
@@ -237,7 +239,10 @@ export function readEntryZones() {
  */
 function readPartialEntryZone(value) {
     if (!isRecord(value) || 'from' in value || 'to' in value) return {}
-    if (typeof value.dimensionId !== 'string' || value.dimensionId.length === 0) {
+    if (
+        typeof value.dimensionId !== 'string' ||
+        value.dimensionId.length === 0
+    ) {
         return {}
     }
     /** @type {EntryZoneConfig} */
@@ -398,23 +403,25 @@ export function writeLucasDialogResult(result) {
 }
 
 /**
- * Reads the world's last Frau Sommer dialogue result.
- * @returns {import('./dialog.js').MrsSommerDialogResult | undefined} Saved result, if present.
+ * Reads the world's last Frau Humboldt dialogue result.
+ * @returns {import('./dialog.js').MrsHumboldtDialogResult | undefined} Saved result, if present.
  * @throws {Error} If reading or parsing the saved result fails.
  */
-export function readMrsSommerDialogResult() {
-    const value = world.getDynamicProperty(MRS_SOMMER_DIALOG_PROPERTY)
+export function readMrsHumboldtDialogResult() {
+    const value = world.getDynamicProperty(MRS_HUMBOLDT_DIALOG_PROPERTY)
     if (typeof value !== 'string') return undefined
     return JSON.parse(value)
 }
 
 /**
- * Stores Frau Sommer's last page and completion status in the world.
- * @param {import('./dialog.js').MrsSommerDialogResult} result Result to persist.
+ * Stores Frau Humboldt's last page and completion status in the world.
+ * @param {import('./dialog.js').MrsHumboldtDialogResult} result Result to persist.
  * @returns {void}
  * @throws {Error} If writing the saved result fails.
  */
-export function writeMrsSommerDialogResult(result) {
-    world.setDynamicProperty(MRS_SOMMER_DIALOG_PROPERTY, JSON.stringify(result))
+export function writeMrsHumboldtDialogResult(result) {
+    world.setDynamicProperty(
+        MRS_HUMBOLDT_DIALOG_PROPERTY,
+        JSON.stringify(result)
+    )
 }
-

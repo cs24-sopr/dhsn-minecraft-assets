@@ -24,7 +24,7 @@ Datei: [net-threat-setup.js](../../behavior_pack/scripts/quests/net-threat-setup
 | Raum 103 | Platz der Dozentin. Die Quest startet, wenn man ihr auf etwa **4 Blöcke** nahekommt (nicht schon an der Tür: in 103 steht auch die Lampe der Schaltalgebra). |
 | Raum 108 | Ein Arbeitsplatz mit der **ausgedruckten E-Mail** (irgendein Block, z. B. ein Papierstapel) und einem **Zettel** (z. B. `dhsn:postit`) „unter der Tastatur“. Platz für Lovelace. |
 | Serverraum 110 | Ein Raum mit **einem Stockwerk**: ein **Monitor** (z. B. `dhsn:server_monitor`), die vier **Server** `dhsn:server_a` bis `dhsn:server_d` (je zwei Blöcke hoch, am besten an), ein **Hebel** als Firewall-Schalter, **versteckt** (nicht direkt neben dem Monitor). Platz für Lovelace. |
-| Dozentin | Ein NPC `dhsn:tanaka_yasuko` (das Asset von Lovelace, `#133`). Den Namen „Prof. Dr. Ada Lovelace“ setzt die Quest. |
+| Dozentin | Ein NPC `dhsn:ada_lovelace` (das Asset von Lovelace, `#133`). Den Namen „Prof. Dr. Ada Lovelace“ setzt die Quest. |
 | Lucas | Nichts zu tun: Die Quest holt ihn selbst dazu und schickt ihn am Ende wieder weg. |
 
 Die Map läuft im **Abenteuermodus**, alles muss in **einer Dimension** liegen. Die Server lassen sich außerhalb der Quest weiter per Rechtsklick schalten; nur während die Quest läuft, sperrt sie sie.
@@ -43,7 +43,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 
 | Knopf | So geht’s |
 | --- | --- |
-| Raum 103: Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:tanaka_yasuko` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
+| Raum 103: Dozentin (NPC ansehen) | Das NPC ansehen. Nur `dhsn:ada_lovelace` wird angenommen. Es bekommt den Tag `dhsn:net_threat_lecturer`, ein früheres verliert ihn. |
 | Raum 103: Platz der Dozentin (Position + Blick) | Wo sie vor und nach der Quest steht. Sie geht sofort dorthin. |
 | Raum 108: Platz der Dozentin (Position + Blick) | Wo sie während der Fragen steht, z. B. neben dem Arbeitsplatz. |
 | Raum 108: Ausgedruckte E-Mail (ansehen) | Den Block ansehen, der die Mail ist. **Jeder Block** geht, auch einer ohne Kollision (Papierstapel). |
