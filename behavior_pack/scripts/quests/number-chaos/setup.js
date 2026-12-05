@@ -34,7 +34,7 @@ function describeProgress() {
 
 /**
  * Opens quest controls using the shared compass and menu error handling.
- * Brenner and Lucas are existing map NPCs; no positions or zones are configured.
+ * Turing and Lucas are existing map NPCs; no positions or zones are configured.
  * @param {import('@minecraft/server').Player} player Builder opening the menu.
  * @returns {Promise<void>} Resolves after closing or disconnecting.
  */
@@ -44,7 +44,7 @@ export function openSetupMenu(player) {
         title: 'Quest-Setup: Zahlenchaos im Hörsaal',
         render: () => ({
             lines: [
-                'Professor Brenner (dhsn:prof_dr_brenner) muss bereits in Raum 120 stehen.',
+                'Professor Turing (dhsn:alan_turing) muss bereits in Raum 120 stehen.',
                 'Für Hinweise muss Lucas (dhsn:ersti_coach) ebenfalls im Raum stehen.',
                 'Interaktion startet den Dialog. Es werden keine Positionen oder Eingänge gespeichert.',
                 describeProgress(),

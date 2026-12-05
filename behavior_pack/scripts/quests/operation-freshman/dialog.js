@@ -195,7 +195,7 @@ export async function completedLucasDialog(run = new QuestRun()) {
      */
     function onLucasInteraction(event) {
         if (event.target.typeId !== 'dhsn:ersti_coach') return
-        if (event.cancel || canOfferLucasHint(event.player)) return
+        if (event.cancel) return
         event.cancel = true
         if (event.target.id !== Persist.readSelectedLucasId()) return
         if (run.cancelled || !waiting || retryActive || retryError) return

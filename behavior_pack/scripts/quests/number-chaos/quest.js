@@ -70,13 +70,11 @@ function finishConfirmedQuest(player, run) {
 
 /**
  * Routes Lucas to this quest only while its accepted task is active and unsolved.
- * Operation Erstsemester uses the same predicate to yield its retry interaction,
- * independent of listener registration order. This does not inspect its progress.
  * @param {import('@minecraft/server').Player} player Interacting player.
  * @returns {boolean} Whether the active Number Chaos run owns Lucas's interaction.
  * Storage failures are reported and leave other Lucas interactions available.
  */
-export function canOfferLucasHint(player) {
+function canOfferLucasHint(player) {
     if (!activeQuest || activeQuest.run.cancelled) return false
     try {
         return (
@@ -142,7 +140,7 @@ async function runQuest(run) {
         if (progress?.accepted && !final?.completed && !entry) {
             entry = questlog.createEntry({
                 title: 'Zahlenchaos im Hörsaal',
-                lines: ['Hilf Prof. Dr. Albert Brenner im Hörsaal (Raum 120).'],
+                lines: ['Hilf Prof. Dr. Alan Turing im Hörsaal (Raum 120).'],
             })
         } else if ((!progress?.accepted || final?.completed) && entry) {
             questlog.removeEntry(entry)
@@ -150,8 +148,8 @@ async function runQuest(run) {
         }
         if (entry) {
             const objective = task?.solved
-                ? 'Aufgabe gelöst. Sprich mit Prof. Dr. Albert Brenner.'
-                : 'Berechne die benötigten Sitzreihen für Professor Brenner (Raum 120).'
+                ? 'Aufgabe gelöst. Sprich mit Prof. Dr. Alan Turing.'
+                : 'Berechne die benötigten Sitzreihen für Professor Turing (Raum 120).'
             entry.lines = task?.hintUsed
                 ? [objective, 'Hinweis von Lucas genutzt.']
                 : [objective]
@@ -235,7 +233,7 @@ async function runQuest(run) {
     }
 
     /**
-     * Routes existing Brenner/Lucas NPCs and claims one shared attempt lock.
+     * Routes existing Turing/Lucas NPCs and claims one shared attempt lock.
      * @param {import('@minecraft/server').PlayerInteractWithEntityBeforeEvent} event Interaction.
      * @returns {void}
      */
@@ -277,7 +275,7 @@ async function runQuest(run) {
     try {
         refreshQuestlog()
         // A confirmed final page may have been saved before reward delivery stopped.
-        // Resume that handoff without requiring Brenner's chunk or replaying dialogue.
+        // Resume that handoff without requiring Turing's chunk or replaying dialogue.
         const player = world.getAllPlayers()[0]
         if (player) {
             finishConfirmedQuest(player, run)

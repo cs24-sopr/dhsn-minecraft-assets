@@ -33,7 +33,7 @@ export async function restartQuest(player) {
         void initializeQuest().catch((error) => {
             console.error(`[Zahlenchaos startup]: ${String(error)}`)
         })
-        player.sendMessage('§aZahlenchaos im Hörsaal zurückgesetzt. Sprich Professor Brenner an.')
+        player.sendMessage('§aZahlenchaos im Hörsaal zurückgesetzt. Sprich Professor Turing an.')
     } finally {
         restarting = false
     }

@@ -17,7 +17,7 @@ function highlight(text) {
 /**
  * Explains the missing student ID without creating or changing quest progress.
  * Cancellation closes the form; ordinary closure uses its built-in close control.
- * @param {import('@minecraft/server').Player} player Player speaking to Brenner.
+ * @param {import('@minecraft/server').Player} player Player speaking to Turing.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
  * @returns {Promise<void>} Resolves after the reminder is closed.
  * @throws {Error} If cancelled, the player is unavailable, or the form fails.
@@ -25,7 +25,7 @@ function highlight(text) {
 export async function showMissingStudentIdDialog(player, run) {
     run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
-    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+    const form = new CustomForm(player, 'Prof. Dr. Turing')
     form.divider()
         .label(
             `Halt, halt! Diese Quest ist leider noch nichts für dich. Dafür brauchst du erst deinen Studentenausweis! Also auf zur Studienorganisation in ${highlight('Raum 113/114')}`
@@ -46,7 +46,7 @@ export async function showMissingStudentIdDialog(player, run) {
 
 /** @type {string[]} Introduction followed by the farewell after declining. */
 const introPages = [
-    'Guten Tag! Ein neues Gesicht an unserer Hochschule! Ich bin Prof. Dr. Albert Brenner. Bitte entschuldigen Sie das Durcheinander hier.',
+    'Guten Tag! Ein neues Gesicht an unserer Hochschule! Ich bin Prof. Dr. Alan Turing. Bitte entschuldigen Sie das Durcheinander hier.',
     'Ich arbeite gerade an einer kleinen Rechnung. Eigentlich ist sie ganz einfach, doch bei all den anderen Aufgaben verliere ich heute den Überblick.',
     'Könnten Sie mich bei dieser Berechnung unterstützen?',
     'Das verstehe ich. Dann kümmere ich mich vorerst selbst darum. Falls Sie später doch helfen möchten, sprechen Sie mich einfach wieder an. Auf Wiedersehen!',
@@ -78,7 +78,7 @@ export async function showIntroduction(player, run) {
     const nextVisible = new ObservableBoolean(page < 2)
     const choiceVisible = new ObservableBoolean(page === 2)
     const farewellVisible = new ObservableBoolean(false)
-    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+    const form = new CustomForm(player, 'Prof. Dr. Turing')
 
     /** @returns {void} Updates controls and saves only unfinished introduction pages. */
     function updatePage() {
@@ -211,7 +211,7 @@ export async function showMathTask(player, run) {
     const feedback = new ObservableString('')
     const inputVisible = new ObservableBoolean(page === 1)
     const explanationVisible = new ObservableBoolean(page === 0)
-    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+    const form = new CustomForm(player, 'Prof. Dr. Turing')
 
     /**
      * Saves the task page while retaining the world's durable hint and solution flags.
@@ -354,7 +354,7 @@ export async function showLucasHint(player, run) {
     const text = new ObservableString(
         revealed
             ? hintText
-            : 'Du rechnest an Professor Brenners Aufgabe? Ich kann dir einen Tipp geben. Wenn du meine Hilfe nutzt, erhältst du für diese Quest weniger ECTS. Möchtest du den Hinweis trotzdem sehen?'
+            : 'Du rechnest an Professor Turings Aufgabe? Ich kann dir einen Tipp geben. Wenn du meine Hilfe nutzt, erhältst du für diese Quest weniger ECTS. Möchtest du den Hinweis trotzdem sehen?'
     )
     const offerVisible = new ObservableBoolean(!revealed)
     const form = new CustomForm(player, 'Lucas (mit c)')
@@ -403,7 +403,7 @@ export async function showLucasHint(player, run) {
     }
 }
 
-/** @type {string[]} Brenner's final conversation after a correct submission. */
+/** @type {string[]} Turing's final conversation after a correct submission. */
 const finalPages = [
     'Genau, acht Reihen! Sie haben mir sehr geholfen. Schön zu sehen, wie gut sich unsere neuen Studierenden schon zurechtfinden. Vielen Dank!',
     'Solche Rechnungen tauchen im Hochschulalltag immer wieder auf. Behalten Sie diesen Blick für praktische Mathematik auch für Ihr weiteres Studium bei.',
@@ -414,7 +414,7 @@ const finalPages = [
  * Resumes the thank-you conversation and confirms its final page before delivery.
  * Closing with the built-in close control saves the current page without awarding.
  * Cancellation closes the form and prevents stale progress writes after reset.
- * @param {import('@minecraft/server').Player} player Player speaking to Brenner.
+ * @param {import('@minecraft/server').Player} player Player speaking to Turing.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
  * @param {number} rewardAmount ECTS selected from the durable hint checkpoint.
  * @returns {Promise<void>} Resolves after closing or explicitly confirming the final page.
@@ -440,7 +440,7 @@ export async function showFinalDialog(player, run, rewardAmount) {
     const previousDisabled = new ObservableBoolean(page === 0)
     const nextLabel = new ObservableString('Weiter')
     const rewardVisible = new ObservableBoolean(page === 2)
-    const form = new CustomForm(player, 'Prof. Dr. Brenner')
+    const form = new CustomForm(player, 'Prof. Dr. Turing')
 
     /** @returns {void} Persists navigation without marking reward delivery complete. */
     function updatePage() {

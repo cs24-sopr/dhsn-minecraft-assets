@@ -1,5 +1,5 @@
 /** @type {string} Existing map NPC; interaction provides the actual entity. */
-export const PROFESSOR_TYPE = 'dhsn:prof_dr_brenner'
+export const PROFESSOR_TYPE = 'dhsn:alan_turing'
 
 /** @type {string} Visual entity property, never used as quest progress. */
 const TALKING_PROPERTY = 'dhsn:number_chaos_talking'
@@ -23,7 +23,7 @@ export function hasStudentId(player) {
 
 /**
  * Restores idle animation after cleanup or loading an NPC saved during dialogue.
- * @param {import('@minecraft/server').Entity} professor Existing Brenner NPC.
+ * @param {import('@minecraft/server').Entity} professor Existing Turing NPC.
  * @returns {void} Invalid or unrelated entities are ignored.
  * @throws {Error} If the visual property cannot be restored.
  */
