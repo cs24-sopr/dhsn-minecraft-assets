@@ -2,6 +2,7 @@ import { EasingType, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { questlog } from "../questlog.js";
+import { isSetupCompass } from "../util/setup-menu.js";
 
 // Quest "Das Erwachen" (ticket #106), the very first quest of the game:
 // 1. The player wakes up in the start building because of an alarm clock (a note block). Switching
@@ -686,6 +687,7 @@ function applyLayout() {
 // The professor is an NPC entity; cancel its default NPC screen and show our dialog instead.
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     if (!event.target.hasTag(PROFESSOR_TAG)) return;
+    if (isSetupCompass(event.itemStack)) return; // the click belongs to the setup menu
 
     event.cancel = true;
     const player = event.player;

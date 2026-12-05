@@ -2,7 +2,7 @@ import { world } from '@minecraft/server'
 import { boxOf } from '../../util/setup-menu.js'
 import * as Persist from './persist.js'
 import { initializeQuest, stopQuest } from './quest.js'
-import { initializeLucasCleanup } from './utils.js'
+import { initializeLucasCleanup, OTHER_QUEST_LUCAS_TAG } from './utils.js'
 
 /** @type {boolean} Prevents overlapping reset requests from the setup menu. */
 let restarting = false
@@ -95,7 +95,10 @@ async function restartQuest(player, config) {
     if (
         !dimensions.some(
             (dimension) =>
-                dimension.getEntities({ type: 'dhsn:ersti_coach' }).length > 0
+                dimension.getEntities({
+                    type: 'dhsn:ersti_coach',
+                    excludeTags: [OTHER_QUEST_LUCAS_TAG],
+                }).length > 0
         )
     ) {
         throw new Error(

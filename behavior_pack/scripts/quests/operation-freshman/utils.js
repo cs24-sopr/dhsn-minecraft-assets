@@ -736,6 +736,12 @@ export function getMrsHumboldtRoom(playerCourse) {
 const LUCAS_TYPE = 'dhsn:ersti_coach'
 
 /**
+ * @type {string} Coaches with this tag belong to another quest (e.g. Lucas in "Gefahr aus dem Netz");
+ * this quest neither selects nor removes them.
+ */
+export const OTHER_QUEST_LUCAS_TAG = 'dhsn:other_quest_lucas'
+
+/**
  * Removes other loaded coaches after an entrance has been claimed.
  * The selected ID remains authoritative even if its entity is currently unloaded.
  * @returns {void}
@@ -748,7 +754,7 @@ export function removeOtherLucases() {
     for (const dimensionId of ['overworld', 'nether', 'the_end']) {
         for (const lucas of world
             .getDimension(dimensionId)
-            .getEntities({ type: LUCAS_TYPE })) {
+            .getEntities({ type: LUCAS_TYPE, excludeTags: [OTHER_QUEST_LUCAS_TAG] })) {
             if (lucas.id !== selectedId) lucas.remove()
         }
     }
@@ -763,7 +769,10 @@ export function removeOtherLucases() {
  */
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
-    const candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
+    const candidates = player.dimension.getEntities({
+        type: LUCAS_TYPE,
+        excludeTags: [OTHER_QUEST_LUCAS_TAG],
+    })
     if (selectedId) {
         return candidates.find((lucas) => lucas.id === selectedId)
     }
@@ -809,7 +818,7 @@ export function selectLucas(player) {
  */
 function onEntityLoad(event) {
     const entity = event.entity
-    if (entity.typeId !== LUCAS_TYPE) return
+    if (entity.typeId !== LUCAS_TYPE || entity.hasTag(OTHER_QUEST_LUCAS_TAG)) return
 
     try {
         const selectedId = Persist.readSelectedLucasId()

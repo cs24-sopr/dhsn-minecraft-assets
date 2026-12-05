@@ -1,20 +1,24 @@
 import { BlockPermutation, BlockVolume, ItemStack, SignSide, system, world } from "@minecraft/server";
-import { setSchaltalgebraTestLayout } from "../quests/schaltalgebra-quest.js";
+import { getSchaltalgebraMapValues } from "../quests/schaltalgebra-quest.js";
+import { giveSetupCompass } from "../util/setup-menu.js";
 
 // Test setup for the quest "Schaltalgebra" (see quests/schaltalgebra-quest.js), until the building
 // team has built the real rooms (project#174). Stand on flat ground (best: flat world, adventure
 // mode, cheats on) with about 26 blocks free to the east and run
-//   /scriptevent dhsn:quest_test_schaltalgebra
+//   /scriptevent dhsn:quest_test_switching_algebra
 // It builds, from the player towards the east (+X):
 // - a lecture room with a redstone lamp and a stone button on top, and a chest with the student ID,
 // - a closed puzzle room with four levers A–D, a target lamp and a return button.
 // The real circuit comes from the building team. Here a SUBSTITUTE CIRCUIT in this script lights the
 // target lamp when the levers match TEST_SOLUTION (it places a redstone block behind the lamp).
 // The quest does not know about it: it only sees "the target lamp is lit", as in the real map.
-// The layout is saved in the world; /scriptevent dhsn:quest_test_schaltalgebra_clear removes it.
-// It does not change the quest progress; use /scriptevent dhsn:quest_reset_schaltalgebra for that.
+// The test does NOT tell the quest where things are: like in the real map, the player sets every place with
+// the setup menu (compass "Quest-Setup", given by this command). So the test also practises the setup.
+// /scriptevent dhsn:quest_test_switching_algebra_clear switches the substitute circuit off; the places set with
+// the menu stay (delete them in the menu with "Alles löschen").
+// It does not change the quest progress; use /scriptevent dhsn:quest_reset_switching_algebra for that.
 
-const TEST_COMMAND = "dhsn:quest_test_schaltalgebra";
+const TEST_COMMAND = "dhsn:quest_test_switching_algebra";
 
 // The one lever combination that lights the target lamp in the test (A, B, C, D; true = on).
 // Expressed as logic: A UND (NICHT B) UND C UND D. "All off" keeps the lamp off.
@@ -28,7 +32,7 @@ const WALL = "minecraft:stone_bricks";
 const FLOOR = "minecraft:oak_planks";
 const PUZZLE_FLOOR = "minecraft:smooth_stone";
 
-// Saved here for the substitute circuit; also written into the world with the layout.
+// Saved here for the substitute circuit; also written into the world, so it keeps running after /reload.
 /** @type {{ dimension: string, levers: import("@minecraft/server").Vector3[], power: import("@minecraft/server").Vector3, powerOff: string } | undefined} */
 let substitute;
 
@@ -107,25 +111,18 @@ function buildScene(player) {
     placeSign(dimension, { x: x + 22, y, z: z + 3 }, `Lösung im Test:\n${TEST_SOLUTION_TEXT}`);
 
     substitute = { dimension: dimension.id, levers, power: pedestal, powerOff: PUZZLE_FLOOR };
-
-    setSchaltalgebraTestLayout({
-        dimension: dimension.id,
-        startButton,
-        startLamp,
-        puzzleArrival: { location: { x: x + 14.5, y, z: z + 0.5 }, facing: { x: x + 20, y: y + 1, z: z - 1 } },
-        returnButton,
-        returnArrival: { location: { x: x + 2.5, y, z: z + 0.5 }, facing: { x: x + 4.5, y: y + 1, z: z + 0.5 } },
-        targetLamp,
-        levers,
-        puzzleArea: { from: { x: x + 12, y: y - 1, z: z - 4 }, to: { x: x + 25, y: y + 4, z: z + 4 } },
-    });
     world.setDynamicProperty("dhsn:schaltalgebra_test_substitute", JSON.stringify(substitute));
 
-    say(player, "Schaltalgebra-Test aufgebaut.");
-    say(player, " 1. Studierendenausweis aus der Kiste in der Ecke nehmen, dann den Knopf auf der Lampe drücken.");
-    say(player, " 2. Im Rätselraum die Schalter A–D so stellen, dass die Lampe am Ende leuchtet.");
-    say(player, ` 3. Test-Lösung: ${TEST_SOLUTION_TEXT}. Zurück über den Knopf beim Schild „Zurück“.`);
-    say(player, "Neu starten: /scriptevent dhsn:quest_reset_schaltalgebra");
+    giveSetupCompass(player);
+    say(player, "Schaltalgebra-Test aufgebaut. Die Orte setzt du selbst mit dem Setup-Menü, wie in der echten Map:");
+    say(player, " 1. Kompass „Quest-Setup“: Rechtsklick (oder Schleichen + Rechtsklick → „Schaltalgebra“).");
+    say(player, " 2. Hochschulraum (Westen): Startknopf und Lampe ansehen, Rückkehrpunkt hinstellen.");
+    say(player, " 3. Rätselraum (Osten): Ankunft, Ecke 1 und 2 innen in gegenüberliegenden Ecken, Rückkehr-Knopf (Schild „Zurück“), Ziel-Lampe, Schalter A–D als Hebel 1–4.");
+    say(player, " 4. „Aufbau prüfen“, Menü schließen. Studierendenausweis aus der Kiste nehmen, Knopf auf der Lampe drücken.");
+    say(player, ` Test-Lösung: ${TEST_SOLUTION_TEXT}. Neu starten: /scriptevent dhsn:quest_reset_switching_algebra`);
+    if (Object.keys(getSchaltalgebraMapValues()).length > 0) {
+        say(player, "Achtung: Es sind schon Orte gespeichert (z. B. von einem früheren Aufbau). Im Menü „Alles löschen“ und neu setzen.");
+    }
 }
 
 // Substitute circuit: reads the levers and powers the target lamp for TEST_SOLUTION.
@@ -155,7 +152,7 @@ system.runInterval(() => {
 }, 4);
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-    if (id === "dhsn:quest_test_schaltalgebra_clear") {
+    if (id === "dhsn:quest_test_switching_algebra_clear") {
         substitute = undefined;
         world.setDynamicProperty("dhsn:schaltalgebra_test_substitute", undefined);
         return;
