@@ -5,8 +5,8 @@ Phase 1 umfasst Begrüßung, Problembeschreibung und die Entscheidung, Professor
 ## Vorbereitung und Start
 
 - Behavior- und Resource-Pack müssen aktiv sein. Die Änderungen an Turings Darstellung erfordern ein erneutes Betreten der Welt mit beiden aktualisierten Packs.
-- Das Map-Team platziert `dhsn:alan_turing` in Raum 120. Das Skript erzeugt oder versetzt keine NPCs. Positionen, Blickrichtungen und Eingangsbereiche müssen nicht konfiguriert werden.
-- Lucas (`dhsn:ersti_coach`) steht ebenfalls im Raum und wird für den Hinweis direkt angesprochen. Es ist kein Lucas-Button im Professor-Dialog und keine Platzierung im Setup-Menü nötig.
+- Das Map-Team platziert `dhsn:alan_turing` in Raum 120. Das Skript erzeugt oder versetzt keine NPCs. Für den Professor müssen keine Positionen, Blickrichtungen oder Eingangsbereiche konfiguriert werden.
+- Für Lucas (`dhsn:ersti_coach`) kann im Setup-Menü bereits ein künftiger Spawnpunkt gespeichert werden. Dieser Schritt umfasst nur die Konfiguration; automatisches Spawnen ist noch nicht implementiert. Für den Hinweisdialog wird daher weiterhin ein vorhandener Lucas im Raum direkt angesprochen.
 - Einzige Voraussetzung ist `dhsn:studierendenausweis` im Inventar. Sein Besitz gilt als Nachweis für den Abschluss von „Operation Erstsemester“; deren gespeicherter Fortschritt wird nicht zusätzlich geprüft. Der Ausweis wird nicht verbraucht.
 
 Beim Weltbeitritt und Skriptneuladen wird die Interaktion automatisch aktiviert. Ein noch ungeladener Professor verhindert den Start nicht: Der Spieler spricht ihn an, sobald er vor ihm steht. Normale Respawns erzeugen keinen weiteren Durchlauf. Falls mehrere Turing-NPCs platziert sind, teilen sie denselben Weltfortschritt; es gibt keine individuelle Quest pro NPC.
@@ -21,10 +21,12 @@ Als Spieler ausführen:
 
 Danach den Chat schließen. Der gemeinsame Kompass „Quest-Setup“ wird nur einmal vergeben. Rechtsklick öffnet das zuletzt verwendete Menü, Schleichen und Rechtsklick die Quest-Auswahl. Das Zahlenchaos-Menü zeigt Einleitungs-/Aufgabenstand und Hinweisnutzung an und bietet:
 
-- **Quest starten / zurücksetzen:** laufende Interaktionen und Formulare abbrechen, Cleanup abwarten, ausschließlich Zahlenchaos-Einleitung, Aufgabe, Hinweisnutzung und Abschluss löschen und die Interaktion neu aktivieren. Andere Queststände, vorhandene Ausweise und bereits vergebene ECTS bleiben bestehen. Ein neuer Durchlauf kann die Belohnung erneut verdienen. Die Welt muss dafür keinen geladenen Turing oder Lucas enthalten.
+- **Lucas: Position und Blickrichtung:** an den künftigen Spawnpunkt stellen, in die gewünschte Blickrichtung schauen und den Knopf wählen. Exakte Position, Rotation und Dimension werden sofort in der Welt gespeichert. Das Menü zeigt die gespeicherten Werte und markiert den Knopf als gesetzt. Fehlende oder ungültige Konfiguration erscheint als „nicht gesetzt“ und kann ersetzt oder gelöscht werden.
+- **Konfiguration löschen:** ausschließlich den Lucas-Spawnpunkt löschen. Quest-Fortschritt, vorhandene NPCs, Ausweise und ECTS bleiben bestehen.
+- **Quest starten / zurücksetzen:** laufende Interaktionen und Formulare abbrechen, Cleanup abwarten, ausschließlich Zahlenchaos-Einleitung, Aufgabe, Hinweisnutzung und Abschluss löschen und die Interaktion neu aktivieren. Der Lucas-Spawnpunkt, andere Queststände, vorhandene Ausweise und bereits vergebene ECTS bleiben bestehen. Ein neuer Durchlauf kann die Belohnung erneut verdienen. Die Welt muss dafür keinen geladenen Turing oder Lucas enthalten.
 - **Schließen:** Menü ohne Fortschrittsänderung verlassen.
 
-Es gibt keinen Platzierungs- oder Konfiguration-löschen-Knopf, da keine Phase Map-Konfiguration benötigt. Der frühere Platzhalterbefehl `/dhsn:quest_number_chaos_start` wird nicht registriert.
+Der Spawnpunkt liegt getrennt vom Fortschritt als `{ position, rotation, dimensionId }` in `dhsn:number_chaos_lucas_map_layout`. Er übersteht Welt-/Skriptneustarts, Quest-Reset und die allgemeine Map-Bereinigung. Speichern oder Löschen verändert keine laufenden Dialoge und erzeugt oder versetzt keine NPCs. Der Questablauf liest diesen Wert noch nicht; eine fehlende Konfiguration verhindert weder Start/Reset noch Dialoge. Der frühere Platzhalterbefehl `/dhsn:quest_number_chaos_start` wird nicht registriert.
 
 ## Dialog und Speicherung
 
@@ -69,6 +71,8 @@ Die Bestätigung wird vor der Auszahlung gespeichert. Zahlenchaos verwendet unve
 ## Prüfungen durch den Nutzer
 
 Agentenseitig sind ausschließlich statische Prüfungen vorgesehen. Folgende Verhaltenstests führt der Nutzer aus:
+
+Für die Lucas-Konfiguration: Position mit Blickrichtung setzen, Menü erneut öffnen und Werte vergleichen; nach Welt-/Skriptneustart sowie Quest-Reset erneut prüfen. „Konfiguration löschen“ muss nur den Spawnpunkt entfernen. Speichern, Reset und Löschen dürfen keine NPCs erzeugen oder versetzen. Fehlende Konfiguration darf bestehende Dialoge und Reset nicht blockieren. Eine allgemeine Map-Bereinigung nur ausdrücklich und bewusst ausführen; der Spawnpunkt muss dabei erhalten bleiben.
 
 1. Raum betreten: kein Dialog. Turing ohne Ausweis ansprechen: alternativer Dialog mit Verweis auf die Studienorganisation in Raum 113/114, kein neuer Fortschritt oder Questlog-Eintrag. Eingebauten Schließen-Knopf, erneute Interaktion und Wiederherstellung seiner Idle-Gesten prüfen. Mit Ausweis: Einleitung; der Ausweis bleibt erhalten.
 2. Einen Ausweis ohne gespeicherten Erstsemester-Abschluss im Inventar haben: Einleitung ist trotzdem verfügbar. Ein gespeicherter Abschluss ohne Ausweis im Inventar genügt dagegen nicht.

@@ -1,11 +1,20 @@
 import { system } from '@minecraft/server'
 import {
+    format,
     giveSetupCompass,
+    mark,
     registerSetupMenu,
     runMenu,
 } from '../../util/setup-menu.js'
 import { restartQuest } from './control.js'
-import { readFinalResult, readIntroResult, readTaskResult } from './persist.js'
+import {
+    clearSetupConfig,
+    readFinalResult,
+    readIntroResult,
+    readLucasConfig,
+    readTaskResult,
+    writeLucasConfig,
+} from './persist.js'
 
 /** @type {string} Shared compass menu identifier. */
 const MENU_ID = 'number_chaos'
@@ -33,35 +42,74 @@ function describeProgress() {
 }
 
 /**
- * Opens quest controls using the shared compass and menu error handling.
- * Turing and Lucas are existing map NPCs; no positions or zones are configured.
+ * Saves the builder's exact position and facing direction for Lucas's later spawn.
+ * @param {import('@minecraft/server').Player} player Builder at the spawn position.
+ * @returns {string} Confirmation displayed above the refreshed setup form.
+ * @throws {Error} If capturing the placement or writing world storage fails.
+ */
+function setLucas(player) {
+    const position = player.location
+    writeLucasConfig({
+        dimensionId: player.dimension.id,
+        position,
+        rotation: player.getRotation(),
+    })
+    return `Lucas: ${format(position)} und Blickrichtung gespeichert.`
+}
+
+/**
+ * Clears Lucas's placement without resetting quest progress or changing NPCs.
+ * @returns {string} Confirmation displayed above the refreshed setup form.
+ * @throws {Error} If clearing world storage fails.
+ */
+function clearSetup() {
+    clearSetupConfig()
+    return 'Position und Blickrichtung für Lucas gelöscht.'
+}
+
+/**
+ * Opens quest controls and Lucas placement settings using the shared compass.
+ * Placement changes save immediately; spawning does not yet consume these settings.
+ * Closing leaves quest progress unchanged. Invalid placement is displayed as unset.
  * @param {import('@minecraft/server').Player} player Builder opening the menu.
  * @returns {Promise<void>} Resolves after closing or disconnecting.
+ * @throws {Error} If world storage cannot be read.
  */
 export function openSetupMenu(player) {
     return runMenu(player, {
         id: MENU_ID,
         title: 'Quest-Setup: Zahlenchaos im Hörsaal',
-        render: () => ({
-            lines: [
-                'Professor Turing (dhsn:alan_turing) muss bereits in Raum 120 stehen.',
-                'Für Hinweise muss Lucas (dhsn:ersti_coach) ebenfalls im Raum stehen.',
-                'Interaktion startet den Dialog. Es werden keine Positionen oder Eingänge gespeichert.',
-                describeProgress(),
-                'Start/Reset löscht nur den Fortschritt dieser Quest. Voraussetzungen bleiben bestehen.',
-                'Bereits vergebene ECTS bleiben erhalten. Nach Reset kann die Belohnung erneut verdient werden.',
-            ],
-            entries: [
-                {
-                    text: 'Quest starten / zurücksetzen',
-                    run: async () => {
-                        await restartQuest(player)
-                        return 'close'
+        render: () => {
+            const lucas = readLucasConfig()
+            return {
+                lines: [
+                    'Professor Turing (dhsn:alan_turing) muss bereits in Raum 120 stehen.',
+                    'Für Hinweise wird weiterhin ein vorhandener Lucas (dhsn:ersti_coach) im Raum benötigt.',
+                    `Lucas-Spawnpunkt: ${lucas ? `${format(lucas.position)} (${lucas.dimensionId}); Blickrichtung: ${lucas.rotation.x} / ${lucas.rotation.y}` : 'nicht gesetzt'}`,
+                    'Für Lucas am gewünschten Spawnpunkt hinstellen und in seine spätere Blickrichtung schauen. Die Einstellung wird sofort gespeichert.',
+                    'Der gespeicherte Spawnpunkt wird noch nicht verwendet. Das Menü erzeugt oder versetzt keine NPCs.',
+                    'Interaktion startet den Dialog. Für Professor Turing werden keine Positionen oder Eingänge gespeichert.',
+                    describeProgress(),
+                    'Start/Reset löscht nur den Fortschritt dieser Quest. Lucas-Spawnpunkt und Voraussetzungen bleiben bestehen.',
+                    'Bereits vergebene ECTS bleiben erhalten. Nach Reset kann die Belohnung erneut verdient werden.',
+                ],
+                entries: [
+                    {
+                        text: `${mark(lucas)}Lucas: Position und Blickrichtung`,
+                        run: () => setLucas(player),
                     },
-                },
-                { text: 'Schließen', run: () => 'close' },
-            ],
-        }),
+                    { text: 'Konfiguration löschen', run: clearSetup },
+                    {
+                        text: 'Quest starten / zurücksetzen',
+                        run: async () => {
+                            await restartQuest(player)
+                            return 'close'
+                        },
+                    },
+                    { text: 'Schließen', run: () => 'close' },
+                ],
+            }
+        },
     })
 }
 

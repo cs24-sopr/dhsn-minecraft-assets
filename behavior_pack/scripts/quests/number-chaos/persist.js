@@ -9,6 +9,90 @@ const TASK_PROPERTY = 'dhsn:number_chaos_task_dialog'
 /** @type {string} Final dialogue and completion checkpoint. */
 const FINAL_PROPERTY = 'dhsn:number_chaos_final_dialog'
 
+/** @type {string} Lucas placement; preserved by quest reset and general map cleanup. */
+const LUCAS_CONFIG_PROPERTY = 'dhsn:number_chaos_lucas_map_layout'
+
+/**
+ * Saved Lucas placement for later spawning, separate from quest progress.
+ * @typedef {object} LucasPlacement
+ * @property {import('@minecraft/server').Vector3} position Exact spawn coordinates.
+ * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
+ * @property {string} dimensionId Dimension containing the spawn position.
+ */
+
+/**
+ * Checks whether a value is a non-array object.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is Record<string, unknown>} Whether properties can be inspected.
+ */
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Validates Lucas's placement without accessing entities or dimensions.
+ * @param {unknown} value Candidate placement.
+ * @returns {value is LucasPlacement} Whether all saved fields are valid.
+ */
+function isLucasPlacement(value) {
+    return (
+        isRecord(value) &&
+        typeof value.dimensionId === 'string' &&
+        value.dimensionId.length > 0 &&
+        isRecord(value.position) &&
+        typeof value.position.x === 'number' &&
+        Number.isFinite(value.position.x) &&
+        typeof value.position.y === 'number' &&
+        Number.isFinite(value.position.y) &&
+        typeof value.position.z === 'number' &&
+        Number.isFinite(value.position.z) &&
+        isRecord(value.rotation) &&
+        typeof value.rotation.x === 'number' &&
+        Number.isFinite(value.rotation.x) &&
+        typeof value.rotation.y === 'number' &&
+        Number.isFinite(value.rotation.y)
+    )
+}
+
+/**
+ * Reads Lucas's saved setup; malformed values are shown as unset without overwriting them.
+ * @returns {LucasPlacement | undefined} Valid placement, or undefined if absent or invalid.
+ * @throws {Error} If world storage cannot be read.
+ */
+export function readLucasConfig() {
+    const raw = world.getDynamicProperty(LUCAS_CONFIG_PROPERTY)
+    if (typeof raw !== 'string') return undefined
+    let value
+    try {
+        value = JSON.parse(raw)
+    } catch {
+        return undefined
+    }
+    return isLucasPlacement(value) ? value : undefined
+}
+
+/**
+ * Saves Lucas's placement immediately without changing quest progress or existing NPCs.
+ * @param {LucasPlacement} placement Exact position, rotation, and dimension to save.
+ * @returns {void}
+ * @throws {Error} If the placement is invalid or writing world storage fails.
+ */
+export function writeLucasConfig(placement) {
+    if (!isLucasPlacement(placement)) {
+        throw new Error('Ungültige Position für Lucas.')
+    }
+    world.setDynamicProperty(LUCAS_CONFIG_PROPERTY, JSON.stringify(placement))
+}
+
+/**
+ * Deletes only Lucas's saved placement, preserving quest progress and existing NPCs.
+ * @returns {void}
+ * @throws {Error} If clearing world storage fails.
+ */
+export function clearSetupConfig() {
+    world.setDynamicProperty(LUCAS_CONFIG_PROPERTY, undefined)
+}
+
 /**
  * Phase 1 checkpoint, shared by the single-player world.
  * @typedef {object} IntroResult
@@ -169,7 +253,7 @@ export function writeFinalResult(result) {
 }
 
 /**
- * Clears all quest phases without removing NPCs or already awarded ECTS.
+ * Clears all quest phases, preserving Lucas's placement, NPCs, and already awarded ECTS.
  * The caller must stop and await the active run before a manual reset.
  * @returns {void}
  * @throws {Error} If writing world storage fails.
