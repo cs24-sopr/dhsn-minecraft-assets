@@ -31,7 +31,7 @@ Ersetzt die echte Map, die es noch nicht gibt: Der Befehl baut alles, was die Qu
 | Ausgang | x 8, z 4 (Ostwand) | Zwei Blöcke hohe Öffnung. |
 | Teleporter | x 12 bis 14, z 3 bis 5 | Lila Betonplatte mit Zaubertisch in der Mitte, auf einem Platz vor dem Ausgang. |
 | Insel | x 24 bis 34, z 0 bis 8 | Zweiter Platz mit einem Tor aus Eisengittern zwischen zwei Pfeilern (x 33). |
-| Professor | x 31, z 4 | Platzhalter-NPC mit dem Tag `dhsn:awakening_professor`. |
+| Ersti-Coach | x 31, z 4 | Lucas (`dhsn:ersti_coach`) mit dem Tag `dhsn:awakening_professor`. |
 
 Danach bist du im Zimmer neben dem Bett, der Wecker klingelt, und im Chat steht eine Zeile zum Zurücksetzen. Ein erneuter Aufruf baut alles an der neuen Position neu auf (den NPC des letzten Durchlaufs erkennt der Test am Tag und ersetzt ihn) und startet die Quest von vorn.
 

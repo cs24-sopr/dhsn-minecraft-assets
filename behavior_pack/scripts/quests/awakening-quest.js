@@ -12,7 +12,7 @@ import { questlog } from "../questlog.js";
 // 3. The player searches the chest in the room and gets a backpack and food.
 // 4. The player leaves the building and steps onto the portal in front of the entrance. It teleports
 //    them to the gate of the campus island, where the side quest "Gelände erkunden" starts.
-// 5. The player talks to the (chaotic) professor in front of the main entrance. The quest is done.
+// 5. The player talks to the Ersti-Coach in front of the main entrance. The quest is done.
 // The progress is stored in the world, per player, so it survives /reload and restarting the world.
 // Commands: see the bottom of this file. Documentation: docs/quests/awakening-quest.md
 //
@@ -101,9 +101,11 @@ const CHEST_LOOT = [
     { item: "minecraft:apple", amount: 2 },
 ];
 
-// The professor in front of the main entrance. Any NPC entity that carries this tag is the professor,
+// The Ersti-Coach in front of the main entrance. Any NPC entity that carries this tag is the coach,
 // so the quest does not depend on which entity the build team uses. In the world:
-//   /tag @e[type=dhsn:frau_humboldt,r=5] add dhsn:awakening_professor
+//   /tag @e[type=dhsn:ersti_coach,r=5] add dhsn:awakening_professor
+// The tag, the step "professor" and the code names still say "professor" (the NPC was planned as a professor);
+// they stay as they are so that worlds with a tagged NPC or saved progress keep working.
 export const PROFESSOR_TAG = "dhsn:awakening_professor";
 
 // The steps of the quest, in order. The progress of a player is one of them.
@@ -121,7 +123,7 @@ const TEXTS = {
     objChest: "Die Truhe durchsuchen",
     objPortal: "Den Teleporter benutzen",
     objSideQuest: "Nebenquest „Gelände erkunden“ gestartet",
-    objProfessor: "Den Professor am Haupteingang ansprechen",
+    objProfessor: "Den Ersti-Coach am Haupteingang ansprechen",
     alarmOff: "Du haust auf den Wecker. Endlich Ruhe!",
     afterRide: "Wow, das also ist deine neue Hochschule! Im Zimmer steht noch eine Truhe. Sieh mal nach, was drin ist.",
     chestLocked: "Die Truhe läuft nicht weg. Schau dich erst einmal um.",
@@ -138,8 +140,8 @@ const TEXTS = {
     // The title at the end of the camera ride.
     universityName: "Duale Hochschule Sachsen",
     universitySubtitle: "Willkommen",
-    professorName: "Chaotischer Professor",
-    professorWelcome: "Huch, ein neues Gesicht! Willkommen an der Hochschule! "
+    professorName: "Ersti-Coach Lucas",
+    professorWelcome: "Huch, ein neues Gesicht! Willkommen an der Hochschule! Ich bin Lucas, dein Ersti-Coach. "
         + "Entschuldige das Durcheinander, ich suche seit Tagen meine Unterlagen. Sieh dich ruhig auf dem Gelände um, "
         + "wir sehen uns sicher bald wieder.",
     professorWelcomeButton: "Danke, bis bald!",
