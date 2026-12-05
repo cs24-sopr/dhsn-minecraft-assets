@@ -87,7 +87,8 @@ class QuestlogEntry {
         if (this._text != null) return this._text
 
         const lines = this._lines.map((line) => ` - ${line}`).join('\n')
-        this._text = `§6${this._title}§r\n${lines}`
+        // An entry without lines is only its title (e.g. the "Delivery-Modus aus" line).
+        this._text = lines ? `§6${this._title}§r\n${lines}` : `§6${this._title}§r`
 
         return this._text
     }
