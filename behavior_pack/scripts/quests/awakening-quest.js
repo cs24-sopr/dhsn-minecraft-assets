@@ -103,7 +103,7 @@ const CHEST_LOOT = [
 
 // The professor in front of the main entrance. Any NPC entity that carries this tag is the professor,
 // so the quest does not depend on which entity the build team uses. In the world:
-//   /tag @e[type=dhsn:studienorganisation,r=5] add dhsn:awakening_professor
+//   /tag @e[type=dhsn:frau_humboldt,r=5] add dhsn:awakening_professor
 export const PROFESSOR_TAG = "dhsn:awakening_professor";
 
 // The steps of the quest, in order. The progress of a player is one of them.

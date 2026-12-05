@@ -4,6 +4,7 @@
     - [Standard Blocks](#1-for-standard-blocks-format-bedrock-block)
     - [Entities & Animated Objects](#2-for-entities--animated-objects-format-bedrock-entity)
 - [Scripts: Quest Events](#scripts-quest-events)
+- [NPC Name Changes](#npc-name-changes)
 - [Scripts: ECTS](#scripts-ects)
 - [Scripts: Saved data](#scripts-saved-data)
 - [Testing In-Game (Bedrock on Linux)](#testing-in-game-bedrock-on-linux)
@@ -36,8 +37,6 @@ If you want to create a Multiblock-Item with Dimensions bigger than 16x16x16 you
 ### 2. For Entities & Animated Objects (Format: `Bedrock Entity`)
 
 Creating entities requires linking the 3D model, textures, animations, and gameplay logic together through specific JSON configuration files.
-
-**You can use the entitiy structure for the ventilator entity for reference **
 
 #### Step-by-Step Creation Guide
 
@@ -190,9 +189,15 @@ Reusable building blocks for detecting what players do in quests (picking up ite
 
 The quest "Schaltalgebra" (redstone puzzle room) is described in [docs/quests/schaltalgebra-quest.md](docs/quests/schaltalgebra-quest.md), the quest "Auf Wohnungssuche" (apartment offers in seminar room 209) in [docs/quests/housing-quest.md](docs/quests/housing-quest.md), the quest "Hitze-Hilfe" (find and seal 5 heat leaks with a thermometer and a toolbox) in [docs/quests/heat-help-quest.md](docs/quests/heat-help-quest.md).
 
+"Operation Erstsemester" uses `/scriptevent dhsn:operation_freshman_setup` to configure Frau Humboldt in rooms 113/114 and any number of entrance zones through the same compass. Valid configuration starts/resumes the quest automatically when joining the world; the menu's start/reset action explicitly clears quest progress. See [docs/quests/operation-freshman-map-guide.md](docs/quests/operation-freshman-map-guide.md) (German).
+
+## NPC Name Changes
+
+The NPC rename history and corresponding entity identifier changes are documented in [docs/npc-name-changes.md](docs/npc-name-changes.md).
+
 ## Scripts: ECTS
 
-Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Erstie, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).
+Students collect ECTS (at most 180) as experience levels: 1 ECTS = 1 level, stored in the world and kept in sync with the level. Quests give them with `addEcts(player, amount)` from `behavior_pack/scripts/ects.js`; command blocks can use `/scriptevent dhsn:ects_add <n>`. The title (Ersti, Fortgeschritten, bald fertig!, Abschluss) is shown in a label above the XP bar (`resource_pack/ui/hud_screen.json`). See the German documentation in [docs/Ects.md](docs/Ects.md).
 
 The toolbox (`dhsn:toolbox`) repairs cracks (`dhsn:cracks`): the first right-click seals a crack (no more steam), the second removes it. The quest "Hitze-Hilfe" restricts it to its 5 leaks while the quest runs, see [docs/toolbox.md](docs/toolbox.md) (German).
 

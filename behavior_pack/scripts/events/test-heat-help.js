@@ -9,7 +9,7 @@ import { giveSetupCompass } from "../util/setup-menu.js";
 //   /scriptevent dhsn:quest_test_heat_help
 // It builds, from the player towards the east (+X), a small house with three floors:
 // - basement ("Keller", leak 4),
-// - ground floor: "Raum 203" with Prof. Hadid (dhsn:martina_thoenert) and a ladder, "Seminargruppenraum" (leak 1),
+// - ground floor: "Raum 203" with Prof. Hadid (dhsn:zaha_hadid) and a ladder, "Seminargruppenraum" (leak 1),
 //   "Eingang" (leak 2), "Bibliothek" (leak 5),
 // - roof ("Dach", leak 3).
 // Every leak is a crack (dhsn:cracks) on the north wall. Like in the real map, the test does NOT tell the quest where

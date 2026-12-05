@@ -39,7 +39,7 @@ import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAK_KINDS, LEAKS, missing
 // Prof. Hadid: the NPC with this tag. The asset is the one of Prof. Dr. Martina Thönert / Zaha Hadid (assets#154:
 // reused, final). The setup menu sets the tag; the script sets her name.
 export const LECTURER_TAG = "dhsn:heat_help_lecturer";
-export const LECTURER_ENTITY = "dhsn:martina_thoenert";
+export const LECTURER_ENTITY = "dhsn:zaha_hadid";
 const LECTURER_NAME = "Prof. Dr. Zaha Hadid";
 
 export const THERMOMETER_ITEM = "dhsn:crack_o_meter";

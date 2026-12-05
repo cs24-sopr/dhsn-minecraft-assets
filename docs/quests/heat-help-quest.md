@@ -54,7 +54,7 @@ In `heat-help-quest.js` and `heat-help-logic.js`:
 | `FLOOR_HEIGHT` | 5 | one floor: 4 blocks of room + 1 floor block |
 | `THERMOMETER_SYMBOL` | `""` | sign in front of the temperature; the 🌡 of the quest description does not render in Minecraft |
 | `THERMOMETER_INTERVAL` | 5 ticks | how often the reading is taken; the questlog itself is sent to the screen once per second |
-| `LECTURER_ENTITY` | `dhsn:martina_thoenert` | the asset of Prof. Dr. Martina Thönert, who is renamed Prof. Dr. Zaha Hadid (`dhsn-minecraft-assets#154`); a separate NPC from the lecturer of "Auf Wohnungssuche" |
+| `LECTURER_ENTITY` | `dhsn:zaha_hadid` | the asset of Prof. Dr. Martina Thönert, who is renamed Prof. Dr. Zaha Hadid (`dhsn-minecraft-assets#154`); a separate NPC from the lecturer of "Auf Wohnungssuche" |
 | `TEXTS` | | all texts; dialogs word for word from the story team's dialog file |
 
 Floor of a height: `floor((y − ground floor block) / 5)`; 0 = ground floor, −1 = basement. The ground floor block is set in the setup menu.
@@ -65,7 +65,7 @@ Floor of a height: `floor((y − ground floor block) / 5)`; 0 = ground floor, �
 
 | Button | Saves |
 | --- | --- |
-| Raum 203: Prof. Hadid (NPC ansehen) | tag `dhsn:heat_help_lecturer` on the NPC (`dhsn:martina_thoenert`); the script sets the name "Prof. Dr. Zaha Hadid" |
+| Raum 203: Prof. Hadid (NPC ansehen) | tag `dhsn:heat_help_lecturer` on the NPC (`dhsn:zaha_hadid`); the script sets the name "Prof. Dr. Zaha Hadid" |
 | Leck 1 … 5 (Riss ansehen) | position and direction of the crack |
 | Erdgeschoss: Boden (draufstellen) | height of the ground floor block |
 | Aufbau prüfen | missing values, block at every leak (crack, or air while the quest does not run), basement below the ground floor, exactly one Hadid |

@@ -6,7 +6,7 @@ Für das Map-Team. Die Quest kennt keine festen Koordinaten: Prof. Hadid, die 5 
 
 | Was | Wo | Hinweis |
 | --- | --- | --- |
-| Prof. Dr. Zaha Hadid: ein NPC `dhsn:martina_thoenert` | Seminarraum 203 | dasselbe Asset wie Prof. Dr. Martina Thönert / Zaha Hadid, aber ein **eigener** NPC (nicht die Dozentin von „Auf Wohnungssuche“). Den Namen setzt das Skript. |
+| Prof. Dr. Zaha Hadid: ein NPC `dhsn:zaha_hadid` | Seminarraum 203 | dasselbe Asset wie Prof. Dr. Martina Thönert / Zaha Hadid, aber ein **eigener** NPC (nicht die Dozentin von „Auf Wohnungssuche“). Den Namen setzt das Skript. |
 | Leck 1: Riss `dhsn:cracks` | Seminargruppenraum (gekipptes Fenster) | Den Riss **vor eine Wand** setzen (in einen Luftblock). Er zeigt in die Richtung, in die man beim Setzen schaut. |
 | Leck 2: Riss | Eingangsbereich (Eingangstür) | |
 | Leck 3: Riss | Dach (ungedämmte Stelle) | |

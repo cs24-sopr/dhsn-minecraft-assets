@@ -5,7 +5,6 @@ import {
     world,
 } from '@minecraft/server'
 
-import * as Config from './config.js'
 import * as Persist from './persist.js'
 
 /**
@@ -46,6 +45,14 @@ export class WalkToResult {
 
 /** @type {Map<string, () => void>} Interruption callbacks for the current walk in each dimension. */
 const activeWalks = new Map()
+
+/**
+ * Interrupts active Lucas walks so a quest reset can await their normal cleanup.
+ * @returns {void}
+ */
+export function cancelLucasWalks() {
+    for (const interruptWalk of activeWalks.values()) interruptWalk()
+}
 
 /**
  * Checks a condition once per tick
@@ -685,36 +692,36 @@ export async function walkTo(
 }
 
 /**
- * Reuses or spawns Frau Sommer, then applies the configured study office position and rotation.
- * @param {'113' | '114'} room Study office room whose placement to use.
- * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Sommer entity.
+ * Reuses or spawns Frau Humboldt, then applies the configured study office position and rotation.
+ * @param {import('./persist.js').MrsHumboldtPlacement} placement Office placement from the active run's configuration.
+ * @returns {import('@minecraft/server').Entity} The existing or newly spawned Frau Humboldt entity.
  * @throws {Error} If querying, spawning, or configuring the entity fails.
  */
-export function spawnMrsSommer(room) {
-    const dimension = world.getDimension(Config.MRS_SOMMER.dimensionId)
+export function spawnMrsHumboldt(placement) {
+    const dimension = world.getDimension(placement.dimensionId)
 
-    const existingSommer = dimension.getEntities({
-        type: 'dhsn:studienorganisation',
+    const existingHumboldt = dimension.getEntities({
+        type: 'dhsn:frau_humboldt',
     })[0]
 
-    const { position, rotation } = Config.MRS_SOMMER.spawn[room]
+    const { position, rotation } = placement
 
-    const sommer =
-        existingSommer ??
-        dimension.spawnEntity('dhsn:studienorganisation', position)
+    const humboldt =
+        existingHumboldt ??
+        dimension.spawnEntity('dhsn:frau_humboldt', position)
 
-    sommer.nameTag = 'Frau Sommer'
-    sommer.teleport(position, { rotation })
+    humboldt.nameTag = 'Frau Humboldt'
+    humboldt.teleport(position, { rotation })
 
-    return sommer
+    return humboldt
 }
 
 /**
- * Selects Frau Sommer's study office room for the player's course.
+ * Selects Frau Humboldt's study office room for the player's course.
  * @param {import('./persist.js').PlayerCourse | undefined} playerCourse Selected course, if available.
  * @returns {'113' | '114'} Room 113 for Informatik and NIIA; room 114 for other or missing courses.
  */
-export function getMrsSommerRoom(playerCourse) {
+export function getMrsHumboldtRoom(playerCourse) {
     if (
         playerCourse === 'computer-science' ||
         playerCourse === 'sustainable-engineering'
@@ -812,11 +819,11 @@ function onEntityLoad(event) {
     }
 }
 
-/** @type {boolean} Whether command setup has registered the Lucas load handler. */
+/** @type {boolean} Whether quest setup has registered the Lucas load handler. */
 let lucasCleanupRegistered = false
 
 /**
- * Activates Lucas cleanup when the quest start command runs.
+ * Activates Lucas cleanup when the quest resumes or the setup menu starts it.
  * Repeated calls keep a single entity-load subscription.
  * @returns {void}
  * @throws {Error} If registration, storage access, or entity cleanup fails.
