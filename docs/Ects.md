@@ -88,13 +88,14 @@ Alle brauchen Cheats. Vom Spieler ausgeführt, gelten sie für ihn selbst. **Aus
 
 Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte legt das Story-Team fest.
 
-| Quest                      | Issue         | ECTS                                                                                     | Stand                                            |
-| -------------------------- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Aushilfe in der Bibliothek | `project#91`  | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`)                                      | angebunden; die Challenge danach gibt keine ECTS |
-| Schaltalgebra              | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`)                               | angebunden, einmalig beim Lösen des Rätsels      |
-| Auf Wohnungssuche          | `#124`        | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`) | angebunden, einmalig beim Lösen                  |
-| …                          |               |                                                                                          |                                                  |
-| **Summe**                  |               | **20 / 180**                                                                             |                                                  |
+| Quest                                 | Issue         | ECTS                                                                                                               | Stand                                            |
+| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Aushilfe in der Bibliothek            | `project#91`  | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`)                                                                | angebunden; die Challenge danach gibt keine ECTS |
+| Schaltalgebra                         | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`)                                                         | angebunden, einmalig beim Lösen des Rätsels      |
+| Auf Wohnungssuche                     | `#124`        | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`)                           | angebunden, einmalig beim Lösen                  |
+| Zahlenchaos im Hörsaal                | `#94`         | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
+| …                                     |               |                                                                                                                    |                                                  |
+| **Summe (jeweils höchste Belohnung)** |               | **22 / 180**                                                                                                       |                                                  |
 
 ## Testen
 
