@@ -9,7 +9,7 @@ Das Menü gehört zu [operation-freshman/setup.js](../../behavior_pack/scripts/q
 - Behavior- und Resource-Pack müssen in der Welt aktiv sein. Zum Einrichten brauchst du Zugriff auf Befehle; Kreativmodus erleichtert das Platzieren.
 - Räume **113 und 114** benötigen je eine geeignete Position für Frau Humboldt. Beide Räume müssen in derselben Dimension liegen.
 - Platziere Lucas (`dhsn:ersti_coach`) so, dass er die Spieler an den vorgesehenen Eingängen erreichen kann. Es können zunächst mehrere Coaches stehen: Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas in der Dimension des Spielers ausgewählt. Die anderen Coaches werden entfernt, auch wenn ihre Chunks erst später geladen werden.
-- Frau Humboldt (`dhsn:studienorganisation`) wird im zum Studiengang passenden Raum wiederverwendet oder erzeugt: **113** für Informatik und Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen, **114** für die übrigen Studiengänge. Es müssen nicht zwei Humboldt-NPCs platziert werden.
+- Frau Humboldt (`dhsn:frau_humboldt`) wird im zum Studiengang passenden Raum wiederverwendet oder erzeugt: **113** für Informatik und Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen, **114** für die übrigen Studiengänge. Es müssen nicht zwei Humboldt-NPCs platziert werden.
 
 Raumnummer-Schilder und Goldblöcke sind für die Einrichtung nicht erforderlich. Der frühere Befehl `/dhsn:quest_operation_freshman_start` und seine Markersuche wurden entfernt.
 
