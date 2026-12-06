@@ -736,12 +736,6 @@ export function getMrsHumboldtRoom(playerCourse) {
 const LUCAS_TYPE = 'dhsn:ersti_coach'
 
 /**
- * @type {string} Coaches with this tag belong to another quest (e.g. Lucas in "Gefahr aus dem Netz");
- * this quest never selects them as its own Lucas.
- */
-export const OTHER_QUEST_LUCAS_TAG = 'dhsn:other_quest_lucas'
-
-/**
  * Removes other loaded coaches after an entrance has been claimed.
  * The selected ID remains authoritative even if its entity is currently unloaded.
  * Removal is currently disabled so coaches remain available to other quests.
@@ -770,10 +764,7 @@ export function removeOtherLucases() {
  */
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
-    const candidates = player.dimension.getEntities({
-        type: LUCAS_TYPE,
-        excludeTags: [OTHER_QUEST_LUCAS_TAG],
-    })
+    const candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
     if (selectedId) {
         return candidates.find((lucas) => lucas.id === selectedId)
     }

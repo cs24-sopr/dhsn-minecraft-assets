@@ -72,9 +72,6 @@ const LECTURER_NAME = "Prof. Dr. Ada Lovelace";
 // He follows players with FOLLOW_TAG (the follow_mob filter in ersti_coach.behavior.json, as in Operation Erstsemester).
 const LUCAS_ENTITY = "dhsn:ersti_coach";
 const LUCAS_TAG = "dhsn:net_threat_lucas";
-// "Operation Erstsemester" removes every coach that is not its own Lucas (on joining the world and whenever one is
-// loaded); this tag tells it to leave ours alone (OTHER_QUEST_LUCAS_TAG in quests/operation-freshman/utils.js).
-const OTHER_QUEST_LUCAS_TAG = "dhsn:other_quest_lucas";
 // His name above the head and the title of his dialogs, as in Operation Erstsemester. An NPC entity sets its default name
 // "NPC" shortly after spawning, so the reconcile sets the name again whenever it differs (like Lovelace's).
 const LUCAS_NAME = "Lucas (mit c)";
@@ -656,13 +653,11 @@ function placeLucas(layout, state, player) {
         if (!lucas) {
             lucas = player.dimension.spawnEntity(LUCAS_ENTITY, beside);
             lucas.addTag(LUCAS_TAG);
-            lucas.addTag(OTHER_QUEST_LUCAS_TAG);
             lucas.nameTag = LUCAS_NAME;
             lucas.triggerEvent("dhsn:start_following");
         } else if (distance(lucas.location, player.location) > LUCAS_MAX_DISTANCE) {
             lucas.teleport(beside);
         }
-        if (!lucas.hasTag(OTHER_QUEST_LUCAS_TAG)) lucas.addTag(OTHER_QUEST_LUCAS_TAG);
         if (lucas.nameTag !== LUCAS_NAME) lucas.nameTag = LUCAS_NAME;
     } catch (error) {
         console.warn(`[net-threat] Could not place Lucas: ${error}`);
