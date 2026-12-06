@@ -13,6 +13,7 @@ Vorhandene Menüs:
 | Auf Wohnungssuche | `/scriptevent dhsn:housing_setup` | `quests/housing-setup.js` | [housing-quest-map-guide.md](quests/housing-quest-map-guide.md) |
 | Hitze-Hilfe | `/scriptevent dhsn:heat_help_setup` | `quests/heat-help-setup.js` | [heat-help-quest-map-guide.md](quests/heat-help-quest-map-guide.md) |
 | Operation Erstsemester | `/scriptevent dhsn:operation_freshman_setup` | `quests/operation-freshman/setup.js` | [operation-freshman-map-guide.md](quests/operation-freshman-map-guide.md) |
+| Zahlenchaos im Hörsaal | `/scriptevent dhsn:number_chaos_setup` | `quests/number-chaos/setup.js` | [number-chaos-map-guide.md](quests/number-chaos-map-guide.md) |
 
 ## Ein Kompass für alle Quests
 
@@ -28,40 +29,60 @@ Vorhandene Menüs:
 ## Ein neues Menü anlegen (für Entwickler)
 
 ```js
-import { boxOf, feetBlock, format, giveSetupCompass, lookedBlock, mark, registerSetupMenu, runMenu } from "../util/setup-menu.js";
+import {
+    boxOf,
+    feetBlock,
+    format,
+    giveSetupCompass,
+    lookedBlock,
+    mark,
+    registerSetupMenu,
+    runMenu,
+} from '../util/setup-menu.js'
 
 function openMenu(player, note) {
     return runMenu(player, {
-        id: "meine_quest",
-        title: "Quest-Setup: Meine Quest",
+        id: 'meine_quest',
+        title: 'Quest-Setup: Meine Quest',
         note,
         render: () => ({
-            lines: ["§7Es fehlt noch: …§r"],
+            lines: ['§7Es fehlt noch: …§r'],
             entries: [
-                { text: `${mark(gesetzt)}Startpunkt`, run: () => { /* speichern */ return "Startpunkt gesetzt."; } },
-                { text: "Schließen", run: () => "close" },
+                {
+                    text: `${mark(gesetzt)}Startpunkt`,
+                    run: () => {
+                        /* speichern */ return 'Startpunkt gesetzt.'
+                    },
+                },
+                { text: 'Schließen', run: () => 'close' },
             ],
         }),
-    });
+    })
 }
 
-registerSetupMenu({ id: "meine_quest", title: "Meine Quest", open: (player) => openMenu(player) });
+registerSetupMenu({
+    id: 'meine_quest',
+    title: 'Meine Quest',
+    open: (player) => openMenu(player),
+})
 // eigener Befehl: giveSetupCompass(player); openMenu(player);
 ```
 
-| Teil | Zweck |
-| --- | --- |
+| Teil                                           | Zweck                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `runMenu(player, { id, title, render, note })` | Menü-Schleife: Knopf → Aktion → Ergebnis oben anzeigen → Menü wieder zeigen, bis eine Aktion `"close"` zurückgibt. `render` läuft vor jedem Anzeigen, ✔ / ✘ sind also immer aktuell. Wirft eine Aktion einen Fehler, bleibt das Menü offen: Die Fehlermeldung steht gelb im Chat (und im Content-Log), oben im Menü ein kurzer Hinweis. Dasselbe Menü öffnet sich pro Spieler nur einmal. Merkt sich `id` am Spieler als zuletzt geöffnetes Menü; `id` muss deshalb dieselbe sein wie bei `registerSetupMenu`. |
-| `registerSetupMenu({ id, title, open })` | Menü für die Kompass-Auswahl anmelden. |
-| `giveSetupCompass(player)` | Kompass geben (nicht doppelt). |
-| `showForm(player, form)` | Formular anzeigen; ist der Chat noch offen, wird es einige Sekunden lang neu versucht. |
-| `confirm(player, title, body, yes, no)` | Rückfrage, `true` beim ersten Knopf. |
-| `feetBlock(player)` | Block, in dem die Füße stehen. |
-| `lookedBlock(player, accepts, what, options)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen). |
-| `lookPoint(player)` | Punkt 10 Blöcke in Blickrichtung (für „wohin schauen“). |
-| `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |
-| `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
+| `registerSetupMenu({ id, title, open })`       | Menü für die Kompass-Auswahl anmelden.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `giveSetupCompass(player)`                     | Kompass geben (nicht doppelt).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `showForm(player, form)`                       | Formular anzeigen; ist der Chat noch offen, wird es einige Sekunden lang neu versucht.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `confirm(player, title, body, yes, no)`        | Rückfrage, `true` beim ersten Knopf.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `feetBlock(player)`                            | Block, in dem die Füße stehen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `lookedBlock(player, accepts, what, options)`  | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen).                                                                                                                                                                                                                                                                                                               |
+| `lookPoint(player)`                            | Punkt 10 Blöcke in Blickrichtung (für „wohin schauen“).                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `boxOf(corners, { below, above })`             | Bereich aus zwei Eckblöcken plus Höhe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `vec`, `format`, `mark`, `LOOK_RANGE`          | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`).
 
 Bei „Operation Erstsemester“ schreibt das Menü über `quests/operation-freshman/persist.js` getrennte Weltwerte für Raum 113, Raum 114 und die Eingänge. „Eingang hinzufügen“ ergänzt je zwei Eckknöpfe. Gespeicherte Einstellungen werden beim nächsten Start/Reset oder Weltbeitritt als validiertes Konfigurationsobjekt eingelesen; ein laufender Durchlauf behält seinen bisherigen Stand. Beim Weltbeitritt wird der Fortschritt fortgesetzt, während „Quest starten / zurücksetzen“ ihn ausdrücklich löscht. Details stehen in der [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
+
+„Zahlenchaos im Hörsaal“ bietet mit „Lucas: Position und Blickrichtung“ eine Platzierungskonfiguration nach dem Vorbild von Frau Humboldt: am Spawnpunkt stehen und in die gewünschte Richtung schauen. Exakte Position, Rotation und Dimension werden sofort in `dhsn:number_chaos_lucas_map_layout` gespeichert und im Menü angezeigt. „Konfiguration löschen“ entfernt nur diesen Weltwert; aktive Durchläufe behalten ihre beim Weltbeitritt oder Reset gelesene Konfiguration. Lucas erscheint bei der Zusage zu Turings Bitte und verschwindet nach erfolgreichem Questabschluss. Er ist mit `dhsn:number_chaos_lucas` getaggt; seine Entity-ID liegt in `dhsn:number_chaos_lucas_entity`. Nur dieser Lucas bietet den Hinweis an. Das Menü zeigt Einleitung, Aufgabe, Hinweisnutzung und Abschlussstand an und verwendet denselben Kompass. „Quest starten / zurücksetzen“ prüft zuerst die Lucas-Konfiguration, beendet dann laufende Dialoge, entfernt den geladenen Quest-Lucas und setzt Zahlenchaos-Fortschritt und Lucas-Identität zurück. Spawnpunkt, andere NPCs und Quests sowie bereits vergebene ECTS bleiben erhalten. Fehlende oder ungültige Konfiguration lehnt den Reset ab, bevor der aktive Durchlauf verändert wird. Nach einem bewussten Reset kann die Belohnung erneut verdient werden. Beim Weltbeitritt oder Skriptneuladen wird gespeicherter Fortschritt ohne Reset fortgesetzt und der Quest-Lucas wiederverwendet oder nachgeladen. Siehe [Einrichtungsanleitung](quests/number-chaos-map-guide.md).

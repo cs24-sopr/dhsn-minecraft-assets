@@ -18,10 +18,10 @@
                         "move": "query.modified_move_speed"
                     },
                     {
-                        "look_between_points": "1.0"
+                        "look_between_points": "!query.property('dhsn:number_chaos_talking')"
                     },
                     {
-                        "confused_gesturing": "1.0"
+                        "confused_gesturing": "!query.property('dhsn:number_chaos_talking')"
                     }
                 ]
             },

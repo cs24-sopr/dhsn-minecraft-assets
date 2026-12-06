@@ -27,3 +27,4 @@ import './events/test-housing.js' // test setup for the housing quest, NOT part 
 import './events/test-heat-help.js' // test setup for the heat help quest, NOT part of the real map
 import './server.js'
 import './quests/operation-freshman/index.js'
+import './quests/number-chaos/index.js'

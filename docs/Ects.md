@@ -95,8 +95,9 @@ Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte le
 | Schaltalgebra | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`) | angebunden, einmalig beim Lösen des Rätsels |
 | Auf Wohnungssuche | `#124` | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`) | angebunden, einmalig beim Lösen |
 | Hitze-Hilfe | `project#202` | 20 (Vorschlag des Story-Teams, `HEAT_HELP_ECTS` in `heat-help-logic.js`) | angebunden, einmalig beim Abschluss bei Prof. Hadid |
+| Zahlenchaos im Hörsaal | `#94` | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
 | … | | | |
-| **Summe** | | **40 / 180** | |
+| **Summe (jeweils höchste Belohnung)** | | **42 / 180** | |
 
 ## Testen
 

@@ -8,7 +8,7 @@ Das Menü gehört zu [operation-freshman/setup.js](../../behavior_pack/scripts/q
 
 - Behavior- und Resource-Pack müssen in der Welt aktiv sein. Zum Einrichten brauchst du Zugriff auf Befehle; Kreativmodus erleichtert das Platzieren.
 - Räume **113 und 114** benötigen je eine geeignete Position für Frau Humboldt. Beide Räume müssen in derselben Dimension liegen.
-- Platziere Lucas (`dhsn:ersti_coach`) so, dass er die Spieler an den vorgesehenen Eingängen erreichen kann. Es können zunächst mehrere Coaches stehen: Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas in der Dimension des Spielers ausgewählt. Die anderen Coaches werden entfernt, auch wenn ihre Chunks erst später geladen werden.
+- Platziere Lucas (`dhsn:ersti_coach`) so, dass er die Spieler an den vorgesehenen Eingängen erreichen kann. Es können zunächst mehrere Coaches stehen: Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas in der Dimension des Spielers ausgewählt. Weitere Lucas-NPCs bleiben erhalten, auch wenn ihre Chunks erst später geladen werden, damit sie anderen Quests weiterhin zur Verfügung stehen.
 - Frau Humboldt (`dhsn:frau_humboldt`) wird im zum Studiengang passenden Raum wiederverwendet oder erzeugt: **113** für Informatik und Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen, **114** für die übrigen Studiengänge. Es müssen nicht zwei Humboldt-NPCs platziert werden.
 
 Raumnummer-Schilder und Goldblöcke sind für die Einrichtung nicht erforderlich. Der frühere Befehl `/dhsn:quest_operation_freshman_start` und seine Markersuche wurden entfernt.
@@ -85,7 +85,7 @@ Beim **erneuten Betreten der Welt** wird die gespeicherte Konfiguration automati
 
 Eine unvollständige oder ungültige Konfiguration verhindert den automatischen Start. Der Grund steht im Content-Log unter `[Operation Erstsemester startup skipped]`. Nach der Korrektur die Welt erneut betreten oder bewusst **„Quest starten / zurücksetzen“** wählen.
 
-Der Reset behält die Map-Einstellungen, stellt aber zuvor entfernte Lucas-NPCs nicht wieder her und nimmt bereits vergebene Ausweise nicht aus dem Inventar. Für einen erneuten Test mit mehreren ursprünglichen Coaches müssen diese wieder platziert werden.
+Der Reset behält die Map-Einstellungen und nimmt bereits vergebene Ausweise nicht aus dem Inventar. Vorhandene Lucas-NPCs bleiben erhalten. Bereits entfernte NPCs werden durch den Reset nicht wiederhergestellt.
 
 ## Speicherung und Skriptstruktur
 

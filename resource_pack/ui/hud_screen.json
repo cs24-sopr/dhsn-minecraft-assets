@@ -111,6 +111,7 @@
     },
 
     "hud_title_text/title_frame/title": {
+        "max_size": ["100% - 40px", "default"],
         "modifications": [
             {
                 "array_name": "bindings",
