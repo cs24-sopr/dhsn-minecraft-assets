@@ -26,3 +26,4 @@ import './events/test-housing.js' // test setup for the housing quest, NOT part 
 import './events/test-finale.js' // test setup for the finale quest, NOT part of the real map
 import './server.js'
 import './quests/operation-freshman/index.js'
+import './quests/number-chaos/index.js'

@@ -738,6 +738,7 @@ const LUCAS_TYPE = 'dhsn:ersti_coach'
 /**
  * Removes other loaded coaches after an entrance has been claimed.
  * The selected ID remains authoritative even if its entity is currently unloaded.
+ * Removal is currently disabled so coaches remain available to other quests.
  * @returns {void}
  * @throws {Error} If storage, entity queries, or removal fails.
  */
@@ -749,7 +750,7 @@ export function removeOtherLucases() {
         for (const lucas of world
             .getDimension(dimensionId)
             .getEntities({ type: LUCAS_TYPE })) {
-            if (lucas.id !== selectedId) lucas.remove()
+            // if (lucas.id !== selectedId) lucas.remove()
         }
     }
 }
@@ -804,6 +805,7 @@ export function selectLucas(player) {
 
 /**
  * Removes a previously unloaded duplicate when its chunk becomes available.
+ * Removal is currently disabled so coaches remain available to other quests.
  * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
  * @returns {void}
  */
@@ -813,7 +815,7 @@ function onEntityLoad(event) {
 
     try {
         const selectedId = Persist.readSelectedLucasId()
-        if (selectedId && entity.id !== selectedId) entity.remove()
+        // if (selectedId && entity.id !== selectedId) entity.remove()
     } catch (error) {
         console.error(`[Operation Erstsemester]: ${String(error)}`)
     }
