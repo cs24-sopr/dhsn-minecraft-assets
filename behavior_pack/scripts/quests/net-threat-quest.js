@@ -519,6 +519,18 @@ function lecturerPlaceFor(state, layout) {
     return layout.lecturerPlaces[state.lecturerAt ?? roomForPhase(state.phase)];
 }
 
+/**
+ * The room Lovelace still has to go to when a room change was interrupted: the world was reloaded while the page with
+ * "Auf nach Raum 108!", "Auf zum Serverraum!" or the farewell was open (the task was saved already, the move only
+ * happens after the button). Otherwise undefined.
+ * @returns {"home" | "office" | "serverRoom" | undefined}
+ */
+function pendingRoom(state) {
+    if (!state?.lecturerAt) return undefined;
+    const room = roomForPhase(state.phase);
+    return state.lecturerAt !== room ? room : undefined;
+}
+
 /** Lovelace goes to another room: saved, black screen for the player, she is moved meanwhile (see fadeAndMove). */
 function moveLecturer(player, room) {
     const state = readState();
@@ -592,11 +604,33 @@ function findLecturers() {
     return [...found.values()];
 }
 
-function findLucases(layout) {
-    try {
-        return getDimension(layout).getEntities({ tags: [LUCAS_TAG] });
-    } catch {
-        return [];
+/** Lucas entities of this quest, in every dimension (also without a layout, so a reset can always remove them). */
+function findLucases() {
+    const found = [];
+    for (const id of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
+        try {
+            found.push(...world.getDimension(id).getEntities({ tags: [LUCAS_TAG] }));
+        } catch {
+            // Dimension not available.
+        }
+    }
+    return found;
+}
+
+/** Lucas leaves: every Lucas of this quest is removed and the players this quest made him follow lose the tag. */
+function removeLucas() {
+    for (const lucas of findLucases()) {
+        try {
+            lucas.triggerEvent("dhsn:stop_following");
+            lucas.remove();
+        } catch {
+            // Already gone.
+        }
+    }
+    for (const p of world.getAllPlayers()) {
+        if (!p.hasTag(OWN_FOLLOW_TAG)) continue;
+        p.removeTag(FOLLOW_TAG);
+        p.removeTag(OWN_FOLLOW_TAG);
     }
 }
 
@@ -622,24 +656,12 @@ function placeLecturer(layout, state) {
  * farewell. Otherwise he is gone.
  */
 function placeLucas(layout, state, player) {
-    const lucases = findLucases(layout);
     const lecturerRoom = state ? state.lecturerAt ?? roomForPhase(state.phase) : "home";
     if (lecturerRoom === "home") {
-        for (const lucas of lucases) {
-            try {
-                lucas.triggerEvent("dhsn:stop_following");
-                lucas.remove();
-            } catch {
-                // Already gone.
-            }
-        }
-        for (const p of world.getAllPlayers()) {
-            if (!p.hasTag(OWN_FOLLOW_TAG)) continue;
-            p.removeTag(FOLLOW_TAG);
-            p.removeTag(OWN_FOLLOW_TAG);
-        }
+        removeLucas();
         return;
     }
+    const lucases = findLucases();
     if (!player?.isValid || player.dimension.id !== getDimension(layout).id) return;
     if (!player.hasTag(FOLLOW_TAG)) {
         player.addTag(FOLLOW_TAG);
@@ -672,9 +694,18 @@ function placeLucas(layout, state, player) {
 function reconcile() {
     try {
         const layout = getLayout();
-        const state = readState();
+        let state = readState();
+        // The farewell page was interrupted (world reloaded): no dialog is open any more, so Lovelace goes home now.
+        if (state?.phase === "done" && pendingRoom(state) === "home" && playersInDialog.size === 0) {
+            writeState({ ...state, lecturerAt: "home" });
+            state = readState();
+        }
         updateQuestlog();
-        if (!layout) return;
+        if (!layout) {
+            // Without places (e.g. after "Alles löschen") the quest cannot go on: Lucas leaves.
+            removeLucas();
+            return;
+        }
         const player = world.getAllPlayers()[0];
         placeLecturer(layout, state);
         placeLucas(layout, state, player);
@@ -770,9 +801,34 @@ async function offerQuest(player) {
     // She goes to room 108 only after "Auf nach Raum 108" (or when the page is closed, so she never stays behind).
     await page(player, TEXTS.lecturerName, TEXTS.accepted, TEXTS.acceptedButton);
     moveLecturer(player, "office");
+    greetFromLucasSoon(player);
+}
+
+/** Lucas introduces himself a moment after Lovelace left for room 108 (he appears with her move). */
+function greetFromLucasSoon(player) {
     system.runTimeout(() => {
         if (isRunning(readState()) && player.isValid) inDialog(player, () => page(player, TEXTS.lucasName, TEXTS.lucasHello, TEXTS.close));
     }, 30);
+}
+
+/**
+ * Talking to Lovelace after an interrupted room change: she shows the last page again and goes after its button, so
+ * the player also learns again where to go. Returns true if it handled the talk.
+ */
+async function resumeRoomChange(player, state) {
+    const room = pendingRoom(state);
+    if (room === "office") {
+        await page(player, TEXTS.lecturerName, TEXTS.accepted, TEXTS.acceptedButton);
+        moveLecturer(player, "office");
+        greetFromLucasSoon(player);
+        return true;
+    }
+    if (room === "serverRoom") {
+        await page(player, TEXTS.lecturerName, TEXTS.caesarRight[TEXTS.caesarRight.length - 1], TEXTS.caesarDoneButton);
+        moveLecturer(player, "serverRoom");
+        return true;
+    }
+    return false;
 }
 
 /** Task 1 at Lovelace in room 108. */
@@ -869,6 +925,7 @@ function talkToLecturer(player) {
         const layout = getLayout();
         if (!layout) return;
         const state = readState();
+        if (await resumeRoomChange(player, state)) return;
         switch (state?.phase) {
             case undefined:
                 await offerQuest(player);

@@ -127,6 +127,8 @@ In the world (the map), once per world (single player), see [Speicherung](../Spe
 
 Derived, not saved: Lovelace's place, Lucas, the questlog entry, which servers are blocked. A reconcile every 20 ticks and on world load brings them in line with the saved state, and gives pending ECTS.
 
+Interrupted room changes are resumed: if the world is reloaded while the page with "Auf nach Raum 108!", "Auf zum Serverraum!" or the farewell is open, the task is saved but Lovelace has not moved yet. After the farewell the reconcile sends her home (Lucas leaves) as soon as no dialog is open; for the other two she shows that page again the next time she is talked to and then goes. Without a layout (e.g. after "Alles löschen") Lucas leaves as well.
+
 ## Commands
 
 Everything is done in the setup menu (decision of the user, 30.11.2026); the quest has no commands of its own. Only two commands remain, to get there:
