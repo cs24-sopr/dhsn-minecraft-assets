@@ -17,6 +17,7 @@ import { PROFESSOR_TAG, getAwakeningLayoutSource, previewAwakeningRide, resetAwa
 // once the numbers are final and copied into LAYOUT in the quest.
 
 const SETUP_COMMAND = "dhsn:awakening_setup";
+// Kept by /scriptevent dhsn:map_cleanup: registered with keepOnCleanup in awakening-quest.js (SETUP_RAW_PROPERTY).
 const RAW_PROPERTY = "dhsn:awakening_setup";
 
 // The default flight time of a camera shot in seconds.

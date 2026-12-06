@@ -2,6 +2,7 @@ import { EasingType, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { questlog } from "../questlog.js";
+import { keepOnCleanup } from "../util/storage.js";
 
 // Quest "Das Erwachen" (ticket #106), the very first quest of the game:
 // 1. The player wakes up in the start building because of an alarm clock (a note block). Switching
@@ -158,6 +159,14 @@ const TEXTS = {
 const STATE_PROPERTY = "dhsn:quest_awakening";
 const TEST_LAYOUT_PROPERTY = "dhsn:awakening_test_layout";
 const SETUP_LAYOUT_PROPERTY = "dhsn:awakening_setup_layout";
+// What the setup menu saves belongs to the finished map, so /scriptevent dhsn:map_cleanup must keep it: the layout
+// above and the raw menu values (places and camera shots, RAW_PROPERTY in awakening-setup.js). The keys do not end
+// with _map_layout like those of the other quests; they keep their old names so maps that are already set up keep
+// their values, and are registered here instead. Registered in this file, not in the setup menu, so they stay kept
+// if the setup menu is deleted.
+const SETUP_RAW_PROPERTY = "dhsn:awakening_setup";
+keepOnCleanup(SETUP_LAYOUT_PROPERTY);
+keepOnCleanup(SETUP_RAW_PROPERTY);
 
 const RESET_COMMAND = "dhsn:quest_reset_awakening";
 const STATE_COMMAND = "dhsn:quest_awakening_state";
