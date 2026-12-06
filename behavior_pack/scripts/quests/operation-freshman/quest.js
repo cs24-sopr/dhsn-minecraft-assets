@@ -137,7 +137,6 @@ async function stepInitialLucasDialog(config, run) {
                         return
                     }
                     stopListening()
-                    Utils.removeOtherLucases()
                     resolve({ player: event.player, lucas })
                 } catch (error) {
                     reject(error)

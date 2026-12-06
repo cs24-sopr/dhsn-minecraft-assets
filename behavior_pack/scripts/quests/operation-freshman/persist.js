@@ -1,4 +1,5 @@
 import { world } from '@minecraft/server'
+import { keepOnCleanup } from '../../util/storage.js'
 
 /** @type {string} Persistent world property shared with the Lucas dialogue. */
 const NAME_PROPERTY = 'dhsn:operation_freshman_name'
@@ -16,8 +17,13 @@ const MRS_HUMBOLDT_DIALOG_PROPERTY =
 /** @type {string} Persistent entity ID of the Lucas selected by the first zone entry. */
 const SELECTED_LUCAS_PROPERTY = 'dhsn:operation_freshman_selected_lucas'
 
-/** @type {string} Current reset's Lucas placement snapshots and spawned entity IDs. */
-const LUCAS_SPAWN_STATE_PROPERTY = 'dhsn:operation_freshman_lucas_spawn_state'
+/** @type {string} Monotonic Lucas generation; never reset or reused by map cleanup. */
+const LUCAS_GENERATION_PROPERTY = 'dhsn:operation_freshman_lucas_generation'
+
+/** @type {string} Durable reset request and the placements still waiting for a spawn. */
+const LUCAS_PENDING_SPAWNS_PROPERTY = 'dhsn:operation_freshman_lucas_pending_spawns'
+
+keepOnCleanup(LUCAS_GENERATION_PROPERTY)
 
 /** @type {string} Whether the personalized student ID has been delivered. */
 const STUDENT_ID_DELIVERED_PROPERTY =
@@ -79,10 +85,12 @@ const SETUP_CONFIG_PROPERTIES = new Set([
  */
 
 /**
- * One Lucas belonging to the current reset, including deferred spawning.
- * @typedef {object} LucasSpawnEntry
- * @property {LucasPlacement} placement Placement snapshot captured at reset.
- * @property {string} [entityId] Spawned entity ID; absent while spawning is pending.
+ * Durable reset request followed by only the still-pending spawn positions.
+ * Spawned entity IDs are not stored here; entity tags identify group membership.
+ * @typedef {object} LucasSpawnPlan
+ * @property {number} generation Positive safe-integer generation allocated to this reset.
+ * @property {LucasPlacement[]} pending Placement snapshots not yet successfully spawned.
+ * @property {boolean} resetPending Whether old NPC removal and progress reset must finish first.
  */
 
 /**
@@ -153,69 +161,98 @@ function isLucasPlacement(value) {
 }
 
 /**
- * Validates the spawn roster without discarding malformed or duplicate identities.
- * @param {unknown} value Saved roster to inspect.
- * @returns {value is LucasSpawnEntry[]} Whether the roster is safe to use for cleanup.
+ * Validates a generation counter without accepting fractional or unsafe values.
+ * @param {unknown} value Counter to inspect.
+ * @returns {value is number} Whether this is a positive, safe integer.
  */
-function isLucasSpawnState(value) {
-    if (
-        !Array.isArray(value) ||
-        !value.every(
-            (entry) =>
-                isRecord(entry) &&
-                isLucasPlacement(entry.placement) &&
-                (entry.entityId === undefined ||
-                    (typeof entry.entityId === 'string' &&
-                        entry.entityId.length > 0))
-        )
-    ) {
-        return false
-    }
-
-    const placementIds = value.map((entry) => entry.placement.id)
-    const entityIds = value
-        .map((entry) => entry.entityId)
-        .filter((id) => id !== undefined)
-    return (
-        new Set(placementIds).size === placementIds.length &&
-        new Set(entityIds).size === entityIds.length
-    )
+function isLucasGeneration(value) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
 
 /**
- * Reads the current reset's roster, preserving pending spawns across reloads.
- * Invalid progress throws instead of removing coaches based on an incomplete list.
- * @returns {LucasSpawnEntry[] | undefined} Saved roster, or undefined before the first managed reset.
- * @throws {Error} If world storage, JSON, or the roster is invalid.
+ * Validates a pending reset/spawn plan without discarding damaged progress.
+ * @param {unknown} value Saved plan to inspect.
+ * @returns {value is LucasSpawnPlan} Whether all pending placements and the generation are valid.
  */
-export function readLucasSpawnState() {
-    const raw = world.getDynamicProperty(LUCAS_SPAWN_STATE_PROPERTY)
+function isLucasSpawnPlan(value) {
+    if (
+        !isRecord(value) ||
+        !isLucasGeneration(value.generation) ||
+        typeof value.resetPending !== 'boolean' ||
+        !Array.isArray(value.pending) ||
+        !value.pending.every(isLucasPlacement)
+    ) {
+        return false
+    }
+    const ids = value.pending.map((placement) => placement.id)
+    return new Set(ids).size === ids.length
+}
+
+/**
+ * Reads the current group generation; zero means no generation has been started.
+ * Map cleanup preserves this value so an old entity can never match a reused counter.
+ * @returns {number} Positive generation, or zero when absent.
+ * @throws {Error} If storage fails or the saved counter is invalid.
+ */
+export function readLucasGeneration() {
+    const value = world.getDynamicProperty(LUCAS_GENERATION_PROPERTY)
+    if (value === undefined) return 0
+    if (!isLucasGeneration(value)) {
+        throw new Error('Ungültiger gespeicherter Lucas-Generationszähler.')
+    }
+    return value
+}
+
+/**
+ * Advances the counter by exactly one; repeated reset recovery checks it first.
+ * @param {number} generation Next positive, safe-integer generation.
+ * @returns {void}
+ * @throws {Error} If the generation is invalid, skips a value, or storage fails.
+ */
+export function writeLucasGeneration(generation) {
+    if (
+        !isLucasGeneration(generation) ||
+        generation !== readLucasGeneration() + 1
+    ) {
+        throw new Error('Lucas-Generation muss um genau eins erhöht werden.')
+    }
+    world.setDynamicProperty(LUCAS_GENERATION_PROPERTY, generation)
+}
+
+/**
+ * Reads a pending reset/spawn plan, preserving deferred positions across reloads.
+ * Invalid progress throws; it is never treated as an empty spawn queue.
+ * @returns {LucasSpawnPlan | undefined} Saved plan, or undefined when absent or cleared by map cleanup.
+ * @throws {Error} If storage, JSON, or the saved plan is invalid.
+ */
+export function readLucasSpawnPlan() {
+    const raw = world.getDynamicProperty(LUCAS_PENDING_SPAWNS_PROPERTY)
     if (raw === undefined) return undefined
     if (typeof raw !== 'string') {
         throw new Error(
-            'Ungültiger gespeicherter Lucas-Spawnstand. Bitte die Quest zurücksetzen.'
+            'Ungültiger Lucas-Spawnplan. Bitte die Quest zurücksetzen.'
         )
     }
     const value = JSON.parse(raw)
-    if (!isLucasSpawnState(value)) {
+    if (!isLucasSpawnPlan(value)) {
         throw new Error(
-            'Ungültiger gespeicherter Lucas-Spawnstand. Bitte die Quest zurücksetzen.'
+            'Ungültiger Lucas-Spawnplan. Bitte die Quest zurücksetzen.'
         )
     }
     return value
 }
 
 /**
- * Saves this reset's snapshots and entity IDs separately from builder configuration.
- * @param {LucasSpawnEntry[]} entries Roster with pending or already spawned coaches.
+ * Saves a reset request or remaining placements separately from builder configuration.
+ * @param {LucasSpawnPlan} plan Generation, pending positions, and reset checkpoint.
  * @returns {void}
- * @throws {Error} If entries are invalid or world storage cannot be written.
+ * @throws {Error} If the plan is invalid or world storage cannot be written.
  */
-export function writeLucasSpawnState(entries) {
-    if (!isLucasSpawnState(entries)) {
-        throw new Error('Ungültiger Lucas-Spawnstand.')
+export function writeLucasSpawnPlan(plan) {
+    if (!isLucasSpawnPlan(plan)) {
+        throw new Error('Ungültiger Lucas-Spawnplan.')
     }
-    world.setDynamicProperty(LUCAS_SPAWN_STATE_PROPERTY, JSON.stringify(entries))
+    world.setDynamicProperty(LUCAS_PENDING_SPAWNS_PROPERTY, JSON.stringify(plan))
 }
 
 /**
@@ -424,7 +461,7 @@ export function clearSetupConfig() {
 }
 
 /**
- * Clears quest progress while preserving office layouts, Lucas placements, and entrances.
+ * Clears quest progress while preserving map settings, the counter, and the reset/spawn plan.
  * The caller must stop the active quest before resetting its saved checkpoints.
  * @returns {void}
  * @throws {Error} If reading or clearing world storage fails.
@@ -433,7 +470,9 @@ export function resetQuestProgress() {
     for (const propertyId of world.getDynamicPropertyIds()) {
         if (
             propertyId.startsWith('dhsn:operation_freshman_') &&
-            !isSetupConfigProperty(propertyId)
+            !isSetupConfigProperty(propertyId) &&
+            propertyId !== LUCAS_GENERATION_PROPERTY &&
+            propertyId !== LUCAS_PENDING_SPAWNS_PROPERTY
         ) {
             world.setDynamicProperty(propertyId, undefined)
         }
@@ -450,7 +489,7 @@ export function readSelectedLucasId() {
 }
 
 /**
- * Persists the selected Lucas before removing the other coaches.
+ * Persists the selected Lucas for later interactions; the remaining coaches stay.
  * @param {string} entityId Selected Lucas entity ID.
  * @returns {void}
  * @throws {Error} If writing world storage fails.

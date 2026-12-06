@@ -58,6 +58,7 @@ export function readQuestConfig() {
 export async function restartConfiguredQuest(player) {
     const config = readQuestConfig()
     const placements = readLucasResetPlacements(config)
+    readNextLucasGeneration()
     await restartQuest(player, config, placements)
 }
 
@@ -107,7 +108,8 @@ function readLucasResetPlacements(config) {
 
 /**
  * Loads the saved map settings and resumes progress when a player joins the world.
- * It does not reset progress or require a coach's chunk to already be loaded.
+ * Ordinary joins preserve progress and do not require a loaded coach. A previously
+ * requested, interrupted reset is finished before new quest listeners are armed.
  * Existing runs are shared by initializeQuest; completed quests stay completed.
  * @param {import('@minecraft/server').Player} player Player joining the world.
  * @returns {void} Returns after starting the asynchronous quest, without awaiting completion.
@@ -115,6 +117,7 @@ function readLucasResetPlacements(config) {
  */
 export function resumeConfiguredQuest(player) {
     if (restarting || !player.isValid) return
+    finishPendingLucasReset()
     initializeLucasCleanup()
     const config = readQuestConfig()
     void initializeQuest(config).catch((error) => {
@@ -128,7 +131,7 @@ export function resumeConfiguredQuest(player) {
 /**
  * Validates placements, stops the old run, preserves map settings while resetting
  * progress, and starts one new run without waiting for the whole quest to finish.
- * Removes loaded quest-owned coaches and records a fresh spawn roster. Unloaded
+ * Saves a new generation and its spawn plan before removing old coaches. Unloaded
  * positions are retried independently, including after reload. Prior rewards remain.
  * @param {import('@minecraft/server').Player} player Builder requesting the reset.
  * @param {import('./quest.js').QuestConfig} config Validated configuration for this run.
@@ -145,11 +148,12 @@ async function restartQuest(player, config, placements) {
         if (!player.isValid) {
             throw new Error('Der Spieler ist nicht mehr verfügbar.')
         }
-        removeQuestLucases()
-        Persist.resetQuestProgress()
-        Persist.writeLucasSpawnState(
-            placements.map((placement) => ({ placement }))
-        )
+        Persist.writeLucasSpawnPlan({
+            generation: readNextLucasGeneration(),
+            pending: placements,
+            resetPending: true,
+        })
+        finishPendingLucasReset()
         initializeLucasCleanup()
         void initializeQuest(config).catch((error) => {
             const message =
@@ -164,4 +168,40 @@ async function restartQuest(player, config, placements) {
     } finally {
         restarting = false
     }
+}
+
+/**
+ * Computes the next counter value without changing progress or entities.
+ * @returns {number} Next safe-integer generation.
+ * @throws {Error} If the counter is damaged, exhausted, or cannot be read.
+ */
+function readNextLucasGeneration() {
+    const generation = Persist.readLucasGeneration()
+    if (generation >= Number.MAX_SAFE_INTEGER) {
+        throw new Error('Der Lucas-Generationszähler ist ausgeschöpft.')
+    }
+    return generation + 1
+}
+
+/**
+ * Finishes a durably requested reset before quest listeners can be armed again.
+ * The old run must already be stopped. Repeating after a partial failure is safe:
+ * the counter is committed once, old generations are removed, and progress cleared.
+ * @returns {void} No action when no reset is pending.
+ * @throws {Error} If the counter/plan disagree, cleanup fails, or storage fails.
+ */
+function finishPendingLucasReset() {
+    const plan = Persist.readLucasSpawnPlan()
+    if (!plan?.resetPending) return
+    const generation = Persist.readLucasGeneration()
+    if (plan.generation === generation + 1) {
+        Persist.writeLucasGeneration(plan.generation)
+    } else if (plan.generation !== generation) {
+        throw new Error(
+            'Lucas-Generation und ausstehender Reset passen nicht zusammen.'
+        )
+    }
+    removeQuestLucases(plan.generation)
+    Persist.resetQuestProgress()
+    Persist.writeLucasSpawnPlan({ ...plan, resetPending: false })
 }
