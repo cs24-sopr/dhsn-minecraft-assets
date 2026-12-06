@@ -3,7 +3,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { addEcts, getEcts, getTitle, MAX_ECTS, refreshEctsLabel } from "../ects.js";
 import { setColdCrackCheck } from "../crack-style.js";
 import { questlog } from "../questlog.js";
-import { CRACK_BLOCK, onCrackRepair, setCrackRepairPolicy, TOOLBOX_ITEM, unsilenceCrack } from "../toolbox.js";
+import { CRACK_BLOCK, isCrackSilenced, onCrackRepair, setCrackRepairPolicy, TOOLBOX_ITEM, unsilenceCrack } from "../toolbox.js";
 import { showForm } from "../util/setup-menu.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerCourse } from "./operation-freshman/persist.js";
@@ -463,6 +463,9 @@ function placeCracks(layout, state) {
             } else if (!wanted && block.typeId === CRACK_BLOCK) {
                 block.setType("minecraft:air");
                 unsilenceCrack(layout.dimension, leak.location);
+            } else if (wanted && block.typeId === CRACK_BLOCK && state.leaks[index] === "open" && isCrackSilenced(block)) {
+                // Sealed in an earlier run (e.g. before a reset while the chunk was not loaded): open again.
+                unsilenceCrack(layout.dimension, leak.location);
             }
         } catch (error) {
             console.warn(`[heat-help] Could not update leak ${index + 1}: ${error}`);
@@ -553,6 +556,8 @@ async function inDialog(player, run) {
         await run();
     } finally {
         playersInDialog.delete(player.id);
+        // Only the call that held the dialog gets here: now the HUD sees the ECTS label and the reward title.
+        if (pendingCelebration && player.isValid) celebrate(player);
     }
 }
 
@@ -570,8 +575,19 @@ async function choice(player, body, answers) {
     return response?.selection;
 }
 
+/**
+ * Forgets the toolbox's "sealed" flag of every configured leak, also of cracks in chunks that are not loaded (a reset
+ * must not leave a crack sealed for the next run).
+ */
+function unsilenceAllLeaks() {
+    const values = readMapValues();
+    const dimension = values.dimension ?? "minecraft:overworld";
+    for (const key of LEAK_KEYS) if (values[key]?.location) unsilenceCrack(dimension, values[key].location);
+}
+
 /** Starts the quest: state, items, cracks (at the order, before the player answers). */
 function startQuest(player) {
+    unsilenceAllLeaks();
     writeState({ status: "started", leaks: LEAKS.map(() => "open"), rewarded: false });
     giveItem(player, CERTIFICATE_G);
     giveTools(player, ["thermometer", "toolbox"]);
@@ -653,9 +669,6 @@ function talkToLecturer(player) {
             await afterQuest(player);
         } else if (countRemoved(state.leaks) < LEAKS.length) await duringSearch(player, state);
         else await complete(player);
-    }).finally(() => {
-        // The dialog is closed: now the HUD sees the ECTS label and the reward title.
-        if (pendingCelebration && player.isValid) celebrate(player);
     });
 }
 
@@ -755,6 +768,8 @@ system.runInterval(() => updateThermometer(), THERMOMETER_INTERVAL);
 export function resetHeatHelp() {
     writeState(undefined);
     completedShownUntil = 0;
+    pendingCelebration = undefined;
+    unsilenceAllLeaks();
     reconcile();
 }
 
@@ -774,7 +789,8 @@ export function describeHeatHelpState() {
 }
 
 /**
- * For testing the end: starts the quest if needed (with the items) and marks all leaks but the library as removed.
+ * For testing the end: starts the quest if needed (with the items), marks leaks 1–4 as removed and the library leak as
+ * open (its crack comes back if it was removed).
  * @param {Player} player
  */
 export function skipHeatHelpToLastLeak(player) {
@@ -782,6 +798,10 @@ export function skipHeatHelpToLastLeak(player) {
     if (state?.status === "done") resetHeatHelp();
     if (!isRunning(readState())) startQuest(player);
     const now = /** @type {HeatHelpState} */ (readState());
-    writeState({ ...now, leaks: now.leaks.map((leak, index) => (index < LEAKS.length - 1 ? "removed" : leak)) });
+    // Leaks 1–4 removed; the last one open again (also if it was removed or sealed before), so exactly one is left.
+    writeState({ ...now, leaks: now.leaks.map((_, index) => (index < LEAKS.length - 1 ? "removed" : "open")) });
+    const values = readMapValues();
+    const last = values[LEAK_KEYS[LEAK_KEYS.length - 1]];
+    if (last?.location) unsilenceCrack(values.dimension ?? "minecraft:overworld", last.location);
     reconcile();
 }
