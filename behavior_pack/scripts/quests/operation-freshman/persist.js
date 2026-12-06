@@ -16,6 +16,9 @@ const MRS_HUMBOLDT_DIALOG_PROPERTY =
 /** @type {string} Persistent entity ID of the Lucas selected by the first zone entry. */
 const SELECTED_LUCAS_PROPERTY = 'dhsn:operation_freshman_selected_lucas'
 
+/** @type {string} Current reset's Lucas placement snapshots and spawned entity IDs. */
+const LUCAS_SPAWN_STATE_PROPERTY = 'dhsn:operation_freshman_lucas_spawn_state'
+
 /** @type {string} Whether the personalized student ID has been delivered. */
 const STUDENT_ID_DELIVERED_PROPERTY =
     'dhsn:operation_freshman_student_id_delivered'
@@ -70,9 +73,16 @@ const SETUP_CONFIG_PROPERTIES = new Set([
 
 /**
  * One Lucas spawn placement with an identity independent of its list position.
- * The ID identifies configuration, not an entity. Future spawned coaches must
- * additionally carry the ownership tag `dhsn:operation_freshman_lucas`.
+ * The ID identifies configuration, not an entity. Spawned coaches additionally
+ * carry the ownership tag `dhsn:operation_freshman_lucas`.
  * @typedef {MrsHumboldtPlacement & { id: string }} LucasPlacement
+ */
+
+/**
+ * One Lucas belonging to the current reset, including deferred spawning.
+ * @typedef {object} LucasSpawnEntry
+ * @property {LucasPlacement} placement Placement snapshot captured at reset.
+ * @property {string} [entityId] Spawned entity ID; absent while spawning is pending.
  */
 
 /**
@@ -140,6 +150,72 @@ function isLucasPlacement(value) {
         /^[a-z0-9_-]+$/.test(value.id) &&
         isMrsHumboldtPlacement(value)
     )
+}
+
+/**
+ * Validates the spawn roster without discarding malformed or duplicate identities.
+ * @param {unknown} value Saved roster to inspect.
+ * @returns {value is LucasSpawnEntry[]} Whether the roster is safe to use for cleanup.
+ */
+function isLucasSpawnState(value) {
+    if (
+        !Array.isArray(value) ||
+        !value.every(
+            (entry) =>
+                isRecord(entry) &&
+                isLucasPlacement(entry.placement) &&
+                (entry.entityId === undefined ||
+                    (typeof entry.entityId === 'string' &&
+                        entry.entityId.length > 0))
+        )
+    ) {
+        return false
+    }
+
+    const placementIds = value.map((entry) => entry.placement.id)
+    const entityIds = value
+        .map((entry) => entry.entityId)
+        .filter((id) => id !== undefined)
+    return (
+        new Set(placementIds).size === placementIds.length &&
+        new Set(entityIds).size === entityIds.length
+    )
+}
+
+/**
+ * Reads the current reset's roster, preserving pending spawns across reloads.
+ * Invalid progress throws instead of removing coaches based on an incomplete list.
+ * @returns {LucasSpawnEntry[] | undefined} Saved roster, or undefined before the first managed reset.
+ * @throws {Error} If world storage, JSON, or the roster is invalid.
+ */
+export function readLucasSpawnState() {
+    const raw = world.getDynamicProperty(LUCAS_SPAWN_STATE_PROPERTY)
+    if (raw === undefined) return undefined
+    if (typeof raw !== 'string') {
+        throw new Error(
+            'Ungültiger gespeicherter Lucas-Spawnstand. Bitte die Quest zurücksetzen.'
+        )
+    }
+    const value = JSON.parse(raw)
+    if (!isLucasSpawnState(value)) {
+        throw new Error(
+            'Ungültiger gespeicherter Lucas-Spawnstand. Bitte die Quest zurücksetzen.'
+        )
+    }
+    return value
+}
+
+/**
+ * Saves this reset's snapshots and entity IDs separately from builder configuration.
+ * @param {LucasSpawnEntry[]} entries Roster with pending or already spawned coaches.
+ * @returns {void}
+ * @throws {Error} If entries are invalid or world storage cannot be written.
+ */
+export function writeLucasSpawnState(entries) {
+    if (!isLucasSpawnState(entries)) {
+        throw new Error('Ungültiger Lucas-Spawnstand.')
+    }
+    world.setDynamicProperty(LUCAS_SPAWN_STATE_PROPERTY, JSON.stringify(entries))
 }
 
 /**

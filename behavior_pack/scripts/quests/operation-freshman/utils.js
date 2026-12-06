@@ -1,6 +1,7 @@
 import {
     EasingType,
     InputPermissionCategory,
+    LocationInUnloadedChunkError,
     system,
     world,
 } from '@minecraft/server'
@@ -732,8 +733,121 @@ export function getMrsHumboldtRoom(playerCourse) {
     return '114'
 }
 
-/** @type {string} Existing coach entity type; every instance participates in this quest. */
+/** @type {string} Coach type shared with other quests. */
 const LUCAS_TYPE = 'dhsn:ersti_coach'
+
+/** @type {string} Ownership marker applied only to coaches spawned by this quest. */
+const LUCAS_TAG = 'dhsn:operation_freshman_lucas'
+
+/**
+ * Removes loaded quest-owned coaches, optionally retaining the current roster.
+ * Unloaded old coaches are removed by the entity-load listener after reset.
+ * @param {Set<string>} [keepIds] Entity IDs belonging to the current reset.
+ * @returns {void}
+ * @throws {Error} If querying or removal fails; earlier removals may have succeeded.
+ */
+export function removeQuestLucases(keepIds = new Set()) {
+    for (const dimensionId of ['overworld', 'nether', 'the_end']) {
+        const coaches = world.getDimension(dimensionId).getEntities({
+            type: LUCAS_TYPE,
+            tags: [LUCAS_TAG],
+        })
+        for (const coach of coaches) {
+            if (!keepIds.has(coach.id)) coach.remove()
+        }
+    }
+}
+
+/**
+ * Creates and marks one new Lucas when the configured chunk is loaded.
+ * Removes a partially configured coach on failure; never reuses unrelated NPCs.
+ * @param {Persist.LucasPlacement} placement Snapshot captured by the reset.
+ * @returns {import('@minecraft/server').Entity | undefined} New coach, or undefined while unloaded.
+ * @throws {Error} If spawning, tagging, or positioning fails outside an unloaded chunk.
+ */
+function spawnLucas(placement) {
+    const dimension = world.getDimension(placement.dimensionId)
+    const { position, rotation } = placement
+    try {
+        if (
+            !dimension.getBlock({
+                x: Math.floor(position.x),
+                y: Math.floor(position.y),
+                z: Math.floor(position.z),
+            })
+        ) return undefined
+    } catch (error) {
+        if (error instanceof LocationInUnloadedChunkError) return undefined
+        throw error
+    }
+
+    const lucas = dimension.spawnEntity(LUCAS_TYPE, position)
+    try {
+        if (!lucas.addTag(LUCAS_TAG)) {
+            throw new Error(
+                'Lucas konnte nicht für Operation Erstsemester markiert werden.'
+            )
+        }
+        lucas.nameTag = 'Lucas (mit c)'
+        lucas.teleport(position, { dimension, rotation })
+        return lucas
+    } catch (error) {
+        if (lucas.isValid) lucas.remove()
+        throw error
+    }
+}
+
+/**
+ * Removes stale loaded coaches and finishes this reset's pending spawn requests.
+ * Recorded entity IDs are never respawned just because their chunk is unloaded.
+ * All work is synchronous, so a reset cannot interleave with an older roster write.
+ * @returns {void} No new group is created without an explicit setup reset.
+ * @throws {Error} If storage, cleanup, spawning, or recording a new entity fails.
+ */
+function synchronizeLucasSpawns() {
+    const entries = Persist.readLucasSpawnState()
+    if (!entries) return
+    const keepIds = new Set(
+        entries.map((entry) => entry.entityId).filter((id) => id !== undefined)
+    )
+    removeQuestLucases(keepIds)
+    let spawnError
+    for (const entry of entries) {
+        if (entry.entityId) continue
+        let lucas
+        try {
+            lucas = spawnLucas(entry.placement)
+            if (!lucas) continue
+            entry.entityId = lucas.id
+            Persist.writeLucasSpawnState(entries)
+        } catch (error) {
+            delete entry.entityId
+            if (lucas?.isValid) lucas.remove()
+            spawnError ??= error
+        }
+    }
+    if (spawnError) throw spawnError
+}
+
+/** @type {string | undefined} Suppresses repeated warnings for the same pending spawn error. */
+let lastLucasSpawnError
+
+/**
+ * Retries deferred reset work and reports failures without blocking quest dialogue.
+ * @returns {void}
+ */
+function refreshLucasSpawns() {
+    try {
+        synchronizeLucasSpawns()
+        lastLucasSpawnError = undefined
+    } catch (error) {
+        const message = String(error)
+        if (message !== lastLucasSpawnError) {
+            console.warn(`[Operation Erstsemester Lucas]: ${message}`)
+        }
+        lastLucasSpawnError = message
+    }
+}
 
 /**
  * Removes other loaded coaches after an entrance has been claimed.
@@ -757,6 +871,8 @@ export function removeOtherLucases() {
 
 /**
  * Selects the nearest loaded coach in the entering player's dimension.
+ * After a managed reset, only tagged coaches from its roster are eligible.
+ * Older worlds without a roster retain their existing manual-coach selection.
  * Equal distances are resolved by entity ID. A saved selection is never replaced.
  * @param {import('@minecraft/server').Player} player Player entering a quest zone.
  * @returns {import('@minecraft/server').Entity | undefined} Selected loaded coach.
@@ -764,9 +880,19 @@ export function removeOtherLucases() {
  */
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
-    const candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
+    // Finish pending spawns in the newly loaded entrance chunk before selection.
+    if (!selectedId) refreshLucasSpawns()
+    let candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
     if (selectedId) {
         return candidates.find((lucas) => lucas.id === selectedId)
+    }
+
+    const entries = Persist.readLucasSpawnState()
+    if (entries) {
+        const ids = new Set(entries.map((entry) => entry.entityId))
+        candidates = candidates.filter(
+            (lucas) => lucas.hasTag(LUCAS_TAG) && ids.has(lucas.id)
+        )
     }
 
     const origin = player.location
@@ -804,8 +930,8 @@ export function selectLucas(player) {
 }
 
 /**
- * Removes a previously unloaded duplicate when its chunk becomes available.
- * Removal is currently disabled so coaches remain available to other quests.
+ * Removes a previously unloaded coach from an older reset when it loads.
+ * Other coaches in the current group remain available after Lucas selection.
  * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
  * @returns {void}
  */
@@ -814,26 +940,30 @@ function onEntityLoad(event) {
     if (entity.typeId !== LUCAS_TYPE) return
 
     try {
-        const selectedId = Persist.readSelectedLucasId()
-        // if (selectedId && entity.id !== selectedId) entity.remove()
+        if (!entity.hasTag(LUCAS_TAG)) return
+        const entries = Persist.readLucasSpawnState()
+        if (entries && !entries.some((entry) => entry.entityId === entity.id)) {
+            entity.remove()
+        }
     } catch (error) {
         console.error(`[Operation Erstsemester]: ${String(error)}`)
     }
 }
 
-/** @type {boolean} Whether quest setup has registered the Lucas load handler. */
+/** @type {boolean} Whether the load handler and synchronous spawn retry are registered. */
 let lucasCleanupRegistered = false
 
 /**
- * Activates Lucas cleanup when the quest resumes or the setup menu starts it.
- * Repeated calls keep a single entity-load subscription.
+ * Resumes this reset's NPC roster without taking new snapshots of builder settings.
+ * Repeated calls keep one load subscription and one retry interval per script load.
  * @returns {void}
- * @throws {Error} If registration, storage access, or entity cleanup fails.
+ * @throws {Error} If registering the listener or retry interval fails.
  */
 export function initializeLucasCleanup() {
     if (!lucasCleanupRegistered) {
         world.afterEvents.entityLoad.subscribe(onEntityLoad)
+        system.runInterval(refreshLucasSpawns, 20)
         lucasCleanupRegistered = true
     }
-    removeOtherLucases()
+    refreshLucasSpawns()
 }

@@ -273,7 +273,7 @@ async function startQuest(player) {
  * Opens the Operation Erstsemester setup interface and refreshes it after actions.
  * Closing or cancelling the form ends the menu without changing quest progress.
  * Entrance settings and NPC placements are read from world storage on each refresh.
- * Lucas placements are configuration only until spawning is implemented.
+ * Start/reset replaces this quest's Lucas group using the saved placements.
  * @param {import('@minecraft/server').Player} player Builder opening the form.
  * @returns {Promise<void>} Resolves when the form closes or the player leaves.
  * Invalid saved configuration is displayed as unset and can be replaced or deleted.
@@ -295,7 +295,7 @@ export function openSetupMenu(player) {
                     `Frau Humboldt, Raum 114: ${humboldt114 ? `${format(humboldt114.position)} (${humboldt114.dimensionId})` : 'nicht gesetzt'}`,
                     `Lucas-Platzierungen: ${lucasPlacements.length}`,
                     ...lucasPlacements.map(describeLucas),
-                    'Lucas-Platzierungen werden gespeichert. Lucas muss derzeit weiterhin manuell platziert werden.',
+                    'Start/Reset ersetzt alle Lucas dieser Quest an den gespeicherten Positionen. Ungeladene Positionen werden später bestückt.',
                     `Eingänge: ${entries.length}`,
                     ...entries.map(describeEntry),
                     'Für jede Ecke: am Boden hinstellen, Menü öffnen und den passenden Knopf wählen. Höhe: 3 Blöcke bei gleicher Bodenhöhe.',

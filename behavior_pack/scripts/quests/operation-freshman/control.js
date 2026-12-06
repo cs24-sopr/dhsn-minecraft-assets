@@ -1,8 +1,8 @@
-import { world } from '@minecraft/server'
+import { LocationInUnloadedChunkError, world } from '@minecraft/server'
 import { boxOf } from '../../util/setup-menu.js'
 import * as Persist from './persist.js'
 import { initializeQuest, stopQuest } from './quest.js'
-import { initializeLucasCleanup } from './utils.js'
+import { initializeLucasCleanup, removeQuestLucases } from './utils.js'
 
 /** @type {boolean} Prevents overlapping reset requests from the setup menu. */
 let restarting = false
@@ -57,7 +57,52 @@ export function readQuestConfig() {
  */
 export async function restartConfiguredQuest(player) {
     const config = readQuestConfig()
-    await restartQuest(player, config)
+    const placements = readLucasResetPlacements(config)
+    await restartQuest(player, config, placements)
+}
+
+/**
+ * Validates Lucas placements before an active run or any NPC can be removed.
+ * Unloaded chunks are allowed; their spawns remain pending after reset.
+ * @param {import('./quest.js').QuestConfig} config Entrance dimensions to cover.
+ * @returns {Persist.LucasPlacement[]} Complete placement snapshots for the new group.
+ * @throws {Error} If placements, dimensions, or loaded spawn coordinates are invalid.
+ */
+function readLucasResetPlacements(config) {
+    const stored = Persist.readLucasPlacements()
+    if (stored.length === 0) {
+        throw new Error('Bitte mindestens eine Lucas-Platzierung hinzufügen.')
+    }
+    const placements = stored.map((placement, index) => {
+        if (!placement) {
+            throw new Error(`Bitte die Position für Lucas ${index + 1} setzen.`)
+        }
+        const dimension = world.getDimension(placement.dimensionId)
+        try {
+            dimension.getBlock({
+                x: Math.floor(placement.position.x),
+                y: Math.floor(placement.position.y),
+                z: Math.floor(placement.position.z),
+            })
+        } catch (error) {
+            if (!(error instanceof LocationInUnloadedChunkError)) throw error
+        }
+        return placement
+    })
+    for (const zone of config.zones) {
+        if (
+            !placements.some(
+                (placement) =>
+                    world.getDimension(placement.dimensionId).id ===
+                    world.getDimension(zone.dimensionId).id
+            )
+        ) {
+            throw new Error(
+                'Bitte in jeder Eingangs-Dimension eine Lucas-Platzierung setzen.'
+            )
+        }
+    }
+    return placements
 }
 
 /**
@@ -70,8 +115,8 @@ export async function restartConfiguredQuest(player) {
  */
 export function resumeConfiguredQuest(player) {
     if (restarting || !player.isValid) return
-    const config = readQuestConfig()
     initializeLucasCleanup()
+    const config = readQuestConfig()
     void initializeQuest(config).catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)
@@ -83,28 +128,16 @@ export function resumeConfiguredQuest(player) {
 /**
  * Validates placements, stops the old run, preserves map settings while resetting
  * progress, and starts one new run without waiting for the whole quest to finish.
- * The nearest existing Lucas is selected on entry; NPCs and prior rewards are not
- * recreated or removed by the reset. Later quest failures are reported in chat.
+ * Removes loaded quest-owned coaches and records a fresh spawn roster. Unloaded
+ * positions are retried independently, including after reload. Prior rewards remain.
  * @param {import('@minecraft/server').Player} player Builder requesting the reset.
  * @param {import('./quest.js').QuestConfig} config Validated configuration for this run.
+ * @param {Persist.LucasPlacement[]} placements Validated Lucas placement snapshots.
  * @returns {Promise<void>} Resolves after cleanup and registration of the new run.
  * @throws {Error} If a reset is in progress, setup is incomplete, or storage/API access fails.
  */
-async function restartQuest(player, config) {
+async function restartQuest(player, config, placements) {
     if (restarting) throw new Error('Die Quest wird bereits neu gestartet.')
-    const dimensions = [
-        ...new Set(config.zones.map((zone) => zone.dimensionId)),
-    ].map((dimensionId) => world.getDimension(dimensionId))
-    if (
-        !dimensions.some(
-            (dimension) =>
-                dimension.getEntities({ type: 'dhsn:ersti_coach' }).length > 0
-        )
-    ) {
-        throw new Error(
-            'Bitte mindestens einen Lucas in einer Eingangs-Dimension platzieren.'
-        )
-    }
 
     restarting = true
     try {
@@ -112,7 +145,11 @@ async function restartQuest(player, config) {
         if (!player.isValid) {
             throw new Error('Der Spieler ist nicht mehr verfügbar.')
         }
+        removeQuestLucases()
         Persist.resetQuestProgress()
+        Persist.writeLucasSpawnState(
+            placements.map((placement) => ({ placement }))
+        )
         initializeLucasCleanup()
         void initializeQuest(config).catch((error) => {
             const message =
@@ -122,7 +159,7 @@ async function restartQuest(player, config) {
                 player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
         })
         player.sendMessage(
-            `§aOperation Erstsemester gestartet/zurückgesetzt (${config.zones.length} Eingänge). Betritt einen Eingang, um zu beginnen.`
+            `§aOperation Erstsemester gestartet/zurückgesetzt (${config.zones.length} Eingänge, ${placements.length} Lucas-Platzierungen). Lucas erscheint, sobald der jeweilige Chunk geladen ist. Betritt einen Eingang, um zu beginnen.`
         )
     } finally {
         restarting = false
