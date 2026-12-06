@@ -737,13 +737,14 @@ const LUCAS_TYPE = 'dhsn:ersti_coach'
 
 /**
  * @type {string} Coaches with this tag belong to another quest (e.g. Lucas in "Gefahr aus dem Netz");
- * this quest neither selects nor removes them.
+ * this quest never selects them as its own Lucas.
  */
 export const OTHER_QUEST_LUCAS_TAG = 'dhsn:other_quest_lucas'
 
 /**
  * Removes other loaded coaches after an entrance has been claimed.
  * The selected ID remains authoritative even if its entity is currently unloaded.
+ * Removal is currently disabled so coaches remain available to other quests.
  * @returns {void}
  * @throws {Error} If storage, entity queries, or removal fails.
  */
@@ -754,8 +755,8 @@ export function removeOtherLucases() {
     for (const dimensionId of ['overworld', 'nether', 'the_end']) {
         for (const lucas of world
             .getDimension(dimensionId)
-            .getEntities({ type: LUCAS_TYPE, excludeTags: [OTHER_QUEST_LUCAS_TAG] })) {
-            if (lucas.id !== selectedId) lucas.remove()
+            .getEntities({ type: LUCAS_TYPE })) {
+            // if (lucas.id !== selectedId) lucas.remove()
         }
     }
 }
@@ -813,16 +814,17 @@ export function selectLucas(player) {
 
 /**
  * Removes a previously unloaded duplicate when its chunk becomes available.
+ * Removal is currently disabled so coaches remain available to other quests.
  * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
  * @returns {void}
  */
 function onEntityLoad(event) {
     const entity = event.entity
-    if (entity.typeId !== LUCAS_TYPE || entity.hasTag(OTHER_QUEST_LUCAS_TAG)) return
+    if (entity.typeId !== LUCAS_TYPE) return
 
     try {
         const selectedId = Persist.readSelectedLucasId()
-        if (selectedId && entity.id !== selectedId) entity.remove()
+        // if (selectedId && entity.id !== selectedId) entity.remove()
     } catch (error) {
         console.error(`[Operation Erstsemester]: ${String(error)}`)
     }

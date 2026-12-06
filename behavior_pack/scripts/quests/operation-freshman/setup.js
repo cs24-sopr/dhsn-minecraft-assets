@@ -102,7 +102,10 @@ async function removeEntries(player) {
         const selected = response && snapshot[response.selection]
         if (!selected) return note
 
-        if (JSON.stringify(Persist.readEntryZones()) !== JSON.stringify(snapshot)) {
+        if (
+            JSON.stringify(Persist.readEntryZones()) !==
+            JSON.stringify(snapshot)
+        ) {
             note = 'Die Eingänge wurden geändert. Bitte erneut auswählen.'
             continue
         }
@@ -193,16 +196,24 @@ export function openSetupMenu(player) {
                     ...entries.flatMap((entry, index) => [
                         {
                             text: `${mark(entry.a)}Eingang ${index + 1}: Ecke 1 (am Boden)`,
-                            run: () => setEntryCorner(player, entries, index, 'a'),
+                            run: () =>
+                                setEntryCorner(player, entries, index, 'a'),
                         },
                         {
                             text: `${mark(entry.b)}Eingang ${index + 1}: Ecke 2 (gegenüber, am Boden)`,
-                            run: () => setEntryCorner(player, entries, index, 'b'),
+                            run: () =>
+                                setEntryCorner(player, entries, index, 'b'),
                         },
                     ]),
-                    { text: 'Eingänge entfernen', run: () => removeEntries(player) },
+                    {
+                        text: 'Eingänge entfernen',
+                        run: () => removeEntries(player),
+                    },
                     { text: 'Konfiguration löschen', run: clearSetup },
-                    { text: 'Quest starten / zurücksetzen', run: () => startQuest(player) },
+                    {
+                        text: 'Quest starten / zurücksetzen',
+                        run: () => startQuest(player),
+                    },
                     { text: 'Schließen', run: () => 'close' },
                 ],
             }
@@ -217,9 +228,12 @@ registerSetupMenu({
 })
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-    if (id !== SETUP_COMMAND || sourceEntity?.typeId !== 'minecraft:player') return
+    if (id !== SETUP_COMMAND || sourceEntity?.typeId !== 'minecraft:player')
+        return
 
-    const player = /** @type {import('@minecraft/server').Player} */ (sourceEntity)
+    const player = /** @type {import('@minecraft/server').Player} */ (
+        sourceEntity
+    )
     giveSetupCompass(player)
     player.sendMessage(
         '§eQuest-Setup: Das Menü öffnet sich, sobald der Chat zu ist. Rechtsklick mit dem Kompass öffnet es erneut.'

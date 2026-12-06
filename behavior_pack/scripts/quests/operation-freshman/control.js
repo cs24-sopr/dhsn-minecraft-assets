@@ -30,7 +30,9 @@ export function readQuestConfig() {
     const zones = Persist.readEntryZones().map((entry, index) => {
         const bounds = boxOf(entry, { below: 0, above: 2 })
         if (!bounds || !entry.dimensionId) {
-            throw new Error(`Bitte beide Ecken für Eingang ${index + 1} setzen.`)
+            throw new Error(
+                `Bitte beide Ecken für Eingang ${index + 1} setzen.`
+            )
         }
         return { dimensionId: entry.dimensionId, ...bounds }
     })
@@ -73,7 +75,8 @@ export function resumeConfiguredQuest(player) {
     void initializeQuest(config).catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)
-        if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
+        if (player.isValid)
+            player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
     })
 }
 
@@ -89,9 +92,9 @@ export function resumeConfiguredQuest(player) {
  */
 async function restartQuest(player, config) {
     if (restarting) throw new Error('Die Quest wird bereits neu gestartet.')
-    const dimensions = [...new Set(config.zones.map((zone) => zone.dimensionId))].map(
-        (dimensionId) => world.getDimension(dimensionId)
-    )
+    const dimensions = [
+        ...new Set(config.zones.map((zone) => zone.dimensionId)),
+    ].map((dimensionId) => world.getDimension(dimensionId))
     if (
         !dimensions.some(
             (dimension) =>
@@ -115,9 +118,11 @@ async function restartQuest(player, config) {
         Persist.resetQuestProgress()
         initializeLucasCleanup()
         void initializeQuest(config).catch((error) => {
-            const message = error instanceof Error ? error.message : String(error)
+            const message =
+                error instanceof Error ? error.message : String(error)
             console.error(`[Operation Erstsemester]: ${message}`)
-            if (player.isValid) player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
+            if (player.isValid)
+                player.sendMessage(`§cQuest fehlgeschlagen: ${message}`)
         })
         player.sendMessage(
             `§aOperation Erstsemester gestartet/zurückgesetzt (${config.zones.length} Eingänge). Betritt einen Eingang, um zu beginnen.`

@@ -16,7 +16,7 @@ Hintergrund: [awakening-quest.md](awakening-quest.md) (Englisch), [awakening-set
 | 2 | Geht zum Fenster. Eine **Kamerafahrt** um die Hochschule startet (nicht überspringbar, mit Musik), am Ende erscheint der Hochschulname. |
 | 3 | Durchsucht die **Truhe** im Zimmer: Rucksack, Brot, Äpfel. |
 | 4 | Verlässt das Gebäude und tritt auf das **Portal**. Es teleportiert vor das Tor der Hochschulinsel. |
-| 5 | Spricht vor dem Haupteingang den **Professor** an. Die Quest ist beendet. |
+| 5 | Spricht vor dem Haupteingang den **Ersti-Coach** an. Die Quest ist beendet. |
 
 Vor Schritt 4 lässt sich das Startgebäude nicht verlassen.
 
@@ -31,7 +31,7 @@ Vor Schritt 4 lässt sich das Startgebäude nicht verlassen.
 | Truhe | Im Zimmer (Kiste, Fass geht nicht; es muss eine Truhe sein). Darf leer sein. |
 | Portal | Vor dem Gebäude, **außerhalb** davon (z. B. Zaubertisch auf einer Platte). |
 | Tor der Insel | Davor ein Punkt, an dem der Spieler nach der Teleportation steht. |
-| Professor | Ein beliebiger NPC vor dem Tor. Ein vorhandener NPC reicht als Platzhalter. |
+| Ersti-Coach | Ein NPC vor dem Tor, am besten Lucas (`dhsn:ersti_coach`). Ein vorhandener NPC reicht als Platzhalter. |
 
 Die Map läuft im **Abenteuermodus**, alles muss in **einer Dimension** liegen.
 
@@ -57,7 +57,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. Alles, was „ansehen“ hei�
 | Rückkehrpunkt | Im Gebäude nahe am Ausgang. Dorthin wird gesetzt, wer zu früh geht. |
 | Teleporter Ecke 1 / 2 | In zwei gegenüberliegende Ecken der Portalfläche stellen. |
 | Insel-Tor | Vor das Tor der Insel stellen, zum Tor schauen. |
-| Professor | Den NPC ansehen. Der NPC bekommt den Tag `dhsn:awakening_professor`. |
+| Ersti-Coach | Den NPC ansehen. Der NPC bekommt den Tag `dhsn:awakening_professor`. |
 
 Regeln:
 
@@ -99,7 +99,7 @@ Sind alle Orte gesetzt, ist das Layout sofort aktiv. **Quest neu starten (am Auf
 | 5 | Zum Fenster gehen | Kamerafahrt mit Musik und Titel, danach wieder Kontrolle. |
 | 6 | Truhe durchsuchen | Bündel, Brot, Äpfel. |
 | 7 | Gebäude verlassen, Portal betreten | Teleport vor das Tor, Hinweis auf die Nebenquest. |
-| 8 | Professor ansprechen | Dialog (nicht das normale NPC-Fenster), danach ist die Quest abgeschlossen. |
+| 8 | Ersti-Coach ansprechen | Dialog (nicht das normale NPC-Fenster), danach ist die Quest abgeschlossen. |
 
 Abkürzungen (brauchen Cheats): `/scriptevent dhsn:quest_awakening_step <wake|chest|portal|professor|done>` springt zu einem Schritt, `dhsn:quest_awakening_state` zeigt Stand und Quelle des Layouts, `dhsn:quest_reset_awakening` setzt zurück.
 
@@ -131,7 +131,7 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Zu früh gehen wird nicht verhindert | Gebäudebereich zu klein, der Ausgang gehört nicht dazu. |
 | Portal tut nichts | Portal liegt im Gebäude, oder der Spieler ist nicht im Schritt „Portal“ (Truhe vergessen). |
 | Nach dem Teleport wird man zurückgesetzt | Das Insel-Tor liegt im Gebäude- oder Portalbereich. |
-| Professor öffnet das normale NPC-Fenster | Der Tag fehlt: im Menü „Professor“ neu setzen. |
+| Ersti-Coach öffnet das normale NPC-Fenster | Der Tag fehlt: im Menü „Ersti-Coach“ neu setzen. |
 | Musik fehlt | Welt neu betreten, Test mit `/playsound dhsn.intro_music @s`. |
 | Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Das Erwachen“ wählen, oder den Befehl `dhsn:awakening_setup` nutzen. |
 | Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Näher hingehen und den Knopf erneut wählen. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
@@ -142,6 +142,5 @@ Nicht deine Aufgabe, aber gut zu wissen:
 
 - **Dialogtexte** und der **Hochschulname** (`Duale Hochschule Sachsen` ist geraten).
 - **Rucksack:** ein Bündel (`minecraft:bundle`).
-- **Professor:** ein beliebiger NPC, bis es den „chaotischen Professor“ gibt.
 - **Musik:** „Epic“ von The_Mountain ([Pixabay](https://pixabay.com/music/epic-classical-epic-508009/)). Die Lizenz ist vor der Veröffentlichung noch zu prüfen.
 - **Nebenquest „Gelände erkunden“** und **Folgequest:** werden separat gebaut. Die Quest hat dafür zwei leere Stellen (`startExploreCampusQuest`, `onQuestFinished`).
