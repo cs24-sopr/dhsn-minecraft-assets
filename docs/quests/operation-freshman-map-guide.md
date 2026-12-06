@@ -36,6 +36,20 @@ Der Kompass öffnet ausschließlich Menüs. Positionen werden durch die entsprec
 
 Gespeichert werden die genaue Spielerposition, Blickrichtung und Dimension, jeweils unabhängig für den Raum. Ein erneuter Klick überschreibt diese Platzierung. Ein Häkchen und die Positionsangabe zeigen den gespeicherten Stand.
 
+## Lucas-Platzierungen konfigurieren
+
+Die Anzahl der Lucas-Platzierungen ist frei wählbar. Jede Platzierung speichert die genaue Spielerposition, Blickrichtung und Dimension.
+
+1. Stelle dich an die gewünschte Lucas-Position und schaue in die gewünschte Richtung.
+2. Öffne das Menü und wähle **„Lucas hinzufügen“**. Die Platzierung wird sofort gespeichert.
+3. Wiederhole die Schritte an weiteren Positionen.
+4. Zum Ändern: Stelle dich an die neue Position, öffne das Menü und wähle **„Lucas N: Position und Blickrichtung“**.
+5. **„Lucas-Platzierungen entfernen“** öffnet eine Liste. Ein Klick löscht nur die gewählte Platzierung; die Liste wird aktualisiert. „Zurück“ führt ins Hauptmenü.
+
+**Dieser Schritt speichert nur die Konfiguration.** Die Quest erzeugt daraus noch keine NPCs und verwendet weiterhin manuell platzierte Coaches. Das Hinzufügen, Ändern oder Entfernen einer Platzierung verändert keine vorhandenen NPCs und keinen Quest-Fortschritt. Lucas-Platzierungen sind derzeit keine zusätzliche Startvoraussetzung.
+
+Die sichtbare Nummerierung passt sich nach dem Löschen an. Jede gültige Platzierung hat zusätzlich eine interne, stabile ID, die beim Bearbeiten und beim Entfernen anderer Einträge erhalten bleibt.
+
 ## Eingänge hinzufügen und bearbeiten
 
 Die Anzahl der Eingänge ist frei wählbar. Jeder Eingang ist ein quaderförmiger Auslösebereich mit zwei Eckpunkten.
@@ -55,7 +69,8 @@ Jede Ecke kann später mit ihrem Knopf neu gesetzt werden. Häkchen zeigen, welc
 | Knopf                 | Wirkung                                                                                                                                                                                                                      |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Eingänge entfernen    | Öffnet eine Liste mit den Ecken und der Dimension jedes Eingangs. Ein Klick löscht den gewählten Eingang sofort; die Liste wird aktualisiert. „Zurück“ führt ins Hauptmenü. Die übrigen Eingänge werden neu durchnummeriert. |
-| Konfiguration löschen | Löscht sofort beide gespeicherten Humboldt-Platzierungen und sämtliche Eingänge. Quest-Fortschritt und vorhandene NPCs bleiben erhalten.                                                                                     |
+| Lucas-Platzierungen entfernen | Öffnet die Liste der Lucas-Platzierungen und löscht einzelne Einträge. Vorhandene NPCs und Quest-Fortschritt bleiben erhalten. |
+| Konfiguration löschen | Löscht sofort beide gespeicherten Humboldt-Platzierungen, alle Lucas-Platzierungen und sämtliche Eingänge. Quest-Fortschritt und vorhandene NPCs bleiben erhalten. |
 
 Eine bereits laufende Quest verwendet weiterhin ihre beim Start eingelesene Konfiguration. Das Bearbeiten oder Löschen von Einstellungen ändert diesen laufenden Durchlauf nicht. Neue Einstellungen werden beim nächsten Start/Reset oder erneuten Weltbeitritt eingelesen.
 
@@ -89,24 +104,27 @@ Der Reset behält die Map-Einstellungen und nimmt bereits vergebene Ausweise nic
 
 ## Speicherung und Skriptstruktur
 
-Die drei Konfigurationen liegen getrennt als JSON in World-Dynamic-Properties:
+Die vier Konfigurationen liegen getrennt als JSON in World-Dynamic-Properties:
 
 | Schlüssel                                             | Inhalt                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `dhsn:operation_freshman_mrs_humboldt_113_map_layout` | Humboldt-Platzierung für Raum 113: `position`, `rotation`, `dimensionId`.             |
 | `dhsn:operation_freshman_mrs_humboldt_114_map_layout` | Humboldt-Platzierung für Raum 114, unabhängig von Raum 113.                           |
 | `dhsn:operation_freshman_zones_map_layout`            | Eingangsliste mit optionalen Ecken `a`, `b` und gemeinsamer `dimensionId` je Eingang. |
+| `dhsn:operation_freshman_lucas_map_layout` | Lucas-Platzierungsliste mit `id`, `position`, `rotation`, `dimensionId`; ungültige Einträge erscheinen als nicht gesetzte Plätze. |
 
 Die Konfigurationen überstehen sowohl den Quest-Reset als auch die allgemeine Map-Bereinigung, weil ihre Schlüssel auf `_map_layout` enden. **„Konfiguration löschen“** entfernt sie ausdrücklich. Fortschritt, Name, Studiengang, ausgewählter Lucas und die Ausweisübergabe (`dhsn:operation_freshman_student_id_delivered`) liegen getrennt in Weltwerten. `/scriptevent dhsn:progress` zeigt die gespeicherten Werte; siehe [Speicherung.md](../Speicherung.md).
 
 Bereits gespeicherte Eingänge im früheren Format mit `from`/`to` werden beim Lesen in Eckdaten umgewandelt; ihre Auslösebereiche bleiben dabei gleich.
+
+Lucas-Platzierungs-IDs sind Konfigurationskennungen, keine Entity-IDs. Das spätere Spawning muss die NPCs mit `dhsn:operation_freshman_lucas` als Quest-Eigentum kennzeichnen. Dieses Tagging und das Spawning sind noch nicht implementiert. Die Lucas-Liste wird derzeit nur vom Setup gelesen und geschrieben; der Questablauf bleibt unverändert. Fehlerhafte Lucas-Einträge oder wiederholte IDs erscheinen als nicht gesetzt und können ersetzt oder entfernt werden. Lesen verändert den gespeicherten Wert nicht.
 
 Ungültiges JSON oder ein falscher Datentyp in den Konfigurationswerten gilt beim Lesen als nicht gesetzt. Eine ungültige Humboldt-Platzierung wird als fehlend angezeigt; eine ungültige Eingangsliste gilt als leer. Einzelne fehlerhafte Eingänge bleiben als bearbeitbare, unvollständige Einträge erhalten. Gültige Ecken werden beibehalten, sofern ihre Dimension vorhanden ist; ungültige Ecken gelten als nicht gesetzt. Dadurch bleibt das Menü einschließlich „Konfiguration löschen“ erreichbar. Lesen überschreibt die gespeicherten Werte nicht; gültige neue Einstellungen werden erst durch eine Menüaktion gespeichert. Fehler beim Zugriff auf den Weltspeicher werden weiterhin gemeldet.
 
 | Datei                                                                          | Aufgabe                                                                                   |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | [index.js](../../behavior_pack/scripts/quests/operation-freshman/index.js)     | Menü laden, Start beim Beitritt/Skriptneuladen einplanen und beim Verlassen aufräumen.    |
-| [setup.js](../../behavior_pack/scripts/quests/operation-freshman/setup.js)     | Formulare, Humboldt-Platzierungen und dynamische Eckknöpfe.                               |
+| [setup.js](../../behavior_pack/scripts/quests/operation-freshman/setup.js)     | Formulare, Humboldt- und Lucas-Platzierungen sowie dynamische Eckknöpfe. |
 | [persist.js](../../behavior_pack/scripts/quests/operation-freshman/persist.js) | Typisierte Lese-/Schreibzugriffe und Prüfung gespeicherter Werte.                         |
 | [control.js](../../behavior_pack/scripts/quests/operation-freshman/control.js) | Vollständige Konfiguration einlesen und validieren; Start, Reset und Resume koordinieren. |
 | [quest.js](../../behavior_pack/scripts/quests/operation-freshman/quest.js)     | Ablauf mit `initializeQuest(config)` und dem Konfigurationsobjekt dieses Durchlaufs.      |
@@ -122,6 +140,8 @@ Der Nutzer hat einen In-Game-Check des automatischen Starts/Fortsetzens als funk
 
 Weitere Prüfungen führt der Nutzer durch:
 
+- Mehrere Lucas-Platzierungen hinzufügen, Position/Blickrichtung/Dimension nach erneutem Weltbeitritt prüfen, eine Platzierung bearbeiten und gezielt entfernen. Dabei dürfen keine NPCs erzeugt oder entfernt werden.
+- Lucas-Platzierungen bei einem Quest-Reset beibehalten; mit „Konfiguration löschen“ entfernen, ohne Fortschritt oder NPCs zu verändern.
 - Eingang hinzufügen, beide Ecken setzen, eine Ecke bearbeiten und einen bestimmten Eingang entfernen; unvollständige Eingänge nach erneutem Weltbeitritt kontrollieren.
 - Fehlende Humboldt-Platzierung oder Ecke beim Start erkennen; anschließend vollständige Einrichtung starten.
 - Vor dem ersten Eintritt und während beider Dialoge die Welt verlassen und wieder betreten; gespeicherte Eingaben und Seiten prüfen.

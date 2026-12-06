@@ -50,10 +50,14 @@ const MRS_HUMBOLDT_CONFIG_PROPERTIES = {
 /** @type {string} World layout property containing all entrance zones. */
 const ENTRY_ZONES_PROPERTY = 'dhsn:operation_freshman_zones_map_layout'
 
+/** @type {string} World layout property containing all Lucas spawn placements. */
+const LUCAS_PLACEMENTS_PROPERTY = 'dhsn:operation_freshman_lucas_map_layout'
+
 /** @type {Set<string>} Map configuration keys preserved by quest progress resets. */
 const SETUP_CONFIG_PROPERTIES = new Set([
     ...Object.values(MRS_HUMBOLDT_CONFIG_PROPERTIES),
     ENTRY_ZONES_PROPERTY,
+    LUCAS_PLACEMENTS_PROPERTY,
 ])
 
 /**
@@ -62,6 +66,13 @@ const SETUP_CONFIG_PROPERTIES = new Set([
  * @property {import('@minecraft/server').Vector3} position Spawn coordinates.
  * @property {import('@minecraft/server').Vector2} rotation Spawn pitch and yaw.
  * @property {string} dimensionId Dimension containing this office.
+ */
+
+/**
+ * One Lucas spawn placement with an identity independent of its list position.
+ * The ID identifies configuration, not an entity. Future spawned coaches must
+ * additionally carry the ownership tag `dhsn:operation_freshman_lucas`.
+ * @typedef {MrsHumboldtPlacement & { id: string }} LucasPlacement
  */
 
 /**
@@ -114,6 +125,20 @@ function isMrsHumboldtPlacement(value) {
         Number.isFinite(value.rotation.x) &&
         typeof value.rotation.y === 'number' &&
         Number.isFinite(value.rotation.y)
+    )
+}
+
+/**
+ * Validates a complete Lucas placement and its stable configuration identity.
+ * @param {unknown} value Value to inspect.
+ * @returns {value is LucasPlacement} Whether the placement is complete.
+ */
+function isLucasPlacement(value) {
+    return (
+        isRecord(value) &&
+        typeof value.id === 'string' &&
+        /^[a-z0-9_-]+$/.test(value.id) &&
+        isMrsHumboldtPlacement(value)
     )
 }
 
@@ -207,6 +232,52 @@ export function writeMrsHumboldtConfig(room, placement) {
 }
 
 /**
+ * Reads Lucas placements without spawning or changing any entities.
+ * Missing or malformed lists count as empty. Invalid entries and repeated IDs
+ * remain as unset slots for editing or removal. Reading never writes storage.
+ * @returns {Array<LucasPlacement | null>} Placements, with null for unset slots.
+ * @throws {Error} If world storage cannot be read.
+ */
+export function readLucasPlacements() {
+    const value = readSetupValue(LUCAS_PLACEMENTS_PROPERTY)
+    if (!Array.isArray(value)) return []
+    const ids = new Set()
+    return value.map((placement) => {
+        if (!isLucasPlacement(placement) || ids.has(placement.id)) return null
+        ids.add(placement.id)
+        return placement
+    })
+}
+
+/**
+ * Replaces saved Lucas placements without changing quest progress or entities.
+ * Null slots keep unset entries editable until the builder replaces or removes them.
+ * @param {Array<LucasPlacement | null>} placements Complete placements or unset slots.
+ * @returns {void}
+ * @throws {Error} If placements or IDs are invalid, or writing storage fails.
+ */
+export function writeLucasPlacements(placements) {
+    if (
+        !Array.isArray(placements) ||
+        !placements.every(
+            (placement) => placement === null || isLucasPlacement(placement)
+        )
+    ) {
+        throw new Error('Ungültige Lucas-Platzierungen.')
+    }
+    const ids = placements
+        .filter((placement) => placement !== null)
+        .map((placement) => placement.id)
+    if (new Set(ids).size !== ids.length) {
+        throw new Error('Lucas-Platzierungen benötigen eindeutige IDs.')
+    }
+    world.setDynamicProperty(
+        LUCAS_PLACEMENTS_PROPERTY,
+        JSON.stringify(placements)
+    )
+}
+
+/**
  * Reads entrance corner settings, including unfinished entrances.
  * Earlier completed volumes are converted to corners without changing their bounds.
  * An invalid list counts as empty. Invalid entries remain as unset entrance slots;
@@ -266,7 +337,7 @@ export function writeEntryZones(zones) {
 }
 
 /**
- * Deletes both office placements and entrance zones, preserving quest progress.
+ * Deletes office placements, Lucas placements, and entrances, preserving progress.
  * @returns {void}
  * @throws {Error} If clearing storage fails; earlier deletions may have succeeded.
  */
@@ -277,7 +348,7 @@ export function clearSetupConfig() {
 }
 
 /**
- * Clears quest progress while preserving both office layouts and the entrance zones.
+ * Clears quest progress while preserving office layouts, Lucas placements, and entrances.
  * The caller must stop the active quest before resetting its saved checkpoints.
  * @returns {void}
  * @throws {Error} If reading or clearing world storage fails.
