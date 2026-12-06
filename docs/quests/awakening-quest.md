@@ -2,7 +2,7 @@
 
 Source: [behavior_pack/scripts/quests/awakening-quest.js](../../behavior_pack/scripts/quests/awakening-quest.js) · Test setup: [behavior_pack/scripts/events/test-awakening.js](../../behavior_pack/scripts/events/test-awakening.js) · Building blocks: [Quest events](../Events.md) (German) · Ticket: #106
 
-The first quest of the game. The player wakes up in the start building because of an alarm clock, looks out of the window, which starts a camera ride around the university, searches a chest for a backpack and food, leaves the building, takes the portal to the campus island and talks to the professor in front of the main entrance.
+The first quest of the game. The player wakes up in the start building because of an alarm clock, looks out of the window, which starts a camera ride around the university, searches a chest for a backpack and food, leaves the building, takes the portal to the campus island and talks to the Ersti-Coach in front of the main entrance.
 
 All dialog texts are **placeholders** until the story team delivers the real ones. All chat output is **yellow**.
 
@@ -35,12 +35,12 @@ join the world (or test command) ──► wake up, alarm rings ──► walk u
 | `wake` | Wakes up. Optionally right-clicks the alarm clock (note block). Walks up to the window. | The alarm beeps twice per second until the player switches it off or looks out of the window. Right-clicking it switches it off instead of changing the pitch. Walking into the window area starts the camera ride. |
 | `chest` | Right-clicks the chest in the room. | The chest does not open; the player gets a backpack and food directly (placeholder: a bundle, 3 bread, 2 apples). |
 | `portal` | Leaves the building and steps onto the portal. | Screen fades out, the player is teleported to the gate of the campus island, the side quest "Gelände erkunden" starts. |
-| `professor` | Right-clicks the professor in front of the gate. | A dialog with the placeholder welcome text; afterwards the quest is done. |
+| `professor` | Right-clicks the Ersti-Coach in front of the gate. | A dialog with the placeholder welcome text; afterwards the quest is done. |
 | `done` | - | The questlog entry disappears, the chat shows `Quest abgeschlossen: Das Erwachen (<name>)` to everyone. |
 
 ### Camera ride
 
-Starts when the player enters the window area during the first step. It cannot be skipped: movement is disabled, the HUD is hidden, the camera flies through the shots of `cameraPath` with the intro music, and at the end the name of the university appears as a title (`TEXTS.universityName`). The screen then fades out and back in, and the player gets control back. After the ride the quest moves on to the chest.
+Starts when the player enters the window area during the first step. It cannot be skipped: movement is disabled, the HUD is hidden, the camera flies through the shots of `cameraPath` with the intro music, and at the end the name of the university appears as a title (`TEXTS.universityName`). Titles are drawn in the largest font, so at a high UI scale `Duale Hochschule Sachsen` was wider than the screen: `resource_pack/ui/hud_screen.json` caps the width of the title label (`max_size`, screen width minus 40 pixels), and a title that does not fit wraps onto a second line. This applies to all titles, not only this one. Rejoin the world after changing the resource pack; `/reload` does not reload the UI. The screen then fades out and back in, and the player gets control back. After the ride the quest moves on to the chest.
 
 The ride is described by a list of shots (see [`cameraPath`](#camera-path)). A player who leaves the world during the ride gets camera, movement and HUD back on the next join and has to look out of the window again.
 
@@ -58,7 +58,7 @@ Das Erwachen
  - Aus dem Fenster blicken
 ```
 
-Later steps add `Die Truhe durchsuchen`, `Den Teleporter benutzen`, then `Nebenquest „Gelände erkunden“ gestartet` and `Den Professor am Haupteingang ansprechen`. With more than one player online the title gets the player's name, because the questlog is shared by all players.
+Later steps add `Die Truhe durchsuchen`, `Den Teleporter benutzen`, then `Nebenquest „Gelände erkunden“ gestartet` and `Den Ersti-Coach am Haupteingang ansprechen`. With more than one player online the title gets the player's name, because the questlog is shared by all players.
 
 ### Progress storage
 
@@ -76,7 +76,7 @@ The quest knows nothing about the map. Everything it needs is one `LAYOUT` objec
 
 1. **Builders:** build the start building, the alarm clock (a **note block**), a chest, the window, the portal, the gate of the island and put an NPC in front of it. Write down the coordinates.
 2. **Fill in `LAYOUT`** in `awakening-quest.js` (the commented example above the constant shows all fields). Coordinates are the ones from "Show coordinates" in the game, see the table below.
-3. **Tag the professor:** the NPC is the professor if it carries the tag `dhsn:awakening_professor`. For example, standing next to it:
+3. **Tag the Ersti-Coach:** the NPC is the coach if it carries the tag `dhsn:awakening_professor` (the name of the tag, and of the step `professor`, is historical and kept for saved worlds). For example, standing next to it:
 
    ```text
    /tag @e[type=<entity id>,r=5] add dhsn:awakening_professor
@@ -139,8 +139,8 @@ At the top of `awakening-quest.js`:
 | `ALARM_SOUND` | Sound of the alarm clock. `note.pling` is one of the note block sounds. |
 | `INTRO_MUSIC`, `INTRO_MUSIC_VOLUME` | Music of the camera ride. `dhsn.intro_music`, defined in `resource_pack/sounds/sound_definitions.json` (file `resource_pack/sounds/intro_music.ogg`). Empty string for no music. |
 | `BACKPACK_ITEM`, `CHEST_LOOT` | What the chest hands out. **Placeholder:** `minecraft:bundle` as the backpack, 3 bread, 2 apples. If the inventory is full, the rest drops at the player's feet. |
-| `PROFESSOR_TAG` | The tag that marks the professor NPC. |
-| `TEXTS` | All texts, including the university name of the title (`universityName`, `universitySubtitle`; **placeholder**) and the professor's dialog. Chat texts must not contain color codes. |
+| `PROFESSOR_TAG` | The tag that marks the Ersti-Coach NPC. |
+| `TEXTS` | All texts, including the university name of the title (`universityName`, `universitySubtitle`; **placeholder**) and the Ersti-Coach's dialog. Chat texts must not contain color codes. |
 | `startExploreCampusQuest(player)` | Empty hook, called when the player arrives on the island. The side quest "Gelände erkunden" is created separately and starts here. |
 | `onQuestFinished(player)` | Empty hook, called when the quest is done. For whatever follows, e.g. "Operation Erstsemester" (#79). |
 
@@ -148,13 +148,13 @@ At the top of `awakening-quest.js`:
 
 Test environment: **flat world, adventure mode** (like the map), **cheats on**, DHSN behavior and resource pack active. Turn on the content log (Settings → Creator) to see script errors.
 
-1. Stand on a free, flat spot and run `/scriptevent dhsn:quest_test_awakening`. Everything is built east of you (a building, a plaza with the portal, a second plaza as the island with a gate and the professor) and you are put into the building next to the bed. The quest has started: the alarm clock rings, the questlog shows the first objectives.
+1. Stand on a free, flat spot and run `/scriptevent dhsn:quest_test_awakening`. Everything is built east of you (a building, a plaza with the portal, a second plaza as the island with a gate and the Ersti-Coach) and you are put into the building next to the bed. The quest has started: the alarm clock rings, the questlog shows the first objectives.
 2. **Alarm:** right-click the note block (east of the bed): the ringing stops, the questlog line turns green. Note that it must not change its pitch.
 3. **Too early:** walk out of the door in the east wall: you are put back into the room with a hint. Also try the chest: "Die Truhe läuft nicht weg."
 4. **Camera ride:** walk to the window in the north wall (the glass panes). The ride starts: music, you cannot move, the camera flies around the building, through the window, out of the door and back for a last look. At the end the title `Duale Hochschule Sachsen` appears, the screen fades, you stand at the window again.
 5. **Chest:** right-click the chest in the corner of the room (southeast). It does not open, the chat tells what you found and the inventory has a bundle, bread and apples. Right-click it again: "Die Truhe ist leer."
 6. **Portal:** leave through the door and step onto the purple pad (enchanting table in the middle). The screen fades out, you arrive at the island gate and the chat shows `Neue Nebenquest: Gelände erkunden`.
-7. **Professor:** talk to the NPC in front of the gate: the dialog opens (not the NPC screen). After closing it, the questlog entry is gone and the chat shows `Quest abgeschlossen: Das Erwachen (<name>)`.
+7. **Ersti-Coach:** talk to the NPC in front of the gate: the dialog opens (not the NPC screen). After closing it, the questlog entry is gone and the chat shows `Quest abgeschlossen: Das Erwachen (<name>)`.
 
 Counter-checks:
 
@@ -185,10 +185,10 @@ All need cheats to be enabled.
 ## Known limitations
 
 - **Tested in game:** the whole quest was played through in the game (test setup, flat world) and works. Not covered by that test: the real map, because the layout there is still missing.
-- **Placeholders:** texts, the backpack (a bundle), the professor (an existing NPC entity in the test) and the university name in the title.
+- **Placeholders:** texts, the backpack (a bundle) and the university name in the title.
 - **Map not ready:** without `LAYOUT` the quest works only in a world where the test setup ran.
 - **Shared questlog:** the same entries for all players, each with the player's name when several are online (see #105).
-- **Professor editing:** an entity with the tag opens the quest dialog instead of the NPC editor, also in creative mode.
+- **Ersti-Coach editing:** an entity with the tag opens the quest dialog instead of the NPC editor, also in creative mode.
 - **One alarm for the player only:** the alarm is audible only to the player it rings for; other players do not hear it.
 - **Early exit is a safety net:** the building guard teleports the player back after they left it; it does not stop flying players or players in other dimensions.
 
@@ -198,7 +198,7 @@ All need cheats to be enabled.
 | --- | --- | --- |
 | Window, building, portal | `onEnterTerritory` from [events](../Events.md) | Three areas from the layout. The building uses `onLeave`. |
 | Alarm clock, chest | `onBlockInteract` from [events](../Events.md) (see [block-interact.md](../events/block-interact.md)) | Position only; `cancel: true` keeps the note block from changing its pitch and the chest from opening. |
-| Professor | `world.beforeEvents.playerInteractWithEntity` | Cancels the NPC screen if the entity has `PROFESSOR_TAG`; opens the dialog on the next tick. |
+| Ersti-Coach | `world.beforeEvents.playerInteractWithEntity` | Cancels the NPC screen if the entity has `PROFESSOR_TAG`; opens the dialog on the next tick. |
 | Dialog | `@minecraft/server-ui` (`ActionFormData`) | Retries while the player still has another screen open (`UserBusy`), like the library quest. |
 | Camera ride | `player.camera.setCamera("minecraft:free", …)` | One call per shot with `easeOptions`; the first shot jumps. See also `camera_poc.js`. Shots are scheduled with `system.runTimeout`; the ids are kept per player so the ride can be cancelled. |
 | Movement, HUD | `inputpermission set @s movement disabled`, `hud @s hide all` | Reset at the end, on cancel and on the next join. |

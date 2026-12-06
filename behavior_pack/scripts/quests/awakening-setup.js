@@ -17,6 +17,7 @@ import { PROFESSOR_TAG, getAwakeningLayoutSource, previewAwakeningRide, resetAwa
 // once the numbers are final and copied into LAYOUT in the quest.
 
 const SETUP_COMMAND = "dhsn:awakening_setup";
+// Kept by /scriptevent dhsn:map_cleanup: registered with keepOnCleanup in awakening-quest.js (SETUP_RAW_PROPERTY).
 const RAW_PROPERTY = "dhsn:awakening_setup";
 
 // The default flight time of a camera shot in seconds.
@@ -143,7 +144,7 @@ function openMenu(player, note) {
                 { text: `${mark(raw.portal?.a)}Teleporter: Ecke 1`, run: () => setCorner(player, "portal", "a") },
                 { text: `${mark(raw.portal?.b)}Teleporter: Ecke 2`, run: () => setCorner(player, "portal", "b") },
                 { text: `${mark(raw.islandGate)}Insel-Tor (Position + Blick)`, run: () => setPoint(player, "islandGate", "islandFacing", "Insel-Tor") },
-                { text: `${mark(hasProfessor(player))}Professor (NPC ansehen)`, run: () => setProfessor(player) },
+                { text: `${mark(hasProfessor(player))}Ersti-Coach (NPC ansehen)`, run: () => setProfessor(player) },
                 { text: "Quest neu starten (am Aufwachpunkt)", run: () => restartQuest(player) },
                 { text: "Alles löschen", run: () => clearAll(player) },
                 { text: "Schließen", run: () => "close" },
@@ -184,7 +185,7 @@ function setCorner(player, key, corner) {
     return `${spec.label}: Ecke ${corner === "a" ? 1 : 2} gesetzt: ${format(raw[key][corner])}`;
 }
 
-/** True if an entity with the professor tag exists in the dimension of the player. */
+/** True if an entity with the professor tag (the Ersti-Coach) exists in the dimension of the player. */
 function hasProfessor(player) {
     try {
         return player.dimension.getEntities({ tags: [PROFESSOR_TAG] }).length > 0;
@@ -193,13 +194,13 @@ function hasProfessor(player) {
     }
 }
 
-/** Tags the NPC the player looks at as the professor. The tag is on the entity, not in the layout. */
+/** Tags the NPC the player looks at as the Ersti-Coach. The tag is on the entity, not in the layout. */
 function setProfessor(player) {
     const hit = player.getEntitiesFromViewDirection({ maxDistance: LOOK_RANGE }).find((h) => h.entity.id !== player.id);
     if (!hit) return `Kein NPC im Blick (max. ${LOOK_RANGE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.`;
     for (const old of player.dimension.getEntities({ tags: [PROFESSOR_TAG] })) old.removeTag(PROFESSOR_TAG);
     hit.entity.addTag(PROFESSOR_TAG);
-    return `Professor gesetzt: ${hit.entity.nameTag || hit.entity.typeId}`;
+    return `Ersti-Coach gesetzt: ${hit.entity.nameTag || hit.entity.typeId}`;
 }
 
 function restartQuest(player) {
