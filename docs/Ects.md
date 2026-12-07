@@ -44,8 +44,9 @@ Ein Skript kann kein eigenes Textfeld im HUD beschreiben. Der Umweg geht über d
 
 1. `ects.js` schickt den Text als Titel mit der Vorsilbe `ects:`, z. B. `ects:Ersti · 45 ECTS`.
 2. In `hud_screen.json` merkt sich ein unsichtbares Element (`data_control`) jeden Titel mit dieser Vorsilbe. Das Label `ects_label` zeigt den gemerkten Text ohne Vorsilbe an, auch nachdem der Titel abgelaufen ist.
-3. Die normale Titelanzeige in der Bildschirmmitte blendet Titel mit der Vorsilbe aus. Andere Titel, z. B. „Halt!“ aus der Bibliotheks-Quest, erscheinen wie gewohnt.
+3. Die normale Titelanzeige in der Bildschirmmitte blendet Titel mit der Vorsilbe aus, samt ihrem dunklen Hintergrund (`title_background`; sonst blitzt bei jedem Label-Update kurz ein leerer Kasten auf, gesehen 02.12.2026). Andere Titel, z. B. „Halt!“ aus der Bibliotheks-Quest, erscheinen wie gewohnt.
 4. Gesendet wird nur nach einer Änderung und beim Betreten der Welt, weil das HUD den Text beim Neuladen der Welt vergisst.
+5. **Während ein Formular (Dialog, Menü) offen ist, verpasst das HUD den kurzen Label-Titel**, und das Label verschwindet (im Spiel geprüft beim Abschluss von „Hitze-Hilfe“, 02.12.2026: `/scriptevent dhsn:ects_add 1` bei geschlossenem Dialog brachte es zurück). Quests, die ECTS mitten im Dialog vergeben, schicken das Label nach dem Schließen noch einmal: `refreshEctsLabel(player, ticks)`. Ein großer Titel kurz nach dem Label kann es ebenfalls ausblenden; deshalb schickt `ects.js` es nach seinem eigenen Stufen-Titel noch einmal.
 
 Einstellbar in `hud_screen.json` → `ects_label`: Position (`offset`, derzeit 52 Pixel über dem unteren Rand), Farbe (`color`).
 
@@ -88,14 +89,15 @@ Alle brauchen Cheats. Vom Spieler ausgeführt, gelten sie für ihn selbst. **Aus
 
 Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte legt das Story-Team fest.
 
-| Quest                                 | Issue         | ECTS                                                                                                               | Stand                                            |
-| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| Aushilfe in der Bibliothek            | `project#91`  | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`)                                                                | angebunden; die Challenge danach gibt keine ECTS |
-| Schaltalgebra                         | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`)                                                         | angebunden, einmalig beim Lösen des Rätsels      |
-| Auf Wohnungssuche                     | `#124`        | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`)                           | angebunden, einmalig beim Lösen                  |
-| Zahlenchaos im Hörsaal                | `#94`         | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
-| …                                     |               |                                                                                                                    |                                                  |
-| **Summe (jeweils höchste Belohnung)** |               | **22 / 180**                                                                                                       |                                                  |
+| Quest | Issue | ECTS | Stand |
+| --- | --- | --- | --- |
+| Aushilfe in der Bibliothek | `project#91` | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`) | angebunden; die Challenge danach gibt keine ECTS |
+| Schaltalgebra | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`) | angebunden, einmalig beim Lösen des Rätsels |
+| Auf Wohnungssuche | `#124` | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`) | angebunden, einmalig beim Lösen |
+| Hitze-Hilfe | `project#202` | 20 (Vorschlag des Story-Teams, `HEAT_HELP_ECTS` in `heat-help-logic.js`) | angebunden, einmalig beim Abschluss bei Prof. Hadid |
+| Zahlenchaos im Hörsaal | `#94` | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
+| … | | | |
+| **Summe (jeweils höchste Belohnung)** | | **42 / 180** | |
 
 ## Testen
 
