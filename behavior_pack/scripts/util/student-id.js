@@ -4,7 +4,7 @@ import { readMrsHumboldtDialogResult } from "../quests/operation-freshman/persis
 // Frau Humboldt is confirmed) AND carries the student ID. Checking both means nobody can skip "Operation
 // Erstsemester" with a student ID from somewhere else, and a player who lost the ID can be sent to the study office
 // for a new one (that logic comes later; see the texts below).
-// First used by "Gefahr aus dem Netz"; the library, Schaltalgebra and "Auf Wohnungssuche" still check on their own.
+// Used by "Gefahr aus dem Netz" and "Hitze-Hilfe"; the library, Schaltalgebra and "Auf Wohnungssuche" still check on their own.
 
 export const STUDENT_ID = "dhsn:studierendenausweis";
 

@@ -4,7 +4,8 @@ import { addEcts, getEcts, getTitle, MAX_ECTS, refreshEctsLabel } from "../ects.
 import { setColdCrackCheck } from "../crack-style.js";
 import { questlog } from "../questlog.js";
 import { CRACK_BLOCK, isCrackSilenced, onCrackRepair, setCrackRepairPolicy, TOOLBOX_ITEM, unsilenceCrack } from "../toolbox.js";
-import { showForm } from "../util/setup-menu.js";
+import { isSetupCompass, showForm } from "../util/setup-menu.js";
+import { checkStudentRequirement } from "../util/student-id.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerCourse } from "./operation-freshman/persist.js";
 import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAK_KINDS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
@@ -22,8 +23,8 @@ import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAK_KINDS, LEAKS, missing
 // The game is single player: the progress is stored once per world. Rules: quests/heat-help-logic.js. Places: setup
 // menu (quests/heat-help-setup.js). Documentation: docs/quests/heat-help-quest.md
 //
-// TODO(142): the requirement (student ID AND "Operation Erstsemester", util/student-id.js) comes with PR 142. Until it
-// is merged into main, the quest starts without a check. See notizen/hitze_hilfe/plan_hitze_hilfe.md, section 8a.
+// Requirement to start: student ID AND "Operation Erstsemester" finished (util/student-id.js). Without it Hadid only
+// says TEXTS.noStudentId (also without Operation Erstsemester, plan E16).
 
 // --------------------------------------------------
 // CONFIGURATION
@@ -75,7 +76,7 @@ export const TEXTS = {
     lecturerName: LECTURER_NAME,
     next: "Weiter",
     close: "Schließen",
-    // 1. Without student ID (also without Operation Erstsemester, plan E16). TODO(142): used when the requirement comes.
+    // 1. Without student ID (also without Operation Erstsemester, plan E16).
     noStudentId: "*zieht den Schal enger* Hallo! Ich würde dich gern einspannen, aber erst brauchst du deinen Studierendenausweis. Den gibt's vorne im Eingangsbereich. Bis gleich, ich friere solange weiter.",
     // 2. Start.
     greeting: "Ah, gut, dass du da bist! Kurze Frage: Ist dir aufgefallen, dass hier alle mit Schal herumlaufen?",
@@ -168,6 +169,10 @@ export const TEXTS = {
 const STATE_PROPERTY = "dhsn:quest_heat_help";
 // Set by the setup menu; ends with _map_layout, so /scriptevent dhsn:map_cleanup keeps it.
 const MAP_LAYOUT_PROPERTY = "dhsn:heat_help_map_layout";
+// Marks the requirement "Operation Erstsemester" as fulfilled for this quest only (the test setup sets it; for
+// testing in the real map: button in the setup menu). The student ID is still needed.
+// /scriptevent dhsn:map_cleanup deletes it, so the handed-out map keeps the check.
+const REQUIREMENT_PROPERTY = "dhsn:heat_help_requirement_override";
 
 // Values the setup menu saves and their names in the menu. The layout is complete when all of them are set.
 export const MAP_VALUES = {
@@ -293,6 +298,10 @@ export function checkHeatHelpMapValues() {
 /** @returns {HeatHelpState | undefined} */
 function readState() {
     return normalizeState(readJson(STATE_PROPERTY));
+}
+
+function requirementOverridden() {
+    return world.getDynamicProperty(REQUIREMENT_PROPERTY) === true;
 }
 
 /** @param {HeatHelpState | undefined} state */
@@ -596,8 +605,10 @@ function startQuest(player) {
 
 /** Hadid before the quest: greeting, problem, study program, order. Closing before the order saves nothing. */
 async function offerQuest(player) {
-    // TODO(142): check the requirement here (student ID and Operation Erstsemester, util/student-id.js); if it is not
-    // met: await page(player, TEXTS.noStudentId, TEXTS.close); return;
+    if (!checkStudentRequirement(player, { skipOperationFreshman: requirementOverridden() }).ok) {
+        await page(player, TEXTS.noStudentId, TEXTS.close);
+        return;
+    }
     const greeting = await choice(player, TEXTS.greeting, TEXTS.greetingAnswers);
     if (greeting === undefined || !(await page(player, TEXTS.greetingReplies[greeting]))) return;
     for (const text of TEXTS.problem) if (!(await page(player, text))) return;
@@ -746,9 +757,6 @@ function finish(player) {
 // EVENTS
 // --------------------------------------------------
 
-// TODO(142): replace this with isSetupCompass from util/setup-menu.js.
-const isSetupCompass = (item) => item?.typeId === "minecraft:compass" && item.nameTag?.startsWith("§bQuest-Setup");
-
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     if (!event.target.hasTag(LECTURER_TAG) || isSetupCompass(event.itemStack)) return;
     event.cancel = true;
@@ -784,6 +792,7 @@ export function describeHeatHelpState() {
     ];
     const missing = getMissingHeatHelpMapValues();
     lines.push(missing.length === 0 ? "Layout vollständig." : `Es fehlt: ${missing.join(", ")}`);
+    lines.push(`Voraussetzung Operation Erstsemester: ${requirementOverridden() ? "übersprungen (Test)" : "wird geprüft"}.`);
     lines.push(`Prof. Hadid: ${findLecturers().length} NPC mit Tag. Studiengang: ${readPlayerCourse() ?? "keiner"} (${isNiia() ? "NIIA-Texte" : "Texte für andere Studiengänge"}).`);
     return lines.join("\n");
 }
@@ -804,4 +813,18 @@ export function skipHeatHelpToLastLeak(player) {
     const last = values[LEAK_KEYS[LEAK_KEYS.length - 1]];
     if (last?.location) unsilenceCrack(values.dimension ?? "minecraft:overworld", last.location);
     reconcile();
+}
+
+/** @returns {boolean} Whether "Operation Erstsemester" is skipped for this quest (testing). */
+export function isHeatHelpRequirementSkipped() {
+    return requirementOverridden();
+}
+
+/**
+ * Skips "Operation Erstsemester" for this quest (testing; the student ID is still needed) or checks it again.
+ * Saved in the world; /scriptevent dhsn:map_cleanup deletes it, so the handed-out map keeps the check.
+ * @param {boolean} skipped
+ */
+export function setHeatHelpRequirementSkipped(skipped) {
+    world.setDynamicProperty(REQUIREMENT_PROPERTY, skipped ? true : undefined);
 }

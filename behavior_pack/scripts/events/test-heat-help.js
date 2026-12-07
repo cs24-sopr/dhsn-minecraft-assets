@@ -1,7 +1,8 @@
-import { BlockPermutation, BlockVolume, SignSide, system } from "@minecraft/server";
-import { getHeatHelpMapValues, LECTURER_ENTITY, resetHeatHelp } from "../quests/heat-help-quest.js";
+import { BlockPermutation, BlockVolume, ItemStack, SignSide, system } from "@minecraft/server";
+import { getHeatHelpMapValues, LECTURER_ENTITY, resetHeatHelp, setHeatHelpRequirementSkipped } from "../quests/heat-help-quest.js";
 import { CRACK_BLOCK } from "../toolbox.js";
 import { giveSetupCompass } from "../util/setup-menu.js";
+import { hasStudentId, STUDENT_ID } from "../util/student-id.js";
 
 // Test setup for the quest "Hitze-Hilfe" (see quests/heat-help-quest.js), until the building team has built the
 // rooms. Stand on flat ground (best: flat world, adventure mode, cheats on) with about 31 blocks free to the east and
@@ -15,7 +16,8 @@ import { giveSetupCompass } from "../util/setup-menu.js";
 // Every leak is a crack (dhsn:cracks) on the north wall. Like in the real map, the test does NOT tell the quest where
 // things are: the player sets Hadid, the 5 cracks and the ground floor with the setup menu (compass "Quest-Setup",
 // given by this command). Once set, the cracks disappear until the quest starts.
-// TODO(142): skip "Operation Erstsemester" here, like the test setup of "Gefahr aus dem Netz", when the requirement comes.
+// The requirement "Operation Erstsemester" is skipped for this world, like in the test setup of "Gefahr aus dem Netz";
+// the student ID is still needed, so the command gives one if the player has none.
 // Running the command again clears the area, rebuilds everything and resets the quest.
 //
 // THIS FILE IS NOT PART OF THE REAL MAP.
@@ -149,6 +151,8 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     try {
         resetHeatHelp();
         raised = buildScene(player);
+        setHeatHelpRequirementSkipped(true);
+        if (!hasStudentId(player)) player.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(STUDENT_ID));
         giveSetupCompass(player);
     } catch (error) {
         console.warn(`[heat-help-test] Building the test setup failed: ${error}`);
@@ -158,10 +162,10 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
 
     if (raised > 0) say(`Der Aufbau steht ${raised} Blöcke höher als du, damit der Keller in die Welt passt. Du wurdest hineingestellt.`);
     say("Test für „Hitze-Hilfe“ aufgebaut: Keller, Erdgeschoss (Raum 203, Seminargruppenraum, Eingang, Bibliothek) und Dach, Leiter in Raum 203. Die Orte setzt du selbst mit dem Setup-Menü:");
-    say(" 1. Kompass „Quest-Setup“: Rechtsklick in die Luft (oder Schleichen + Rechtsklick → „Hitze-Hilfe“).");
+    say(" 1. Kompass „Quest-Setup“: Rechtsklick (oder Schleichen + Rechtsklick → „Hitze-Hilfe“). Nach jedem Knopf schließt sich das Menü.");
     say(" 2. Prof. Hadid ansehen; auf den Boden im Erdgeschoss stellen → „Erdgeschoss: Boden“.");
     say(" 3. Jeden Riss ansehen und sein Leck setzen (Schilder zeigen die Nummer). Danach ist er bis zum Start ausgeblendet.");
-    say(" 4. „Aufbau prüfen“, Menü schließen, Prof. Hadid ansprechen.");
+    say(" 4. „Aufbau prüfen“, Kompass weglegen, Prof. Hadid ansprechen. „Operation Erstsemester“ ist für diesen Test übersprungen, den Studierendenausweis hast du im Inventar.");
     say(" Neu starten: im Menü „Quest-Stand zurücksetzen“.");
     if (Object.keys(getHeatHelpMapValues()).length > 0) {
         say("Achtung: Es sind schon Orte gespeichert (z. B. von einem früheren Aufbau). Im Menü „Alles löschen“ und neu setzen.");

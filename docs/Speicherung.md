@@ -43,6 +43,7 @@ const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird 
 | Lucas-Spawnpunkt für „Zahlenchaos im Hörsaal“: Position, Rotation und Dimension | `dhsn:number_chaos_lucas_map_layout` | **bleibt** |
 | Quest-Lucas von „Zahlenchaos im Hörsaal“: Entity-ID | `dhsn:number_chaos_lucas_entity` | gelöscht |
 | Fortschritt „Hitze-Hilfe“ ([heat-help-quest.md](quests/heat-help-quest.md)) | `dhsn:quest_heat_help` | gelöscht (die Risse der Quest verschwinden bis zum nächsten Start) |
+| Voraussetzung „Operation Erstsemester“ für „Hitze-Hilfe“ übersprungen (Test) | `dhsn:heat_help_requirement_override` | gelöscht |
 | Orte von „Hitze-Hilfe“ in der fertigen Map | `dhsn:heat_help_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:heat_help_setup`) | **bleibt** |
 | Delivery-Modus (erlaubt dauerhafte Änderungen, siehe [delivery-mode.md](delivery-mode.md)) | `dhsn:delivery_mode` | **bleibt** (per `keepOnCleanup`) |
 | Fortschritt „Das große Finale“ | `dhsn:quest_finale` | gelöscht |

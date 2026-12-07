@@ -35,7 +35,7 @@ Wie in der echten Map setzt du die Orte selbst mit dem Setup-Menü (Rechtsklick 
 
 Den Ablauf und die Prüfschritte beschreibt [heat-help-quest.md](../quests/heat-help-quest.md#testing).
 
-**Noch nicht drin (kommt mit PR 142):** die Voraussetzung „Studierendenausweis und Operation Erstsemester“. Bis dahin startet die Quest ohne Prüfung.
+**Voraussetzung:** Die Quest startet nur mit Studierendenausweis und abgeschlossener Operation Erstsemester. Der Testaufbau überspringt Operation Erstsemester für diese Welt und gibt dir einen Studierendenausweis, falls du keinen hast. Im Setup-Menü schaltet „Test: Operation Erstsemester wieder prüfen“ die Prüfung wieder an; `/scriptevent dhsn:map_cleanup` setzt sie ebenfalls zurück.
 
 ## Danach
 
@@ -48,6 +48,7 @@ Den Befehl noch einmal ausführen baut alles neu auf und setzt die Quest zurück
 | `/scriptevent dhsn:quest_test_heat_help` | Testaufbau (neu) bauen, Quest-Stand zurücksetzen, Kompass geben |
 | `/scriptevent dhsn:heat_help_setup` | Kompass und Setup-Menü |
 | Menü „Test: alle Lecks bis auf eins abdichten“ | schnell zum Abschluss: nur Leck 5 (Bibliothek) ist offen |
+| Menü „Test: Operation Erstsemester überspringen / wieder prüfen“ | Voraussetzung zum Testen aus- oder einschalten (der Ausweis wird weiter geprüft) |
 | Menü „Quest-Stand anzeigen“ / „zurücksetzen“ | Stand im Chat / Stand löschen |
 | `/clear @s dhsn:crack_o_meter` | Thermometer weg, um den Ersatz bei Hadid zu testen |
 | `/clear @s dhsn:energieausweis_d` | Ausweis D weg, um die Kopie nach der Quest zu testen |

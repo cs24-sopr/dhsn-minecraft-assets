@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
 import { CRACK_BLOCK } from "../toolbox.js";
-import { confirm, feetBlock, format, giveSetupCompass, LOOK_RANGE, lookedBlock, mark, registerSetupMenu, runMenu } from "../util/setup-menu.js";
+import { confirm, feetBlock, format, giveSetupCompass, lookedBlock, lookedEntity, mark, registerSetupMenu, runMenu } from "../util/setup-menu.js";
 import {
     LECTURER_ENTITY,
     LECTURER_TAG,
@@ -9,9 +9,11 @@ import {
     describeHeatHelpState,
     getHeatHelpMapValues,
     getMissingHeatHelpMapValues,
+    isHeatHelpRequirementSkipped,
     MAP_VALUES,
     resetHeatHelp,
     setHeatHelpMapValues,
+    setHeatHelpRequirementSkipped,
     skipHeatHelpToLastLeak,
 } from "./heat-help-quest.js";
 
@@ -20,8 +22,8 @@ import {
 //   /scriptevent dhsn:heat_help_setup   opens the menu and gives the compass "Quest-Setup"; right-clicking the compass
 //                                       opens the menu opened last, sneaking + right-click offers all quests.
 // The values are saved in the world (dhsn:heat_help_map_layout, see setHeatHelpMapValues in the quest); Hadid is a
-// tag on the NPC. The quest has no other commands: state, reset and the test shortcut are buttons of this menu.
-// TODO(142): button "Test: Operation Erstsemester überspringen / wieder prüfen" together with the requirement.
+// tag on the NPC. The quest has no other commands: state, reset, the test shortcut and skipping the requirement are
+// buttons of this menu.
 // Documentation: docs/quests/heat-help-quest-map-guide.md
 
 const SETUP_COMMAND = "dhsn:heat_help_setup";
@@ -59,13 +61,11 @@ function lecturers(player) {
 
 /** Tags the NPC the player looks at as Prof. Hadid. An earlier one loses the tag. */
 function setLecturer(player) {
-    // The same look-up as in housing-setup.js. TODO(142): use lookedEntity from util/setup-menu.js.
-    const hit = player.getEntitiesFromViewDirection({ maxDistance: LOOK_RANGE }).find((h) => h.entity.id !== player.id);
-    if (!hit) return `Prof. Hadid nicht gesetzt. Kein NPC im Blick (max. ${LOOK_RANGE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.`;
-    if (hit.entity.typeId !== LECTURER_ENTITY) return `Prof. Hadid nicht gesetzt. Du schaust auf ${hit.entity.typeId}, erwartet: ${LECTURER_ENTITY}.`;
-    for (const old of lecturers(player)) if (old.id !== hit.entity.id) old.removeTag(LECTURER_TAG);
-    hit.entity.addTag(LECTURER_TAG);
-    hit.entity.nameTag = "Prof. Dr. Zaha Hadid";
+    const result = lookedEntity(player, (typeId) => typeId === LECTURER_ENTITY, `Prof. Hadid (${LECTURER_ENTITY})`);
+    if (!result.entity) return `Prof. Hadid nicht gesetzt. ${result.error}`;
+    for (const old of lecturers(player)) if (old.id !== result.entity.id) old.removeTag(LECTURER_TAG);
+    result.entity.addTag(LECTURER_TAG);
+    result.entity.nameTag = "Prof. Dr. Zaha Hadid";
     return "Prof. Hadid gesetzt.";
 }
 
@@ -88,6 +88,15 @@ async function resetProgress(player) {
 function skipToLastLeak(player) {
     skipHeatHelpToLastLeak(player);
     return "Hitze-Hilfe läuft, 4/5: nur noch Leck 5 (Bibliothek) ist offen. Thermometer und Koffer sind im Inventar, falls sie fehlten.";
+}
+
+/** Skips "Operation Erstsemester" for this quest (testing) or checks it again. */
+function toggleRequirement() {
+    const skip = !isHeatHelpRequirementSkipped();
+    setHeatHelpRequirementSkipped(skip);
+    return skip
+        ? "„Operation Erstsemester“ gilt für diese Quest als erledigt (nur zum Testen; der Ausweis wird weiter geprüft). /scriptevent dhsn:map_cleanup setzt es zurück."
+        : "„Operation Erstsemester“ wird wieder geprüft.";
 }
 
 async function clearAll(player) {
@@ -127,6 +136,7 @@ function openMenu(player, note) {
                 { text: "Quest-Stand anzeigen", run: () => describeHeatHelpState() },
                 { text: "Quest-Stand zurücksetzen", run: () => resetProgress(player) },
                 { text: "Test: alle Lecks bis auf eins abdichten", run: () => skipToLastLeak(player) },
+                { text: `Test: Operation Erstsemester ${isHeatHelpRequirementSkipped() ? "wieder prüfen" : "überspringen"}`, run: () => toggleRequirement() },
                 { text: "Alles löschen", run: () => clearAll(player) },
                 { text: "Schließen", run: () => "close" },
             ];

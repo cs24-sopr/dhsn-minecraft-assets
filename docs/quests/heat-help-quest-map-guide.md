@@ -51,6 +51,7 @@ Steht oben „Alles gesetzt: die Quest ist aktiv“, ist die Quest bereit.
 | --- | --- |
 | Quest-Stand anzeigen | Status, Lecks (offen / still / weg), Studiengang im Chat |
 | Test: alle Lecks bis auf eins abdichten | startet die Quest (mit Thermometer und Koffer), nur Leck 5 (Bibliothek) ist noch offen |
+| Test: Operation Erstsemester überspringen / wieder prüfen | nur zum Testen; der Studierendenausweis wird weiter geprüft. `/scriptevent dhsn:map_cleanup` setzt es zurück. |
 | Quest-Stand zurücksetzen | Fortschritt weg, Risse weg bis zum nächsten Start (mit Rückfrage). ECTS und Items im Inventar bleiben. |
 | Alles löschen | alle Orte weg (mit Rückfrage). Ausgeblendete Risse bleiben weg. |
 
@@ -64,4 +65,5 @@ Vor der Abgabe der Map: `/scriptevent dhsn:map_cleanup confirm`. Das löscht den
 | Der Riss verschwindet nach dem Setzen | gewollt, siehe oben. Er erscheint beim Start der Quest. |
 | Ein Riss erscheint beim Start nicht | An der Stelle steht kein Luftblock mehr (die Quest überschreibt nichts), oder der Bereich ist nicht geladen (hingehen). |
 | Prof. Hadid heißt „NPC“ | Sie hat den Tag nicht; im Menü setzen. Mit Tag setzt das Skript den Namen jede Sekunde. |
-| Prof. Hadid startet keine Quest, obwohl alles gesetzt ist | Mit dem Kompass in der Hand reagiert sie nicht: anderes Item wählen. |
+| Prof. Hadid startet keine Quest, obwohl alles gesetzt ist | Mit dem Kompass in der Hand öffnet sich nur das Menü: anderes Item wählen. |
+| Prof. Hadid verlangt den Studierendenausweis | Voraussetzung: Studierendenausweis im Inventar und Operation Erstsemester abgeschlossen. Zum Testen im Menü „Test: Operation Erstsemester überspringen“ (der Ausweis wird weiter geprüft). |
