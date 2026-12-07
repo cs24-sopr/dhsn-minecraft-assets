@@ -19,12 +19,15 @@ import './quests/housing-quest.js'
 import './quests/housing-setup.js' // in-game setup menu for the housing quest
 import './quests/heat-help-quest.js'
 import './quests/heat-help-setup.js' // in-game setup menu for the heat help quest
+import './quests/finale-quest.js'
+import './quests/finale-setup.js' // in-game setup menu for the finale quest
 import './events/test.js'
 import './events/test-library.js'
 import './events/test-awakening.js' // test setup for the awakening quest, NOT part of the real map
 import './events/test-schaltalgebra.js' // test setup for the Schaltalgebra quest, NOT part of the real map
 import './events/test-housing.js' // test setup for the housing quest, NOT part of the real map
 import './events/test-heat-help.js' // test setup for the heat help quest, NOT part of the real map
+import './events/test-finale.js' // test setup for the finale quest, NOT part of the real map
 import './server.js'
 import './quests/operation-freshman/index.js'
 import './quests/number-chaos/index.js'
