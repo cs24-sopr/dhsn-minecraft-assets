@@ -14,6 +14,7 @@ Vorhandene Menüs:
 | Schaltalgebra | `/scriptevent dhsn:switching_algebra_setup` | `quests/schaltalgebra-setup.js` | [schaltalgebra-quest-map-guide.md](quests/schaltalgebra-quest-map-guide.md) |
 | Gefahr aus dem Netz | `/scriptevent dhsn:net_threat_setup` | `quests/net-threat-setup.js` | [net-threat-quest-map-guide.md](quests/net-threat-quest-map-guide.md) |
 | Operation Erstsemester | `/scriptevent dhsn:operation_freshman_setup` | `quests/operation-freshman/setup.js` | [operation-freshman-map-guide.md](quests/operation-freshman-map-guide.md) |
+| Das große Finale | `/scriptevent dhsn:finale_setup` | `quests/finale-setup.js` | [finale-quest-map-guide.md](quests/finale-quest-map-guide.md), Kurzfassung: [finale-quest-wiring.md](quests/finale-quest-wiring.md) |
 | Zahlenchaos im Hörsaal | `/scriptevent dhsn:number_chaos_setup` | `quests/number-chaos/setup.js` | [number-chaos-map-guide.md](quests/number-chaos-map-guide.md) |
 
 ## Ein Kompass für alle Quests
@@ -86,7 +87,7 @@ registerSetupMenu({
 | `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |
 | `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
 
-Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`, bei „Gefahr aus dem Netz“ `setNetThreatMapValues`).
+Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`, bei „Gefahr aus dem Netz“ `setNetThreatMapValues`, bei „Das große Finale“ `setFinaleMapValues`).
 
 Bei „Operation Erstsemester“ schreibt das Menü über `quests/operation-freshman/persist.js` getrennte Weltwerte für Raum 113, Raum 114 und die Eingänge. „Eingang hinzufügen“ ergänzt je zwei Eckknöpfe. Gespeicherte Einstellungen werden beim nächsten Start/Reset oder Weltbeitritt als validiertes Konfigurationsobjekt eingelesen; ein laufender Durchlauf behält seinen bisherigen Stand. Beim Weltbeitritt wird der Fortschritt fortgesetzt, während „Quest starten / zurücksetzen“ ihn ausdrücklich löscht. Details stehen in der [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
 

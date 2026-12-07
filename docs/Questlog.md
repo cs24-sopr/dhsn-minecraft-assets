@@ -4,7 +4,7 @@ Das Questlog zeigt Text oben rechts im Spiel. [questlog.js](../behavior_pack/scr
 
 ## 1. Questlog verwenden
 
-Eine ausführbare Beispieldatei (`examples.js`) gehört nicht zum Repository. Beispiele stehen unten; echte Verwendungen sind die Bibliotheks-Quest (`behavior_pack/scripts/quests/library-quest.js`, `order: 2`) , die Quest Schaltalgebra (`behavior_pack/scripts/quests/schaltalgebra-quest.js`, `order: 3`) die Quest „Auf Wohnungssuche“ (`behavior_pack/scripts/quests/housing-quest.js`, `order: 4`) und die Quest „Gefahr aus dem Netz“ (`behavior_pack/scripts/quests/net-threat-quest.js`, `order: 5`).
+Eine ausführbare Beispieldatei (`examples.js`) gehört nicht zum Repository. Beispiele stehen unten; echte Verwendungen sind die Bibliotheks-Quest (`behavior_pack/scripts/quests/library-quest.js`, `order: 2`) , die Quest Schaltalgebra (`behavior_pack/scripts/quests/schaltalgebra-quest.js`, `order: 3`) die Quest „Auf Wohnungssuche“ (`behavior_pack/scripts/quests/housing-quest.js`, `order: 4`), die Quest „Gefahr aus dem Netz“ (`behavior_pack/scripts/quests/net-threat-quest.js`, `order: 5`) und die Quest „Das große Finale“ (`behavior_pack/scripts/quests/finale-quest.js`, `order: 5`).
 
 Die folgenden Beispiele verwenden die exportierte Instanz `questlog`. In `questlog.js` können sie nach `export const questlog = new Questlog();` stehen. Aus einem anderen Modul im selben Ordner ist sie so importierbar:
 
