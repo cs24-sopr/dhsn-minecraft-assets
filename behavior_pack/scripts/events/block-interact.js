@@ -1,5 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { isSameBlock, toDimensionId, toTypeSet } from "./area.js";
+import { isSetupCompass } from "../util/setup-menu.js";
 
 /**
  * @typedef {object} BlockInteractOptions
@@ -29,6 +30,8 @@ export function onBlockInteract(options, callback) {
 
     const listener = world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
         const { player, block } = event;
+        // With the compass "Quest-Setup" in the hand the click belongs to the setup menu (util/setup-menu.js).
+        if (isSetupCompass(event.itemStack)) return;
         if (block.dimension.id !== dimensionId) return;
         if (blockTypes && !blockTypes.has(block.typeId)) return;
         if (options.location && !isSameBlock(options.location, block.location)) return;

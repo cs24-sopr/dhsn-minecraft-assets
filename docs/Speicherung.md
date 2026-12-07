@@ -24,12 +24,15 @@ const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird 
 | Redstone-Block unter der Schaltalgebra-Lampe: Ort und ursprünglicher Block | `dhsn:schaltalgebra_lamp_power` | **bleibt** (gehört zur Map, per `keepOnCleanup`) |
 | Orte von „Das Erwachen“ in der fertigen Map: Werte des Setup-Menüs (inkl. Kamerafahrt) und fertiges Layout | `dhsn:awakening_setup`, `dhsn:awakening_setup_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:awakening_setup`) | **bleibt** (per `keepOnCleanup`, alte Namen ohne `_map_layout`) |
 | Fortschritt und Testaufbau „Das Erwachen“ | `dhsn:quest_awakening:<Spieler-ID>`, `dhsn:awakening_test_layout` | gelöscht |
-| Testaufbau der Schaltalgebra | `dhsn:schaltalgebra_test_layout`, `dhsn:schaltalgebra_test_substitute` | gelöscht |
-| Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (per Befehlsblock gesetzt) | **bleibt** |
+| Testaufbau der Schaltalgebra (Ersatz-Schaltung; `dhsn:schaltalgebra_test_layout` nur aus älteren Versionen) | `dhsn:schaltalgebra_test_substitute`, `dhsn:schaltalgebra_test_layout` | gelöscht |
+| Orte der Schaltalgebra in der fertigen Map | `dhsn:schaltalgebra_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:switching_algebra_setup`) | **bleibt** |
 | Fortschritt „Auf Wohnungssuche“ | `dhsn:quest_housing` | gelöscht |
 | Testaufbau „Auf Wohnungssuche“ | `dhsn:housing_test_layout` | gelöscht |
 | Voraussetzung „Operation Erstsemester“ für „Auf Wohnungssuche“ übersprungen (Test) | `dhsn:housing_requirement_override` | gelöscht |
 | Orte von „Auf Wohnungssuche“ in der fertigen Map | `dhsn:housing_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:housing_setup`) | **bleibt** |
+| Fortschritt „Gefahr aus dem Netz“ (Aufgabe, Fehler, Hinweise, gelesene Mail/Zettel) | `dhsn:quest_net_threat` | gelöscht |
+| Voraussetzung „Operation Erstsemester“ für „Gefahr aus dem Netz“ übersprungen (Test) | `dhsn:net_threat_requirement_override` | gelöscht |
+| Orte von „Gefahr aus dem Netz“ in der fertigen Map | `dhsn:net_threat_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:net_threat_setup`) | **bleibt** |
 | Frau Humboldt in Raum 113 | `dhsn:operation_freshman_mrs_humboldt_113_map_layout` | **bleibt** |
 | Frau Humboldt in Raum 114 | `dhsn:operation_freshman_mrs_humboldt_114_map_layout` | **bleibt** |
 | Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken | `dhsn:operation_freshman_zones_map_layout` | **bleibt** |
@@ -40,6 +43,7 @@ const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird 
 | Lucas-Spawnpunkt für „Zahlenchaos im Hörsaal“: Position, Rotation und Dimension | `dhsn:number_chaos_lucas_map_layout` | **bleibt** |
 | Quest-Lucas von „Zahlenchaos im Hörsaal“: Entity-ID | `dhsn:number_chaos_lucas_entity` | gelöscht |
 | Fortschritt „Hitze-Hilfe“ ([heat-help-quest.md](quests/heat-help-quest.md)) | `dhsn:quest_heat_help` | gelöscht (die Risse der Quest verschwinden bis zum nächsten Start) |
+| Voraussetzung „Operation Erstsemester“ für „Hitze-Hilfe“ übersprungen (Test) | `dhsn:heat_help_requirement_override` | gelöscht |
 | Orte von „Hitze-Hilfe“ in der fertigen Map | `dhsn:heat_help_map_layout` (mit dem Setup-Menü gesetzt, `/scriptevent dhsn:heat_help_setup`) | **bleibt** |
 | Delivery-Modus (erlaubt dauerhafte Änderungen, siehe [delivery-mode.md](delivery-mode.md)) | `dhsn:delivery_mode` | **bleibt** (per `keepOnCleanup`) |
 | Fortschritt „Das große Finale“ | `dhsn:quest_finale` | gelöscht |
@@ -71,7 +75,7 @@ Phase 3 speichert `{ page, confirmed, completed }` in `dhsn:number_chaos_final_d
 
 ### Vor dem Ausliefern der Map
 
-Wer in der Map-Welt testet, hinterlässt dort Fortschritt, Bestzeiten, Regal-Zähler und Testaufbauten. **Testaufbauten haben Vorrang vor den Map-Einstellungen** und würden z. B. die echte Bibliothek außer Kraft setzen. Deshalb vor dem Ausliefern:
+Wer in der Map-Welt testet, hinterlässt dort Fortschritt, Bestzeiten, Regal-Zähler und Testaufbauten. **Testaufbauten haben Vorrang vor den Map-Einstellungen** und würden z. B. die echte Bibliothek außer Kraft setzen. (Ausnahme: Der Testaufbau der Schaltalgebra speichert keine Orte, dort setzt man sie auch im Test mit dem Setup-Menü.) Deshalb vor dem Ausliefern:
 
 1. `/scriptevent dhsn:progress`: prüfen, was gespeichert ist.
 2. `/scriptevent dhsn:map_cleanup confirm`

@@ -321,7 +321,7 @@ In the finished map, the library area and the highscore sign are set **in the ga
 /scriptevent dhsn:library_setup
 ```
 
-Right-clicking the compass reopens the menu the player opened last; sneaking + right-click shows the choice of all quests. If a button fails, the menu stays open and the error is written to the chat in yellow.
+Right-clicking the compass reopens the menu the player opened last; sneaking + right-click shows the choice of all quests. After a click the menu closes and the result is written to the chat in yellow; places not set yet (✘) are listed first. If a button fails, the error is written to the chat in yellow.
 
 | Button | What is saved |
 | --- | --- |
@@ -392,7 +392,7 @@ If you moved between two runs, the old floor and shelves stay where they were. T
 
 ## Known limitations
 
-- **Not tested in game yet:** the whole rework (random books, one book per shelf, leaving the library, challenge, highscore sign, yellow chat, the test setup). In particular, whether the own bookshelves react to clicks in **adventure mode** is unconfirmed.
+- **Tested in game** (30.11.2026): the whole rework (random books, one book per shelf, leaving the library, challenge, highscore sign, yellow chat, the test setup), also in **adventure mode**.
 - **Pause counts:** the challenge clock uses real time (`Date.now()`), so pausing the game counts towards the time.
 - **Shared questlog:** the questlog shows the same entries to every player. With several players online, each entry carries the player's name in its title. A questlog per player would be a change in `questlog.js` (#105).
 - **Librarian editing:** right-clicking any librarian opens the quest dialog instead of the NPC editor, also in creative mode. She can only be edited with commands.

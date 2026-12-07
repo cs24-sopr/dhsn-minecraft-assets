@@ -91,8 +91,8 @@ onShelfRejected(({ player, reason }) => {
 **Grenzen:**
 - **Aussehen:** Das Modell zeigt nicht, wie viele Bücher drin sind. Dafür bräuchte es Modell-Varianten vom Asset-Team.
 - **Reihenfolge beim Herausnehmen** (nur mit `allow_take_out: true`): Welches Buch zurückkommt, ist nicht festgelegt.
-- **Sounds:** `insert.chiseled_bookshelf` und `pickup.chiseled_bookshelf` sind ungeprüft. Gibt es sie nicht, bleibt es still.
-- **Abenteuermodus:** Ob die Regale dort auf Rechtsklicks reagieren, ist noch nicht im Spiel geprüft. Die Map läuft im Abenteuermodus, deshalb ist das der erste Test im [Bibliotheks-Test](test-library.md).
+- **Sounds:** `insert.chiseled_bookshelf` und `pickup.chiseled_bookshelf` (im Spiel geprüft, 30.11.2026). Gäbe es einen davon nicht, bliebe es still.
+- **Abenteuermodus:** Die Regale reagieren dort auf Rechtsklicks (im Spiel geprüft, 30.11.2026, siehe [Bibliotheks-Test](test-library.md)).
 
 ## Optionen
 
