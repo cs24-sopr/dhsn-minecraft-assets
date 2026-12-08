@@ -2,7 +2,7 @@
 
 Datei: [ects.js](../behavior_pack/scripts/ects.js) · Anzeige: [hud_screen.json](../resource_pack/ui/hud_screen.json) · Issue: `project#121` (Repo `cs24-sopr/project`)
 
-Studierende sammeln im Spiel **ECTS**, höchstens **180** im ganzen Spiel. Quests vergeben sie beim Abschluss. Der Stand wird an der XP-Leiste angezeigt, dazu ein Titel je nach Studienfortschritt.
+Studierende sammeln im Spiel **ECTS**, höchstens **180** im ganzen Spiel. Die Wissensquests vergeben sie beim Abschluss (siehe [ECTS pro Quest](#ects-pro-quest-budget)). Der Stand wird an der XP-Leiste angezeigt, dazu ein Titel je nach Studienfortschritt.
 
 ## Grundidee: 1 ECTS = 1 Level
 
@@ -87,18 +87,32 @@ Alle brauchen Cheats. Vom Spieler ausgeführt, gelten sie für ihn selbst. **Aus
 
 ## ECTS pro Quest (Budget)
 
-Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte legt das Story-Team fest.
+ECTS gibt es nur für die **11 Wissensquests** (Verteilung des Story-Teams, `dhsn-minecraft-assets#193`). Jede Quest gibt zwischen Minimum und Maximum, je nach Fehlern und Hilfe. Die Summe der Minima ist **90** (= `REQUIRED_ECTS` im Finale), die Summe der Maxima **180** (= `MAX_ECTS`). Alle anderen Quests (Erwachen, Operation Erstsemester, Bibliothek samt Challenge, Finale) geben keine ECTS.
 
-| Quest | Issue | ECTS | Stand |
-| --- | --- | --- | --- |
-| Aushilfe in der Bibliothek | `project#91` | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`) | angebunden; die Challenge danach gibt keine ECTS |
-| Schaltalgebra | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`) | angebunden, einmalig beim Lösen des Rätsels |
-| Auf Wohnungssuche | `#124` | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`) | angebunden, einmalig beim Lösen |
-| Gefahr aus dem Netz | `dhsn-minecraft-assets#142` | 2 je Aufgabe, 1 mit Hinweis von Lucas oder schon nach einem Fehler: 6 bis 12; fehlende ECTS per Nachprüfung bei Lovelace nach der Quest (Platzhalter, Ende von `net-threat-logic.js`) | angebunden, einmalig beim Abschluss |
-| Hitze-Hilfe | `project#202` | 20 (Vorschlag des Story-Teams, `HEAT_HELP_ECTS` in `heat-help-logic.js`) | angebunden, einmalig beim Abschluss bei Prof. Hadid |
-| Zahlenchaos im Hörsaal | `#94` | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
-| … | | | |
-| **Summe (jeweils höchste Belohnung)** | | **54 / 180** | |
+| Quest | Issue | Min | Max | Abzüge | Stand |
+| --- | --- | --- | --- | --- | --- |
+| Zahlenchaos im Hörsaal | `#94` | 5 | 10 | −2 Hinweis von Lucas; −1 je falscher Antwort, höchstens −3 | umgesetzt (`number-chaos/quest.js`) |
+| Alles eine Frage der Ableitung | `#97` | 5 | 10 | −2 Hinweis von Lucas; −1 je falscher Antwort, höchstens −3 | offen |
+| Schaltalgebra | `project#173` | 15 | 15 | keine | umgesetzt (`QUEST_ECTS` in `schaltalgebra-quest.js`) |
+| Der letzte Schliff | `#166` | 5 | 15 | −4 Hinweis von Lucas; −1 je falscher Antwort, höchstens −6 | offen |
+| Lost in Translation | `#167` | 10 | 25 | 1 je übersetztem Gegenstand (10 von 15 nötig), **+10** wenn alle 15 übersetzt sind | offen |
+| Hitze-Hilfe | `project#202` | 5 | 10 | −1 je Riss, zu dem Prof. Hadid einen Tipp gibt, höchstens −5 | umgesetzt (`heatHelpEcts` in `heat-help-logic.js`) |
+| Auf Wohnungssuche | `#124` | 5 | 10 | −5 wenn nicht alle drei Angebote angesehen; −1 je falscher Antwort, höchstens −2 | umgesetzt (`ectsFor` in `housing-quest.js`) |
+| Immobilien unter der Lupe | `#125` | 10 | 25 | −1 je falscher Antwort zur Immobilie, höchstens −5; −1 je weiterer falscher Antwort, höchstens −10 | offen |
+| Steuerprüfung | `project#199` | 10 | 10 | keine | in Arbeit |
+| Finanzielle Zukunft | `#146` | 10 | 20 | 5 Teile mit je höchstens −2, −1 je falscher Antwort | offen |
+| Gefahr aus dem Netz | `#142` | 10 | 30 | Grundwert 10, dazu Phishing 5, altes Passwort 3, neues Passwort 4, Caesar 5, Server 3; je Aufgabe −1 je Fehler bis 0, Caesar zusätzlich −2 für den Hinweis von Lucas; Nachprüfung bei Lovelace holt fehlende Punkte nach | umgesetzt (`net-threat-logic.js`) |
+| **Summe** | | **90** | **180** | | |
+
+**Abweichung von der Vorlage:** Bei Lost in Translation nennt die PDF des Story-Teams „+5 wenn alle“. Mit 15 Gegenständen wäre das Maximum dann 20 und die Summe 175. Damit genau 180 erreichbar sind, gibt es **+10**.
+
+### Neue Quest anbinden
+
+1. Min und Max aus der Tabelle oben übernehmen.
+2. „bis zu −N für falsche Antworten“ heißt: **−1 je falscher Antwort, höchstens −N insgesamt**.
+3. Ein Hinweis (z. B. von Lucas) kostet einmal pro Quest, egal wie oft man ihn ansieht.
+4. Das Ergebnis immer auf [Min, Max] begrenzen, dann einmal `addEcts(player, ects)` beim Abschluss.
+5. Hier in der Tabelle den Stand auf „umgesetzt“ setzen.
 
 ## Testen
 
@@ -113,8 +127,7 @@ Testumgebung: flache Welt, Abenteuermodus, Cheats an, DHSN Behavior und Resource
 | bei 180 `ects_add 3`                              | Stand bleibt 180, Chat: schon alle 180 ECTS                                                                           |
 | XP-Flasche werfen, Mob töten, `/xp 10L @s`        | Level springt nach spätestens 1 s auf den ECTS-Stand zurück                                                           |
 | Welt schließen und neu öffnen                     | Stand unverändert, Textfeld erscheint nach ca. 2 s wieder                                                             |
-| Bibliotheks-Quest abschließen                     | 3 Smaragde und +5 ECTS, Chat-Meldungen der Bibliothekarin und `+5 ECTS (jetzt …)`                                     |
-| Challenge der Bibliotheks-Quest abschließen       | ECTS unverändert                                                                                                      |
+| Bibliotheks-Quest und Challenge abschließen       | 3 Smaragde, ECTS unverändert                                                                                          |
 | In der Bibliotheks-Quest die Bibliothek verlassen | „Halt!“ mit Countdown wie bisher; das Textfeld an der XP-Leiste bleibt                                                |
 | Befehlsblock mit `scriptevent dhsn:ects_add 2`    | +2 ECTS                                                                                                               |
 
