@@ -15,7 +15,8 @@ import { readMrsHumboldtDialogResult, readPlayerCourse } from "./operation-fresh
 //    apartment offers. Right-clicking the lecturer offers to show the customer profile again or to answer.
 //    Leaving the room ends the quest for now; it starts again when the player comes back.
 // 3. The answer is typed in (letter of the apartment: A, B or C). Wrong: the lecturer asks to think again.
-//    Right: she explains the solution, says goodbye, and the player gets ECTS (fewer after wrong answers).
+//    Right: she explains the solution, says goodbye, and the player gets 5 to 10 ECTS (fewer after wrong answers or
+//    without looking at all offers, see ectsFor).
 // The game is single player: the progress is stored once per world.
 // Commands: see the bottom of this file. Documentation: docs/quests/housing-quest.md
 //
@@ -63,10 +64,12 @@ const REQUIRE_OPERATION_FRESHMAN = true;
 // The block types the setup menu accepts as a pile of paper.
 export const PILE_BLOCKS = ["dhsn:pile_of_papers_2", "myname:pile_of_paper", "myname:papers"];
 
-// ECTS for solving, by the number of wrong answers before: no mistake 5, one mistake 4, then 3.
-// Placeholders until the story team decides (docs/Ects.md). The last value applies to all further attempts.
-const ECTS_BY_MISTAKES = [5, 4, 3];
-export const QUEST_ECTS = ECTS_BY_MISTAKES[0];
+// ECTS for solving (story team, dhsn-minecraft-assets#193, docs/Ects.md): 10, minus 5 if not all offers were looked
+// at before the right answer, minus 1 per wrong answer (at most 2), never below 5.
+const ECTS_MAX = 10;
+const ECTS_MIN = 5;
+const ECTS_NOT_ALL_SEEN = 5;
+const ECTS_MISTAKE_CAP = 2;
 
 // Ticks between entering the room and the lecturer speaking, so the player is inside first.
 const GREETING_DELAY = 15;
@@ -241,8 +244,10 @@ export function parseAnswer(text) {
     return OFFERS.find((offer) => offer.letter === value)?.letter;
 }
 
-function ectsFor(mistakes) {
-    return ECTS_BY_MISTAKES[Math.min(mistakes, ECTS_BY_MISTAKES.length - 1)];
+/** @param {{ seen: string[], mistakes: number }} state @returns {number} */
+function ectsFor(state) {
+    const notAllSeen = state.seen.length < OFFERS.length ? ECTS_NOT_ALL_SEEN : 0;
+    return Math.max(ECTS_MIN, ECTS_MAX - notAllSeen - Math.min(state.mistakes, ECTS_MISTAKE_CAP));
 }
 
 // --------------------------------------------------
@@ -491,7 +496,7 @@ async function askAnswer(player) {
     }
 
     // Right. First the state, so nothing is lost; the ECTS follow.
-    const ects = ectsFor(state.mistakes);
+    const ects = ectsFor(state);
     writeState({ ...state, step: "done", rewarded: false });
     updateQuestlog();
     const explanation = TEXTS.right(isOwnProgram());
@@ -550,7 +555,7 @@ function talkToLecturer(player) {
 
         if (state?.step === "done") {
             // Solved, but the ECTS were not given yet (e.g. the player left during the last pages).
-            if (!state.rewarded) finish(player, ectsFor(state.mistakes));
+            if (!state.rewarded) finish(player, ectsFor(state));
             await lecturerPage(player, TEXTS.done, TEXTS.close);
         } else if (!hasRequirement(layout)) {
             await lecturerPage(player, TEXTS.notYet, TEXTS.close);
@@ -663,7 +668,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
         const layout = getLayout();
         const state = readState();
         // Solved, but the ECTS are still pending (e.g. the player left during the last pages).
-        if (state?.step === "done" && !state.rewarded && player.isValid) finish(player, ectsFor(state.mistakes));
+        if (state?.step === "done" && !state.rewarded && player.isValid) finish(player, ectsFor(state));
         if (!state || state.step === "done") return;
         if (!layout || !isInRoom(player, layout)) {
             writeState(undefined);
