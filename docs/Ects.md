@@ -101,7 +101,7 @@ ECTS gibt es nur für die **11 Wissensquests** (Verteilung des Story-Teams, `dhs
 | Immobilien unter der Lupe | `#125` | 10 | 25 | −1 je falscher Antwort zur Immobilie, höchstens −5; −1 je weiterer falscher Antwort, höchstens −10 | offen |
 | Steuerprüfung | `project#199` | 10 | 10 | keine | in Arbeit |
 | Finanzielle Zukunft | `#146` | 10 | 20 | 5 Teile mit je höchstens −2, −1 je falscher Antwort | offen |
-| Gefahr aus dem Netz | `#142` | 10 | 30 | Grundwert 10, dazu Phishing 5, altes Passwort 3, neues Passwort 4, Caesar 5, Server 3; je Aufgabe −1 je Fehler bis 0, Caesar zusätzlich −2 für den Hinweis von Lucas; Nachprüfung bei Lovelace holt fehlende Punkte nach | umgesetzt (`net-threat-logic.js`) |
+| Gefahr aus dem Netz | `#142` | 10 | 30 | Grundwert 10, dazu Phishing 5, altes Passwort 3, neues Passwort 4, Caesar 5, Server 3; je Aufgabe −1 je Fehler bis 0 (Caesar höchstens −3), bei Caesar zusätzlich −2 für den Hinweis von Lucas (die anderen Hinweise sind kostenlos); Nachprüfung bei Lovelace holt fehlende Punkte nach | umgesetzt (`net-threat-logic.js`) |
 | **Summe** | | **90** | **180** | | |
 
 **Abweichung von der Vorlage:** Bei Lost in Translation nennt die PDF des Story-Teams „+5 wenn alle“. Mit 15 Gegenständen wäre das Maximum dann 20 und die Summe 175. Damit genau 180 erreichbar sind, gibt es **+10**.

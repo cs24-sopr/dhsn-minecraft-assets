@@ -34,7 +34,8 @@ import {
 //    Lovelace: phishing features, old password, new password, Caesar cipher.
 // 4. Then she goes ahead to the server room 110 (screen black again). There the player reads the network overview
 //    on the monitor, switches off server B (the wrong servers stay on) and finds the hidden firewall lever.
-// 5. Lovelace thanks the player, 10 to 30 ECTS (by mistakes and the Caesar hint, net-threat-logic.js), she goes back to 103 and Lucas leaves.
+// 5. Lovelace thanks the player, 10 to 30 ECTS (by mistakes and the Caesar hint, net-threat-logic.js), she goes back
+//    to 103 and Lucas leaves.
 // 6. Afterwards, in room 103, Lovelace offers a retake ("Nachprüfung") of every task that gave less than the full ECTS
 //    (a mistake or the Caesar hint): one question each; passed, the missing ECTS of that task are given.
 // The game is single player: the progress is stored once per world. The player may walk away at any time and go on
