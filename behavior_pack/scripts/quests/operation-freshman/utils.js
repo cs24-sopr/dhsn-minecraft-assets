@@ -771,7 +771,7 @@ export function removeQuestLucases(keepGeneration) {
  * Creates and tags a pending Lucas, or reuses one with matching generation and placement tags.
  * Reuse makes retries idempotent without an entity-ID roster. A partially configured
  * new coach is removed on failure; coaches from other quests are never reused.
- * @param {Persist.LucasPlacement} placement Snapshot captured by the reset.
+ * @param {Persist.LucasPlacement} placement Snapshot captured for the spawn plan.
  * @param {number} generation Current world generation.
  * @returns {{ entity: import('@minecraft/server').Entity, created: boolean } | undefined} Coach and ownership of its creation, or undefined while unloaded.
  * @throws {Error} If spawning, tagging, or positioning fails outside an unloaded chunk.
@@ -821,7 +821,7 @@ function spawnLucas(placement, generation) {
  * Removes older generations and finishes only the saved pending spawn positions.
  * Successfully spawned positions leave the queue, preventing duplicates on reload
  * even if their coach is unloaded. All writes are synchronous with the spawn.
- * @returns {void} No new group is created without an explicit setup reset.
+ * @returns {void} Empty or absent plans have no pending spawns.
  * @throws {Error} If storage, generation validation, cleanup, or spawning fails.
  */
 function synchronizeLucasSpawns() {
@@ -834,7 +834,7 @@ function synchronizeLucasSpawns() {
     }
     if (generation === 0) return
     removeQuestLucases(generation)
-    // General map cleanup cancels pending spawns while retaining group identity.
+    // The controller can rebuild a plan from saved placements at quest startup.
     if (!plan) return
     let spawnError
     for (const placement of [...plan.pending]) {
@@ -879,7 +879,7 @@ function refreshLucasSpawns() {
 /**
  * Selects the nearest loaded coach in the entering player's dimension.
  * Only coaches tagged for this quest and the current generation are eligible.
- * Without a generation, setup reset is required; unrelated coaches are never selected.
+ * Selection requires an initialized generation and ignores unrelated coaches.
  * Equal distances are resolved by entity ID. A saved selection is never replaced.
  * @param {import('@minecraft/server').Player} player Player entering a quest zone.
  * @returns {import('@minecraft/server').Entity | undefined} Selected loaded coach.

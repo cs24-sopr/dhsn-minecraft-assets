@@ -31,15 +31,16 @@ Ersetzt die echte Map, die es noch nicht gibt: Der Befehl baut alles, was die Qu
 | Ausgang | x 8, z 4 (Ostwand) | Zwei Blöcke hohe Öffnung. |
 | Teleporter | x 12 bis 14, z 3 bis 5 | Lila Betonplatte mit Zaubertisch in der Mitte, auf einem Platz vor dem Ausgang. |
 | Insel | x 24 bis 34, z 0 bis 8 | Zweiter Platz mit einem Tor aus Eisengittern zwischen zwei Pfeilern (x 33). |
-| Ersti-Coach | x 31, z 4 | Lucas (`dhsn:ersti_coach`) mit dem Tag `dhsn:awakening_professor`. |
 
-Danach bist du im Zimmer neben dem Bett, der Wecker klingelt, und im Chat steht eine Zeile zum Zurücksetzen. Ein erneuter Aufruf baut alles an der neuen Position neu auf (den NPC des letzten Durchlaufs erkennt der Test am Tag und ersetzt ihn) und startet die Quest von vorn.
+Danach bist du im Zimmer neben dem Bett, der Wecker klingelt, und im Chat steht eine Zeile zum Zurücksetzen. Ein erneuter Aufruf baut alles an der neuen Position neu auf und startet die Quest von vorn.
 
 Das Layout wird **in der Welt gespeichert** (`dhsn:awakening_test_layout`) und gilt auch nach `/reload` und nach einem Neustart der Welt. Es hat Vorrang vor `LAYOUT` im Code, bis es mit `/scriptevent dhsn:quest_test_awakening_clear` gelöscht wird.
 
 ## Danach
 
 Der Ablauf der Quest und alle Testschritte stehen in der [Quest-Doku](../quests/awakening-quest.md#testing) (Englisch).
+
+Die Ankunft per Portal beendet „Das Erwachen“. Für einen Test der Übergabe muss auch [„Operation Erstsemester“](../quests/operation-freshman-map-guide.md) in der Welt eingerichtet sein.
 
 ## Test-Befehle
 
@@ -48,7 +49,7 @@ Der Ablauf der Quest und alle Testschritte stehen in der [Quest-Doku](../quests/
 | `/scriptevent dhsn:quest_test_awakening` | Baut den Testaufbau an der aktuellen Position (neu) auf und startet die Quest. |
 | `/scriptevent dhsn:quest_test_awakening_clear` | Löscht das gespeicherte Layout. Die Blöcke bleiben stehen. Danach gilt wieder `LAYOUT` aus dem Code. |
 | `/scriptevent dhsn:quest_reset_awakening` | Setzt den eigenen Quest-Stand zurück. |
-| `/scriptevent dhsn:quest_awakening_step <Schritt>` | Springt zu einem Schritt (`wake`, `chest`, `portal`, `professor`, `done`). |
+| `/scriptevent dhsn:quest_awakening_step <Schritt>` | Springt zu einem Schritt (`wake`, `chest`, `portal`, `done`). |
 | `/scriptevent dhsn:quest_awakening_ride` | Spielt nur die Kamerafahrt ab, ohne den Stand zu ändern. |
 | `/scriptevent dhsn:quest_awakening_state` | Schreibt den eigenen Stand in den Chat. |
 

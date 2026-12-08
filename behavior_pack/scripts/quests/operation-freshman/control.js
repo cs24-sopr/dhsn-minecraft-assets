@@ -57,19 +57,19 @@ export function readQuestConfig() {
  */
 export async function restartConfiguredQuest(player) {
     const config = readQuestConfig()
-    const placements = readLucasResetPlacements(config)
+    const placements = readConfiguredLucasPlacements(config)
     readNextLucasGeneration()
     await restartQuest(player, config, placements)
 }
 
 /**
- * Validates Lucas placements before an active run or any NPC can be removed.
- * Unloaded chunks are allowed; their spawns remain pending after reset.
+ * Validates saved Lucas placements before creating a spawn plan.
+ * Unloaded chunks are allowed and their spawns can be queued.
  * @param {import('./quest.js').QuestConfig} config Entrance dimensions to cover.
  * @returns {Persist.LucasPlacement[]} Complete placement snapshots for the new group.
  * @throws {Error} If placements, dimensions, or loaded spawn coordinates are invalid.
  */
-function readLucasResetPlacements(config) {
+function readConfiguredLucasPlacements(config) {
     const stored = Persist.readLucasPlacements()
     if (stored.length === 0) {
         throw new Error('Bitte mindestens eine Lucas-Platzierung hinzufügen.')
@@ -107,19 +107,30 @@ function readLucasResetPlacements(config) {
 }
 
 /**
- * Loads the saved map settings and resumes progress when a player joins the world.
- * Ordinary joins preserve progress and do not require a loaded coach. A previously
- * requested, interrupted reset is finished before new quest listeners are armed.
+ * Loads the saved map settings and starts or resumes after Awakening is complete.
+ * Existing progress is preserved. An interrupted builder reset is finished
+ * before new quest listeners are armed.
  * Existing runs are shared by initializeQuest; completed quests stay completed.
- * @param {import('@minecraft/server').Player} player Player joining the world.
+ * @param {import('@minecraft/server').Player} player Player starting or resuming.
  * @returns {void} Returns after starting the asynchronous quest, without awaiting completion.
  * @throws {Error} If configuration, saved progress, or cleanup cannot be read/applied.
  */
 export function resumeConfiguredQuest(player) {
     if (restarting || !player.isValid) return
     finishPendingLucasReset()
-    initializeLucasCleanup()
     const config = readQuestConfig()
+    if (
+        !Persist.readLucasSpawnPlan() &&
+        !Persist.readLucasDialogResult()?.confirmed
+    ) {
+        // Map cleanup can discard the queue while keeping the placements and current generation.
+        const pending = readConfiguredLucasPlacements(config)
+        const currentGeneration = Persist.readLucasGeneration()
+        const generation = currentGeneration || 1
+        if (currentGeneration === 0) Persist.writeLucasGeneration(generation)
+        Persist.writeLucasSpawnPlan({ generation, pending, resetPending: false })
+    }
+    initializeLucasCleanup()
     void initializeQuest(config).catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)

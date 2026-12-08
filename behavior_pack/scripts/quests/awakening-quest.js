@@ -1,9 +1,9 @@
 import { EasingType, ItemStack, system, world } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { onBlockInteract, onEnterTerritory } from "../events/index.js";
 import { questlog } from "../questlog.js";
-import { isSetupCompass } from "../util/setup-menu.js";
 import { keepOnCleanup } from "../util/storage.js";
+import { readState, STEPS, writeState } from "./awakening-state.js";
+import { scheduleResume as scheduleFreshmanResume } from "./operation-freshman/index.js";
 
 // Quest "Das Erwachen" (ticket #106), the very first quest of the game:
 // 1. The player wakes up in the start building because of an alarm clock (a note block). Switching
@@ -13,8 +13,7 @@ import { keepOnCleanup } from "../util/storage.js";
 //    The building cannot be left before the ride and the next step are done.
 // 3. The player searches the chest in the room and gets a backpack and food.
 // 4. The player leaves the building and steps onto the portal in front of the entrance. It teleports
-//    them to the gate of the campus island, where the side quest "Gelände erkunden" starts.
-// 5. The player talks to the Ersti-Coach in front of the main entrance. The quest is done.
+//    them to the gate of the campus island. The quest is done and Operation Erstsemester starts.
 // The progress is stored in the world, per player, so it survives /reload and restarting the world.
 // Commands: see the bottom of this file. Documentation: docs/quests/awakening-quest.md
 //
@@ -103,18 +102,7 @@ const CHEST_LOOT = [
     { item: "minecraft:apple", amount: 2 },
 ];
 
-// The Ersti-Coach in front of the main entrance. Any NPC entity that carries this tag is the coach,
-// so the quest does not depend on which entity the build team uses. In the world:
-//   /tag @e[type=dhsn:ersti_coach,r=5] add dhsn:awakening_professor
-// The tag, the step "professor" and the code names still say "professor" (the NPC was planned as a professor);
-// they stay as they are so that worlds with a tagged NPC or saved progress keep working.
-export const PROFESSOR_TAG = "dhsn:awakening_professor";
-
-// The steps of the quest, in order. The progress of a player is one of them.
-const STEPS = ["wake", "chest", "portal", "professor", "done"];
-
-// Texts. Placeholders until the story team delivers the real dialog. All chat output is yellow (see chat()),
-// so texts should not contain color codes.
+// All chat output is yellow (see chat()), so texts should not contain color codes.
 const TEXTS = {
     questTitle: "Das Erwachen",
     wakeUp: "Brrrring! Brrrring! Was ist das für ein Lärm? Du blinzelst ins Morgenlicht …",
@@ -124,8 +112,6 @@ const TEXTS = {
     objWindow: "Aus dem Fenster blicken",
     objChest: "Die Truhe durchsuchen",
     objPortal: "Den Teleporter benutzen",
-    objSideQuest: "Nebenquest „Gelände erkunden“ gestartet",
-    objProfessor: "Den Ersti-Coach am Haupteingang ansprechen",
     alarmOff: "Du haust auf den Wecker. Endlich Ruhe!",
     afterRide: "Wow, das also ist deine neue Hochschule! Im Zimmer steht noch eine Truhe. Sieh mal nach, was drin ist.",
     chestLocked: "Die Truhe läuft nicht weg. Schau dich erst einmal um.",
@@ -142,22 +128,11 @@ const TEXTS = {
     // The title at the end of the camera ride.
     universityName: "Duale Hochschule Sachsen",
     universitySubtitle: "Willkommen",
-    professorName: "Ersti-Coach Lucas",
-    professorWelcome: "Huch, ein neues Gesicht! Willkommen an der Hochschule! Ich bin Lucas, dein Ersti-Coach. "
-        + "Entschuldige das Durcheinander, ich suche seit Tagen meine Unterlagen. Sieh dich ruhig auf dem Gelände um, "
-        + "wir sehen uns sicher bald wieder.",
-    professorWelcomeButton: "Danke, bis bald!",
-    professorNotYet: "Na, wer bist du denn? Komm später noch einmal, ich muss hier erst Ordnung schaffen.",
-    professorDone: "Du schon wieder! Hast du zufällig meine Unterlagen gesehen?",
-    close: "Tschüss!",
     questFinished: (player) => `Quest abgeschlossen: ${TEXTS.questTitle} (${player.name})`,
     reset: "Das Erwachen wurde zurückgesetzt.",
     noLayout: "Kein Layout: Die Quest kennt die Karte noch nicht. Mit /scriptevent dhsn:quest_test_awakening lässt sich ein Testaufbau erstellen.",
 };
 
-// The progress of every player is stored in the world (the map), one world dynamic property per
-// player: "dhsn:quest_awakening:<player id>".
-const STATE_PROPERTY = "dhsn:quest_awakening";
 const TEST_LAYOUT_PROPERTY = "dhsn:awakening_test_layout";
 const SETUP_LAYOUT_PROPERTY = "dhsn:awakening_setup_layout";
 // What the setup menu saves belongs to the finished map, so /scriptevent dhsn:map_cleanup must keep it: the layout
@@ -180,9 +155,6 @@ const TEST_CLEAR_COMMAND = "dhsn:quest_test_awakening_clear";
 // the campus island.
 function startExploreCampusQuest(player) {}
 
-// Hook for what follows the quest, e.g. "Operation Erstsemester" (#79). Called once when the quest is finished.
-function onQuestFinished(player) {}
-
 // --------------------------------------------------
 // HELPERS
 // --------------------------------------------------
@@ -190,10 +162,6 @@ function onQuestFinished(player) {}
 // All chat output of the quest is yellow.
 function chat(target, text) {
     target.sendMessage(`§e${text}`);
-}
-
-function say(player, name, text) {
-    chat(player, `${name}: ${text}`);
 }
 
 function readJsonProperty(owner, id) {
@@ -297,27 +265,7 @@ function dimensionOf(layout) {
 // QUEST STATE
 // --------------------------------------------------
 
-/**
- * @typedef {object} QuestState
- * @property {string} step One of STEPS: the step the player is working on, "done" when the quest is finished.
- * @property {boolean} [alarmOff] True if the player switched the alarm clock off.
- */
-
-function stateKey(playerId) {
-    return `${STATE_PROPERTY}:${playerId}`;
-}
-
-/** @returns {QuestState | undefined} */
-function readState(playerId) {
-    const state = readJsonProperty(world, stateKey(playerId));
-    if (!state || typeof state !== "object" || !STEPS.includes(state.step)) return undefined;
-    return state;
-}
-
-/** @param {QuestState | undefined} state */
-function writeState(playerId, state) {
-    world.setDynamicProperty(stateKey(playerId), state ? JSON.stringify(state) : undefined);
-}
+/** @typedef {import("./awakening-state.js").QuestState} QuestState */
 
 function stepIndex(state) {
     return STEPS.indexOf(state.step);
@@ -354,8 +302,7 @@ function updateQuestlog(player, state) {
     if (index === 0) lines.push(state.alarmOff ? done(TEXTS.objAlarm) : `${TEXTS.objAlarm} ${TEXTS.optional}`);
     lines.push(index > 0 ? done(TEXTS.objWindow) : TEXTS.objWindow);
     if (index >= 1) lines.push(index > 1 ? done(TEXTS.objChest) : TEXTS.objChest);
-    if (index >= 2) lines.push(index > 2 ? done(TEXTS.objPortal) : TEXTS.objPortal);
-    if (index >= 3) lines.push(done(TEXTS.objSideQuest), TEXTS.objProfessor);
+    if (index >= 2) lines.push(TEXTS.objPortal);
 
     let title = TEXTS.questTitle;
     if (world.getAllPlayers().length > 1) title = `${title} (${player.name})`;
@@ -590,18 +537,18 @@ function useTeleporter(player, layout) {
     const playerId = player.id;
     system.runTimeout(() => {
         teleporting.delete(playerId);
+        if (!player.isValid || readState(playerId)?.step !== "portal") return;
         try {
-            // The player may have been reset or may have left during the fade.
-            if (readState(playerId)?.step !== "portal") return;
-
             player.teleport(layout.islandGate, { dimension: dimensionOf(layout), facingLocation: layout.islandFacing });
-            advanceTo(player, "professor");
-            // Arriving on the island starts the side quest.
-            startExploreCampusQuest(player);
-            chat(player, TEXTS.sideQuestStarted);
-        } catch {
-            // The player left the world.
+        } catch (error) {
+            if (player.isValid) console.warn(`[Awakening] Campus teleport failed: ${error}`);
+            return;
         }
+        advanceTo(player, "done");
+        scheduleFreshmanResume(player);
+        world.sendMessage(`§e${TEXTS.questFinished(player)}`);
+        startExploreCampusQuest(player);
+        chat(player, TEXTS.sideQuestStarted);
     }, 10);
 }
 
@@ -615,53 +562,6 @@ function keepInBuilding(player, layout) {
 
     player.teleport(layout.buildingReturn, { dimension: dimensionOf(layout), facingLocation: layout.wakeFacing });
     chat(player, TEXTS.leaveBlocked[STEPS[index]]);
-}
-
-// --------------------------------------------------
-// DIALOGS
-// --------------------------------------------------
-
-const playersInDialog = new Set();
-
-/**
- * Shows a form and retries while the player still has another screen open,
- * e.g. right after the interaction.
- */
-async function showForm(form, player) {
-    for (let attempt = 0; attempt < 10; attempt++) {
-        const response = await form.show(player);
-        if (response.cancelationReason !== FormCancelationReason.UserBusy) return response;
-        await new Promise((resolve) => system.runTimeout(() => resolve(undefined), 5));
-    }
-    return undefined;
-}
-
-function message(body, button) {
-    return new ActionFormData().title(TEXTS.professorName).body(body).button(button);
-}
-
-async function talkToProfessor(player) {
-    if (playersInDialog.has(player.id)) return;
-    playersInDialog.add(player.id);
-
-    try {
-        const state = readState(player.id);
-        if (state?.step === "done") {
-            await showForm(message(TEXTS.professorDone, TEXTS.close), player);
-        } else if (state?.step !== "professor") {
-            await showForm(message(TEXTS.professorNotYet, TEXTS.close), player);
-        } else {
-            await showForm(message(TEXTS.professorWelcome, TEXTS.professorWelcomeButton), player);
-            // The progress may have been reset while the dialog was open.
-            if (readState(player.id)?.step !== "professor") return;
-
-            advanceTo(player, "done");
-            world.sendMessage(`§e${TEXTS.questFinished(player)}`);
-            onQuestFinished(player);
-        }
-    } finally {
-        playersInDialog.delete(player.id);
-    }
 }
 
 // --------------------------------------------------
@@ -694,16 +594,6 @@ function applyLayout() {
         onBlockInteract({ location: layout.chest, dimension, cancel: true }, ({ player }) => searchChest(player, layout)),
     ];
 }
-
-// The professor is an NPC entity; cancel its default NPC screen and show our dialog instead.
-world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
-    if (!event.target.hasTag(PROFESSOR_TAG)) return;
-    if (isSetupCompass(event.itemStack)) return; // the click belongs to the setup menu
-
-    event.cancel = true;
-    const player = event.player;
-    system.run(() => talkToProfessor(player));
-});
 
 world.afterEvents.worldLoad.subscribe(() => applyLayout());
 
@@ -822,7 +712,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) 
             if (!startAwakening(player, true)) chat(player, TEXTS.noLayout);
             break;
         case STEP_COMMAND: {
-            // /scriptevent dhsn:quest_awakening_step <wake|chest|portal|professor|done>
+            // /scriptevent dhsn:quest_awakening_step <wake|chest|portal|done>
             const step = message.trim();
             if (!STEPS.includes(step)) {
                 chat(player, `Aufruf: /scriptevent ${STEP_COMMAND} <${STEPS.join("|")}>`);

@@ -8,7 +8,7 @@ Das Menü gehört zu [operation-freshman/setup.js](../../behavior_pack/scripts/q
 
 - Behavior- und Resource-Pack müssen in der Welt aktiv sein. Zum Einrichten brauchst du Zugriff auf Befehle; Kreativmodus erleichtert das Platzieren.
 - Räume **113 und 114** benötigen je eine geeignete Position für Frau Humboldt. Beide Räume müssen in derselben Dimension liegen.
-- Konfiguriere Lucas-Platzierungen so, dass die Coaches die Spieler an den vorgesehenen Eingängen erreichen können. „Quest starten / zurücksetzen“ erzeugt die Coaches als `dhsn:ersti_coach` mit dem Tag `dhsn:operation_freshman_lucas`. Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas aus dieser Gruppe ausgewählt. Weitere Coaches dieser Gruppe bleiben bis zum nächsten Reset erhalten; ungetaggte oder anderen Quests gehörende NPCs bleiben unberührt.
+- Konfiguriere Lucas-Platzierungen so, dass die Coaches die Spieler an den vorgesehenen Eingängen erreichen können. Die Quest erzeugt die Coaches als `dhsn:ersti_coach` mit dem Tag `dhsn:operation_freshman_lucas`. Beim ersten erfolgreichen Eintritt wird der nächste geladene Lucas aus dieser Gruppe ausgewählt.
 - Frau Humboldt (`dhsn:frau_humboldt`) wird im zum Studiengang passenden Raum wiederverwendet oder erzeugt: **113** für Informatik und Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen, **114** für die übrigen Studiengänge. Es müssen nicht zwei Humboldt-NPCs platziert werden.
 
 Raumnummer-Schilder und Goldblöcke sind für die Einrichtung nicht erforderlich. Der frühere Befehl `/dhsn:quest_operation_freshman_start` und seine Markersuche wurden entfernt.
@@ -46,9 +46,9 @@ Die Anzahl der Lucas-Platzierungen ist frei wählbar. Jede Platzierung speichert
 4. Zum Ändern: Stelle dich an die neue Position, öffne das Menü und wähle **„Lucas N: Position und Blickrichtung“**.
 5. **„Lucas-Platzierungen entfernen“** öffnet eine Liste. Ein Klick löscht nur die gewählte Platzierung; die Liste wird aktualisiert. „Zurück“ führt ins Hauptmenü.
 
-**Die Platzierungsknöpfe speichern nur die Konfiguration.** Erst „Quest starten / zurücksetzen“ entfernt alte Coaches dieser Quest und erzeugt die neue Gruppe an den gespeicherten Positionen. Das Hinzufügen, Ändern oder Entfernen einer Platzierung verändert keine vorhandenen NPCs und keinen Quest-Fortschritt. Beim Reset muss mindestens eine gültige Lucas-Platzierung je Eingangs-Dimension vorhanden sein; alle angelegten Lucas-Platzierungen müssen gültig sein.
+**Die Platzierungsknöpfe speichern nur die Konfiguration.** Beim ersten Start verwendet die Quest diese Platzierungen für die Coaches. „Quest starten / zurücksetzen“ übernimmt Änderungen für eine bereits vorhandene Gruppe. Pro Eingangs-Dimension muss mindestens eine gültige Lucas-Platzierung vorhanden sein, und alle angelegten Platzierungen müssen gültig sein.
 
-Geladene Positionen werden sofort bestückt. Für ungeladene Chunks bleibt der Spawn ausstehend und wird regelmäßig sowie vor der ersten Lucas-Auswahl erneut versucht. Ein Welt- oder Skriptneustart setzt diese ausstehenden Spawns mit den beim Reset gespeicherten Positionen fort. Nach erfolgreichem Spawn wird die Position aus der Liste ausstehender Spawns entfernt. Bereits erzeugte Coaches werden daher bei Reloads nicht erneut erzeugt, auch wenn ihr Chunk gerade ungeladen ist. Ein erneuter Beitritt erzeugt keine neue Generation.
+Geladene Positionen werden sofort bestückt. Für ungeladene Chunks bleibt der Spawn ausstehend und wird regelmäßig sowie vor der ersten Lucas-Auswahl erneut versucht. Ein Welt- oder Skriptneustart setzt diese ausstehenden Spawns mit den beim Start oder Reset erfassten Positionen fort. Nach erfolgreichem Spawn wird die Position aus der Liste ausstehender Spawns entfernt. Bei einem normalen Reload werden bereits erzeugte Coaches daher nicht erneut erzeugt. Eine vorhandene Generation bleibt beim erneuten Beitritt bestehen.
 
 Jeder Reset erhöht einen in der Welt gespeicherten Generationszähler um genau eins. Lucas trägt das Eigentums-Tag `dhsn:operation_freshman_lucas`, dazu `dhsn:operation_freshman_lucas_generation_N` für Generation N und `dhsn:operation_freshman_lucas_placement_<id>` für seinen konfigurierten Platz. Ausgewählt wird der nächste geladene Coach der aktuellen Generation in der Dimension des Spielers. Andere Generationen werden entfernt, wenn sie geladen sind oder später geladen werden. Es gibt keine Auswahl beliebiger ungetaggter Coaches mehr.
 
@@ -78,9 +78,11 @@ Jede Ecke kann später mit ihrem Knopf neu gesetzt werden. Häkchen zeigen, welc
 | Lucas-Platzierungen entfernen | Öffnet die Liste der Lucas-Platzierungen und löscht einzelne Einträge. Vorhandene NPCs und Quest-Fortschritt bleiben erhalten. |
 | Konfiguration löschen | Löscht sofort beide gespeicherten Humboldt-Platzierungen, alle Lucas-Platzierungen und sämtliche Eingänge. Quest-Fortschritt und vorhandene NPCs bleiben erhalten. |
 
-Eine bereits laufende Quest verwendet weiterhin ihre beim Start eingelesene Konfiguration. Das Bearbeiten oder Löschen von Einstellungen ändert diesen laufenden Durchlauf nicht. Humboldt- und Eingangseinstellungen werden beim nächsten Start/Reset oder erneuten Weltbeitritt eingelesen. Für die Lucas-Gruppe gelten auch nach einem Beitritt die beim letzten Reset gespeicherten Positionen; geänderte Lucas-Platzierungen werden erst mit dem nächsten Start/Reset übernommen.
+Eine bereits laufende Quest verwendet weiterhin ihre beim Start eingelesene Konfiguration. Humboldt- und Eingangseinstellungen werden beim nächsten Start/Reset oder erneuten Weltbeitritt eingelesen. Eine vorhandene Lucas-Gruppe verwendet ihren bisherigen Spawnplan. Bei einem Reset oder beim Neuaufbau eines fehlenden Spawnplans gelten die aktuell gespeicherten Platzierungen.
 
 ## Starten, zurücksetzen und automatisch fortsetzen
+
+Mit der Ankunft durch das Portal endet [„Das Erwachen“](awakening-quest-map-guide.md) und „Operation Erstsemester“ erscheint im Questlog. Lucas nähert sich beim Betreten eines im Setup gespeicherten Eingangs. Der Zielpunkt des Portals wird separat eingerichtet.
 
 **„Quest starten / zurücksetzen“** prüft die gespeicherten Einstellungen und beendet den bisherigen Durchlauf samt Listenern und Dialogen. Bevor alte NPCs entfernt werden, speichert es einen Reset-Auftrag mit der nächsten Generation, allen Spawnpositionen und `resetPending: true`. Anschließend erhöht es den Generationszähler, entfernt geladene Lucas-NPCs älterer Generationen und löscht den Quest-Fortschritt. Erst danach wird der Reset-Auftrag als erledigt markiert und je konfigurierter Platzierung ein Coach erzeugt, sobald der Chunk geladen ist. Alte getaggte Coaches in ungeladenen Chunks werden beim späteren Laden entfernt. Scheitert ein Schritt nach dem Speichern des Auftrags, kann der nächste Beitritt/Skriptneustart ihn vor dem Start neuer Quest-Listener fortsetzen, ohne die Generation erneut zu erhöhen. Nach erfolgreichem Start schließt sich das Menü. Lucas' Annäherung beginnt beim Betreten eines Eingangs.
 
@@ -92,7 +94,7 @@ Voraussetzungen für den manuellen Start:
 
 Bei einem Fehler bleibt das Menü offen und zeigt einen Hinweis; Details stehen im Chat und Content-Log. Fehlende Einstellungen werden vor dem Zurücksetzen des Fortschritts erkannt.
 
-Beim **erneuten Betreten der Welt** wird die gespeicherte Konfiguration automatisch geprüft und die Quest ohne Fortschrittsreset fortgesetzt. Auch beim Neuladen der Skripte mit bereits anwesendem Spieler wird ein Start versucht. Ein normaler Respawn nach dem Tod startet keinen weiteren Durchlauf.
+Nach abgeschlossenem „Das Erwachen“ wird die Quest beim **erneuten Betreten der Welt** oder beim Skriptneuladen am gespeicherten Stand fortgesetzt. Fehlt vor dem Lucas-Dialog der Spawnplan, etwa nach der allgemeinen Map-Bereinigung, baut die Quest ihn aus den gespeicherten Platzierungen auf. Sie behält dabei eine vorhandene Generation und verwendet geladene Coaches mit passenden Tags wieder. Ein normaler Respawn nach dem Tod startet keinen weiteren Durchlauf.
 
 | Gespeicherter Stand                                                                | Fortsetzung                                                                                                                    |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -142,17 +144,15 @@ Ungültiges JSON oder ein falscher Datentyp in den Konfigurationswerten gilt bei
 
 Es gibt keine globalen Map-Konfigurationen mehr in einer `config.js`. Jeder Durchlauf erhält einen neuen, validierten Stand aus der Persistenz. Unvollständige Einstellungen werden dabei nicht durch feste Standardkoordinaten ersetzt.
 
-## Prüfen und bisheriger Stand
+## Im Spiel prüfen
 
-Der Nutzer hat einen In-Game-Check des automatischen Starts/Fortsetzens als funktionierend gemeldet. Das ist keine Bestätigung sämtlicher Randfälle. Agentenseitig wurden Syntax, lokale Importpfade und Whitespace statisch geprüft; es wurden keine Verhaltenstests ausgeführt.
-
-Weitere Prüfungen führt der Nutzer durch:
-
+- In einer Kopie der eingerichteten Map ohne Quest-Fortschritt beitreten. Bis zum Portal ist „Das Erwachen“ aktiv. Nach der Ankunft steht „Operation Erstsemester“ im Questlog. Erst das Betreten eines eingerichteten Eingangs löst Lucas' Annäherung aus.
+- Direkt nach der Ankunft die Welt verlassen und wieder betreten. Im Questlog steht weiterhin „Operation Erstsemester“ und die gespeicherten Eingänge funktionieren.
 - Mehrere Lucas-Platzierungen hinzufügen, Position/Blickrichtung/Dimension nach erneutem Weltbeitritt prüfen, eine Platzierung bearbeiten und gezielt entfernen. Dabei dürfen keine NPCs erzeugt oder entfernt werden.
 - Lucas-Platzierungen bei einem Quest-Reset beibehalten und prüfen, dass die alten getaggten NPCs durch genau einen neuen Coach pro Platzierung mit passender Position, Blickrichtung und Dimension ersetzt werden. Mehrfach zurücksetzen und auf Duplikate achten.
 - Einen ungetaggten Lucas und den Zahlenchaos-Lucas in der Nähe belassen: Reset und anschließende Auswahl müssen beide erhalten und nur die neue Erstsemester-Gruppe verwenden.
 - Alte Coaches und neue Spawnpositionen beim Reset ungeladen lassen; Chunks später laden und dazwischen die Welt/Skripte neu laden. Alte getaggte Coaches müssen verschwinden, ausstehende Spawns einmal erscheinen und bereits gespeicherte Coaches erhalten bleiben.
-- Mehrfach zurücksetzen und die steigende Generation in `/scriptevent dhsn:progress` sowie die Generations-Tags prüfen. Ein normaler Beitritt darf den Zähler nicht erhöhen. Eine bewusst ausgeführte allgemeine Map-Bereinigung muss den Zähler erhalten und ausstehende Spawns löschen; der nächste Reset muss eine höhere Generation verwenden und fremde Coaches weiterhin ausschließen.
+- Mehrfach zurücksetzen und die steigende Generation in `/scriptevent dhsn:progress` prüfen. In einer Map-Kopie die allgemeine Map-Bereinigung ausführen, neu beitreten und beide Quests bis zum ersten Lucas-Dialog spielen. Die gespeicherten Platzierungen und Eingänge gelten weiter, und der vorhandene Generationszähler bleibt erhalten.
 - Ohne Lucas-Platzierung, mit fehlerhaftem Eintrag oder fehlender Platzierung für eine Eingangs-Dimension zurücksetzen: Der bisherige Durchlauf und seine NPCs müssen erhalten bleiben.
 - Lucas-Konfiguration während eines laufenden Durchlaufs ändern oder löschen und erneut beitreten: Erst ein bewusster Reset darf die Gruppe ersetzen; „Konfiguration löschen“ allein verändert weder Fortschritt noch NPCs.
 - Eingang hinzufügen, beide Ecken setzen, eine Ecke bearbeiten und einen bestimmten Eingang entfernen; unvollständige Eingänge nach erneutem Weltbeitritt kontrollieren.
