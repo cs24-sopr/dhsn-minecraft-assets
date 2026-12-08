@@ -224,6 +224,7 @@ export async function showMathTask(player, run) {
             page,
             hintUsed: progress?.hintUsed ?? false,
             solved: progress?.solved ?? false,
+            mistakes: progress?.mistakes ?? 0,
         })
     }
 
@@ -266,6 +267,14 @@ export async function showMathTask(player, run) {
             return
         }
         if (Number(value) !== 8) {
+            // Each submitted wrong number costs 1 ECTS (at most 3, quest.js).
+            const wrong = Persist.readTaskResult()
+            Persist.writeTaskResult({
+                page: 1,
+                hintUsed: wrong?.hintUsed ?? false,
+                solved: false,
+                mistakes: (wrong?.mistakes ?? 0) + 1,
+            })
             feedback.setData(
                 'Hmm, das scheint noch nicht ganz zu stimmen. Denken Sie daran, dass wir zunächst die sechs zusätzlichen Reserveplätze berücksichtigen müssen. Versuchen Sie es ruhig noch einmal. Niemand erwartet, dass Sie hier direkt eine Eins schreiben.'
             )
@@ -276,6 +285,7 @@ export async function showMathTask(player, run) {
             page: 1,
             hintUsed: progress?.hintUsed ?? false,
             solved: true,
+            mistakes: progress?.mistakes ?? 0,
         })
         solved = true
         form.close()
@@ -334,7 +344,7 @@ export async function showMathTask(player, run) {
  * Offers Lucas's separate hint dialogue only during the accepted, unsolved task.
  * Opening or closing the offer does not consume the hint. Explicitly requesting
  * it saves hintUsed before revealing it. A previously requested hint can be viewed again.
- * Hint usage does not change the quest reward.
+ * Hint usage costs 2 ECTS of the quest reward (quest.js).
  * @param {import('@minecraft/server').Player} player Player interacting with Lucas.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
  * @returns {Promise<void>} Resolves after the offer or hint is closed.
@@ -373,6 +383,7 @@ export async function showLucasHint(player, run) {
                 page: progress?.page ?? 0,
                 hintUsed: true,
                 solved: false,
+                mistakes: progress?.mistakes ?? 0,
             })
             revealed = true
             text.setData(hintText)
@@ -416,7 +427,7 @@ const finalPages = [
  * Cancellation closes the form and prevents stale progress writes after reset.
  * @param {import('@minecraft/server').Player} player Player speaking to Turing.
  * @param {import('./run.js').QuestRun} run Active cancellation scope.
- * @param {number} rewardAmount Fixed ECTS reward for solving the task.
+ * @param {number} rewardAmount ECTS reward for solving the task (after hint and mistakes).
  * @returns {Promise<void>} Resolves after closing or explicitly confirming the final page.
  * @throws {Error} If cancelled, prerequisites are inconsistent, or storage/forms fail.
  */

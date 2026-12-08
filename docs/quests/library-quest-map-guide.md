@@ -15,7 +15,7 @@ Hintergrund: [library-quest.md](library-quest.md) (Englisch), [setup-menu.md](..
 | 1 | Spricht die **Bibliothekarin** an und nimmt die erste Runde an. Er bekommt gemischt Bücher: pro Studiengang 1 bis 5, insgesamt höchstens 14. |
 | 2 | Stellt jedes Buch in ein **Regal seines Studiengangs**, pro Regal und Runde nur ein Buch. Falsches Regal: Die Bibliothekarin sagt Bescheid. |
 | 3 | Verlässt er währenddessen die Bibliothek, kommt ein Countdown (5 s), danach ist die Runde zurückgesetzt. |
-| 4 | Gibt die Runde bei der Bibliothekarin ab. Nach Runde 2 ist die Quest beendet (Belohnung, ECTS). |
+| 4 | Gibt die Runde bei der Bibliothekarin ab. Nach Runde 2 ist die Quest beendet (Belohnung; keine ECTS). |
 | 5 | Danach kann er eine **Challenge** auf Zeit spielen; die 3 besten Zeiten stehen auf dem **Highscore-Schild**. |
 
 ## 1. Vorbereitung: was in der Map stehen muss
@@ -45,7 +45,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 | --- | --- |
 | Bibliothek: Ecke 1 (am Boden) | In eine Ecke der Bibliothek stellen, auf dem Boden. |
 | Bibliothek: Ecke 2 (gegenüber, am Boden) | In die **gegenüberliegende** Ecke stellen, auf dem Boden. Der Bereich reicht von 1 Block unter den Füßen (Boden) bis 4 Blöcke darüber. |
-| Highscore-Schild (ansehen) | Das Schild ansehen. Andere Blöcke werden abgelehnt. |
+| Highscore-Schild (ansehen) | Das Schild ansehen (höchstens 10 Blöcke). Andere Blöcke werden abgelehnt. Danach zeigt das Schild sofort die (noch leere) Bestenliste. |
 | Regale prüfen | Zeigt die Regale pro Studiengang im Bereich. **Jeder Studiengang braucht mindestens 1**, rot markierte fehlen. |
 | Bibliothekarin prüfen | Zeigt, ob eine Bibliothekarin im Bereich steht. |
 | Quest-Stand zurücksetzen | Setzt deinen eigenen Fortschritt zurück (zum Testen). |
@@ -68,7 +68,7 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | 2 | Bibliothekarin ansprechen, Runde annehmen | Bücher bunt gemischt im Inventar, höchstens 14. |
 | 3 | Buch ins Regal eines anderen Studiengangs | Abgelehnt, die Bibliothekarin nennt das Regal. |
 | 4 | Bibliothek verlassen | Countdown „Halt!“; zurückkommen bricht ihn ab, draußen bleiben setzt die Runde zurück. |
-| 5 | Alle Bücher einsortieren, abgeben, Runde 2 genauso | Belohnung und ECTS, danach Angebot der Challenge. |
+| 5 | Alle Bücher einsortieren, abgeben, Runde 2 genauso | Belohnung (keine ECTS), danach Angebot der Challenge. |
 | 6 | Challenge spielen | Zeit im Chat, Eintrag auf dem Highscore-Schild. |
 
 Abkürzungen (brauchen Cheats): `dhsn:quest_library_state` zeigt den Stand und den Bibliotheksbereich, `dhsn:quest_reset_library` setzt zurück, `dhsn:library_highscores_reset` leert die Bestenliste.
@@ -97,7 +97,7 @@ Content-Log einschalten, dort stehen Skriptfehler.
 | Countdown kommt schon beim Springen oder auf einem Regal | Bibliothek höher als 4 Blöcke über den Füßen; Ecken auf dem Boden setzen. |
 | Countdown kommt nie | Kein Bereich gesetzt, oder der Ausgang liegt noch im Bereich. |
 | Es gelten fremde Werte | Ein Testaufbau wurde zuletzt gespeichert: im Menü einen Ort neu setzen. |
-| Highscore-Schild bleibt leer | Kein Schild gesetzt, oder es wurde ein anderer Block angesehen. Neu setzen; der Text erscheint nach der ersten Challenge. |
+| Highscore-Schild bleibt leer | Kein Schild gesetzt, oder es wurde ein anderer Block angesehen (Meldung im Chat). Neu setzen: Das Schild zeigt dann sofort die Bestenliste. |
 | Bibliothekarin öffnet das normale NPC-Fenster | Es ist nicht `dhsn:librarian`. |
 | Rechtsklick mit dem Kompass öffnet das falsche Menü | Der Kompass öffnet das zuletzt geöffnete Menü. Schleichen + Rechtsklick und „Bibliothek“ wählen, oder den Befehl `dhsn:library_setup` nutzen. |
 | Gelbe Meldung „Fehler bei „…““ im Chat | Ein Knopf im Menü ist fehlgeschlagen, z. B. weil der Block zu weit weg oder nicht geladen war. Näher hingehen und den Knopf erneut wählen. Kommt die Meldung wieder, sie dem Coding-Team schicken. |
@@ -107,5 +107,5 @@ Content-Log einschalten, dort stehen Skriptfehler.
 Nicht deine Aufgabe, aber gut zu wissen:
 
 - **Dialogtexte** der Bibliothekarin.
-- **Belohnung:** 3 Smaragde und 5 ECTS.
+- **Belohnung:** 3 Smaragde, keine ECTS (nur die Wissensquests geben ECTS, siehe [Ects.md](../Ects.md)).
 - **Kamerafahrt** zu Beginn der Quest ist vorbereitet, aber noch leer.

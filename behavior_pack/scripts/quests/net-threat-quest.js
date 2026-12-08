@@ -15,12 +15,12 @@ import {
     gradeEcts,
     NEW_PASSWORD_RIGHT,
     NEW_PASSWORDS,
-    ECTS_PER_TASK,
     PHISHING_OPTIONS,
     retakeTasks,
     SERVERS,
     TASKS,
     taskEcts,
+    taskMaxEcts,
     WRONG_SERVER,
 } from "./net-threat-logic.js";
 
@@ -29,14 +29,15 @@ import {
 //    into the university portal Campus Dual. Accept or decline (declining: she asks again next time).
 // 2. Accepted: she sends the player to room 108 (the desk of the staff member who fell for the phishing mail) and
 //    meets them there: the screen turns black and she stands in 108. The Ersti-Coach Lucas appears and follows the
-//    player; right-clicking him gives a hint (fewer ECTS).
+//    player; right-clicking him gives a hint (only the Caesar hint costs ECTS).
 // 3. In 108 the player finds the printed mail and the note with the password hint and answers four questions at
 //    Lovelace: phishing features, old password, new password, Caesar cipher.
 // 4. Then she goes ahead to the server room 110 (screen black again). There the player reads the network overview
 //    on the monitor, switches off server B (the wrong servers stay on) and finds the hidden firewall lever.
-// 5. Lovelace thanks the player, ECTS (by mistakes and hints), she goes back to 103 and Lucas leaves.
+// 5. Lovelace thanks the player, 10 to 30 ECTS (by mistakes and the Caesar hint, net-threat-logic.js), she goes back
+//    to 103 and Lucas leaves.
 // 6. Afterwards, in room 103, Lovelace offers a retake ("Nachprüfung") of every task that gave less than the full ECTS
-//    (a mistake or Lucas' hint): one question each; passed, the missing ECTS are given.
+//    (a mistake or the Caesar hint): one question each; passed, the missing ECTS of that task are given.
 // The game is single player: the progress is stored once per world. The player may walk away at any time and go on
 // later; nothing is lost. Puzzles: quests/net-threat-logic.js. Places: setup menu (quests/net-threat-setup.js).
 // Documentation: docs/quests/net-threat-quest.md
@@ -486,7 +487,12 @@ export function checkNetThreatMapValues() {
  * @property {boolean} [rewarded] Only with "done": the ECTS were given.
  * @property {number} [ectsGiven] ECTS given so far (at the end and by passed retakes).
  * @property {Record<string, boolean>} [retaken] Tasks whose retake ("Nachprüfung") after the quest was passed.
+ * @property {number} [ectsScheme] ECTS_SCHEME when the ECTS were given; older saves used other ECTS per task.
  */
+
+// The ECTS rules of dhsn-minecraft-assets#193. Saves rewarded under the old rules (2 per task, 6 to 12) get no ECTS
+// afterwards (plan F10): their "ectsGiven" is set to the new grade once.
+const ECTS_SCHEME = 2;
 
 const PHASES = [...TASKS, "done"];
 
@@ -497,6 +503,11 @@ function readState() {
     const full = { mistakes: {}, hints: {}, retaken: {}, readMail: false, readNote: false, greetedServerRoom: false, ...state };
     // ECTS given so far; older saves without the number gave the grade without retakes.
     if (typeof full.ectsGiven !== "number") full.ectsGiven = full.rewarded ? gradeEcts({ ...full, retaken: {} }) : 0;
+    if (full.rewarded && full.ectsScheme !== ECTS_SCHEME) {
+        full.ectsGiven = Math.max(full.ectsGiven, gradeEcts(full));
+        full.ectsScheme = ECTS_SCHEME;
+        writeState(full);
+    }
     return full;
 }
 
@@ -1185,7 +1196,7 @@ async function afterQuest(player) {
         return;
     }
     const form = new ActionFormData().title(TEXTS.lecturerName).body(TEXTS.retakeOffer(open.length));
-    for (const task of open) form.button(TEXTS.retakeButton(TEXTS.retakeNames[task], ECTS_PER_TASK - taskEcts(state, task)));
+    for (const task of open) form.button(TEXTS.retakeButton(TEXTS.retakeNames[task], taskMaxEcts(task) - taskEcts(state, task)));
     form.button(TEXTS.retakeNo);
     const response = await showForm(player, form);
     const task = open[response?.selection ?? -1];
@@ -1221,7 +1232,7 @@ function finish(player) {
         console.warn("[net-threat] The ECTS were not credited; trying again later.");
         return;
     }
-    writeState({ ...state, rewarded: true, ectsGiven: ects });
+    writeState({ ...state, rewarded: true, ectsGiven: ects, ectsScheme: ECTS_SCHEME });
     completedShownUntil = system.currentTick + COMPLETED_SHOWN;
     system.runTimeout(() => updateQuestlog(), COMPLETED_SHOWN + 1);
     updateQuestlog();

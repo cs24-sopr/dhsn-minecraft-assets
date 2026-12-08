@@ -77,16 +77,16 @@ Abenteuermodus, Content-Log an (Einstellungen → Creator). Vorher im Menü **Qu
 | 4 | Annehmen | Lovelace bleibt in 103, bis „Auf nach Raum 108!“ gedrückt ist. Dann Bildschirm kurz schwarz, Lovelace in 108, Lucas taucht auf und läuft mit (auch durch Türen und über Treppen). Questlog mit Ziel 1. |
 | 5 | Lovelace ansprechen, bevor Mail bzw. Zettel gelesen sind | Sie bittet, erst zu suchen. |
 | 6 | Mail lesen, falsche Merkmale | „Sie haben bereits *n* Elemente korrekt erkannt“; *n* = richtig angekreuzte. |
-| 7 | Rechtsklick auf Lucas | Hinweis zur aktuellen Aufgabe. |
+| 7 | Rechtsklick auf Lucas | Hinweis zur aktuellen Aufgabe. Nur der Hinweis zur Caesar-Aufgabe kostet ECTS (−2). |
 | 8 | Passwort falsch geschrieben (`campus108!`), dann `1`, dann richtig | Falsch, Abbruch ohne Fehler, richtig. |
 | 9 | Neues Passwort: falsche Wahl, dann richtige | Erklärung, nochmal; dann lange Erklärung. |
 | 10 | Caesar falsch, dann richtig | Lovelace bleibt in 108, bis „Auf zum Serverraum!“ gedrückt ist; dann Bildschirm schwarz, Lovelace in 110. |
 | 11 | Server vor Aufgabe 5 anklicken | Gesperrt, Hinweis. |
 | 12 | 110 betreten | Lovelace erklärt die Aufgabe. |
 | 13 | Monitor, Server A, dann B | Übersicht; A bleibt an („Oh nein …“); B geht aus. |
-| 14 | Firewall-Hebel umlegen | Abschluss, ECTS (6 bis 12). Nach dem Schließen des Dialogs: Titel „Geschafft!“ mit „Gefahr aus dem Netz · +N ECTS“, im Questlog 10 s „Gefahr aus dem Netz abgeschlossen“, dann weg; das ECTS-Label über der XP-Leiste stimmt. Lovelace wieder in 103, Lucas weg. |
+| 14 | Firewall-Hebel umlegen | Abschluss, ECTS (10 bis 30, fehlerfrei 30). Nach dem Schließen des Dialogs: Titel „Geschafft!“ mit „Gefahr aus dem Netz · +N ECTS“, im Questlog 10 s „Gefahr aus dem Netz abgeschlossen“, dann weg; das ECTS-Label über der XP-Leiste stimmt. Lovelace wieder in 103, Lucas weg. |
 | 15 | Danach Server anklicken | Sie lassen sich wieder frei schalten. |
-| 15a | Mit einem Fehler (z. B. bei der Phishing-Mail) abgeschlossen: Lovelace in 103 ansprechen | Angebot „Nachprüfung: Phishing-Mail (+1 ECTS)“. Falsch: keine ECTS, später nochmal. Richtig: +1 ECTS, nach dem Schließen Titel „Bestanden!“. Danach kein Angebot mehr für diese Aufgabe. |
+| 15a | Mit einem Fehler (z. B. bei der Phishing-Mail) abgeschlossen: Lovelace in 103 ansprechen | Angebot „Nachprüfung: Phishing-Mail (+1 ECTS)“ (je Fehler 1, bis zu 5). Falsch: keine ECTS, später nochmal. Richtig: die fehlenden ECTS, nach dem Schließen Titel „Bestanden!“. Danach kein Angebot mehr für diese Aufgabe. |
 | 16 | Mittendrin Welt verlassen und neu betreten | Stand bleibt, Lovelace und Lucas am richtigen Ort. |
 
 Alles Weitere geht über das Menü, die Quest hat keine eigenen Befehle: **Quest-Stand anzeigen**, **Quest-Stand zurücksetzen**, **Test: zu einer Aufgabe springen**.
@@ -121,5 +121,5 @@ Content-Log einschalten, dort stehen Skriptfehler.
 
 Nicht deine Aufgabe, aber gut zu wissen:
 
-- **ECTS:** 2 pro Aufgabe, 1 mit Hinweis oder schon nach einem Fehler (6 bis 12). Fehlende ECTS kann man nach der Quest per Nachprüfung bei Lovelace holen.
+- **ECTS:** 10 bis 30 (Grundwert 10, dazu Phishing 5, altes Passwort 3, neues Passwort 4, Caesar 5, Server 3; −1 je Fehler, Lucas' Caesar-Hinweis −2; siehe [Ects.md](../Ects.md)). Fehlende ECTS kann man nach der Quest per Nachprüfung bei Lovelace holen.
 - **Texte**, die nicht in der Quest-Beschreibung stehen (z. B. Lucas’ Begrüßung).

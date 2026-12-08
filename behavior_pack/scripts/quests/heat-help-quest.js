@@ -8,7 +8,7 @@ import { isSetupCompass, showForm } from "../util/setup-menu.js";
 import { checkStudentRequirement } from "../util/student-id.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerCourse } from "./operation-freshman/persist.js";
-import { countRemoved, formatReading, HEAT_HELP_ECTS, LEAK_KINDS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
+import { countRemoved, formatReading, heatHelpEcts, LEAK_KINDS, LEAKS, missingTools, normalizeState, thermometerReading, tipIndex } from "./heat-help-logic.js";
 
 // Quest "Hitze-Hilfe" (project#202), study program NIIA (Nachhaltige Ingenieurwissenschaft für Immobilien und Anlagen):
 // 1. Prof. Dr. Zaha Hadid (seminar room 203) is freezing: the university has energy certificate class G. A right-click
@@ -102,7 +102,8 @@ export const TEXTS = {
     ],
     // 3. During the search.
     progress: (found) => `Na, wie läuft die Suche? Du hast schon ${found} von 5 Lecks gefunden. *reibt sich die Hände*`,
-    progressAnswers: ["Ich brauche einen Tipp.", "Ich habe Thermometer oder Koffer verloren.", "Ich such weiter."],
+    // "-1 ECTS" is ours (dhsn-minecraft-assets#193): each leak Hadid gives a tip for costs 1 ECTS.
+    progressAnswers: ["Ich brauche einen Tipp. (−1 ECTS)", "Ich habe Thermometer oder Koffer verloren.", "Ich such weiter."],
     // Tips in the fixed order of LEAKS (plan E15).
     tips: [
         "Schau mal im Seminargruppenraum vorbei. Da hat jemand gelüftet … und dann vergessen, wieder zuzumachen.",
@@ -155,11 +156,11 @@ export const TEXTS = {
     questlogProgress: (found) => `Du hast ${found}/5 Lecks abgedichtet. Tipp: Halte das Thermometer in der Hand und achte auf die Temperatur.`,
     questlogAllFound: "Du hast alle 5 Lecks abgedichtet! Kehre zu Prof. Hadid in Seminarraum 203 zurück.",
     questlogCompletedTitle: "Hitze-Hilfe abgeschlossen",
-    questlogCompleted: `Dein Energieausweis hat jetzt Klasse D · +${HEAT_HELP_ECTS} ECTS`,
+    questlogCompleted: (ects) => `Dein Energieausweis hat jetzt Klasse D · +${ects} ECTS`,
     // A short title like the other big titles ("Halt!", "Erstie"); the box grows with the text. Quest and ECTS go into
     // the subtitle (smaller font). Not in the description.
     ectsTitle: "Geschafft!",
-    ectsSubtitle: `Hitze-Hilfe · +${HEAT_HELP_ECTS} ECTS`,
+    ectsSubtitle: (ects) => `Hitze-Hilfe · +${ects} ECTS`,
     questFinished: "Quest abgeschlossen: Hitze-Hilfe",
     // Not in the dialog file: the setup is not complete yet.
     notSetUp: "Hitze-Hilfe ist noch nicht eingerichtet (Setup-Menü: /scriptevent dhsn:heat_help_setup).",
@@ -420,7 +421,7 @@ function updateQuestlog() {
         if (thermometerText) lines.push(TEXTS.thermometerLine(thermometerText));
     } else if (state?.status === "done" && system.currentTick < completedShownUntil) {
         title = TEXTS.questlogCompletedTitle;
-        lines = [TEXTS.questlogCompleted];
+        lines = [TEXTS.questlogCompleted(heatHelpEcts(state.tips))];
     }
     if (!lines) {
         if (questlogEntry) questlog.removeEntry(questlogEntry);
@@ -597,7 +598,7 @@ function unsilenceAllLeaks() {
 /** Starts the quest: state, items, cracks (at the order, before the player answers). */
 function startQuest(player) {
     unsilenceAllLeaks();
-    writeState({ status: "started", leaks: LEAKS.map(() => "open"), rewarded: false });
+    writeState({ status: "started", leaks: LEAKS.map(() => "open"), rewarded: false, tips: [] });
     giveItem(player, CERTIFICATE_G);
     giveTools(player, ["thermometer", "toolbox"]);
     reconcile();
@@ -628,8 +629,12 @@ async function offerQuest(player) {
 async function duringSearch(player, state) {
     const answer = await choice(player, TEXTS.progress(countRemoved(state.leaks)), TEXTS.progressAnswers);
     if (answer === 0) {
-        const index = tipIndex(readState()?.leaks ?? state.leaks);
-        if (index >= 0) await page(player, TEXTS.tips[index], TEXTS.close);
+        const now = readState();
+        const index = tipIndex(now?.leaks ?? state.leaks);
+        if (index < 0) return;
+        // Counted per leak: asking again about the same leak costs nothing more.
+        if (isRunning(now) && !now.tips.includes(index)) writeState({ ...now, tips: [...now.tips, index] });
+        await page(player, TEXTS.tips[index], TEXTS.close);
     } else if (answer === 1) {
         const missing = missingTools({ thermometer: countItem(player, THERMOMETER_ITEM), toolbox: countItem(player, TOOLBOX_ITEM) });
         if (missing.length > 0 && isRunning(readState())) giveTools(player, missing);
@@ -683,14 +688,14 @@ function talkToLecturer(player) {
     });
 }
 
-/** @type {{ newAcademicTitle: boolean } | undefined} Set by finish(), shown by celebrate() once no dialog is open. */
+/** @type {{ newAcademicTitle: boolean, ects: number } | undefined} Set by finish(), shown by celebrate() once no dialog is open. */
 let pendingCelebration;
 
 /**
  * The screen part of the reward, after Hadid's dialog is closed. ECTS and items are given at the start of the
  * completion dialog (finish), but the ECTS label above the XP bar is only updated by a hidden 1-tick title (ects.js):
  * while a form is open, the HUD misses it and the label disappears (seen in the game, 02.12.2026). So: send the label
- * again, then our big title "Geschafft!" (subtitle "Hitze-Hilfe · +20 ECTS") with sound, then the label once more
+ * again, then our big title "Geschafft!" (subtitle "Hitze-Hilfe · +10 ECTS") with sound, then the label once more
  * (a big title can hide it as well). With a new academic title, ects.js has shown its own title already; then ours is
  * left out.
  * @param {Player} player
@@ -702,7 +707,7 @@ function celebrate(player) {
     refreshEctsLabel(player, 2);
     system.runTimeout(() => {
         try {
-            if (!pending.newAcademicTitle) player.onScreenDisplay.setTitle(TEXTS.ectsTitle, { subtitle: TEXTS.ectsSubtitle, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
+            if (!pending.newAcademicTitle) player.onScreenDisplay.setTitle(TEXTS.ectsTitle, { subtitle: TEXTS.ectsSubtitle(pending.ects), fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
             player.dimension.playSound("random.levelup", player.location);
         } catch {
             // The player left.
@@ -719,8 +724,9 @@ function finish(player) {
     const state = readState();
     if (state?.status !== "done" || state.rewarded || !player.isValid) return;
     const before = getEcts(player);
+    const ects = heatHelpEcts(state.tips);
     try {
-        addEcts(player, HEAT_HELP_ECTS);
+        addEcts(player, ects);
     } catch (error) {
         console.warn(`[heat-help] addEcts failed: ${error}`);
     }
@@ -744,7 +750,7 @@ function finish(player) {
         // The player left.
     }
     // The screen part comes when no dialog of the quest is open (see celebrate).
-    pendingCelebration = { newAcademicTitle: getTitle(before) !== getTitle(getEcts(player)) };
+    pendingCelebration = { newAcademicTitle: getTitle(before) !== getTitle(getEcts(player)), ects };
     if (!playersInDialog.has(player.id)) celebrate(player);
     try {
         onQuestFinished(player);
@@ -787,7 +793,7 @@ export function describeHeatHelpState() {
     const names = ["Seminargruppenraum", "Eingang", "Dach", "Keller", "Bibliothek"];
     const lines = [
         state
-            ? `Hitze-Hilfe: ${state.status === "done" ? `abgeschlossen, ${state.rewarded ? "ECTS vergeben" : "ECTS ausstehend"}` : `läuft, ${countRemoved(state.leaks)}/5`}. Lecks: ${state.leaks.map((leak, i) => `${names[i]} ${leak === "open" ? "offen" : leak === "silenced" ? "still" : "weg"}`).join(", ")}`
+            ? `Hitze-Hilfe: ${state.status === "done" ? `abgeschlossen, ${state.rewarded ? "ECTS vergeben" : "ECTS ausstehend"}` : `läuft, ${countRemoved(state.leaks)}/5`}. Tipps: ${state.tips.length} (${heatHelpEcts(state.tips)} ECTS). Lecks: ${state.leaks.map((leak, i) => `${names[i]} ${leak === "open" ? "offen" : leak === "silenced" ? "still" : "weg"}`).join(", ")}`
             : "Hitze-Hilfe: nicht begonnen",
     ];
     const missing = getMissingHeatHelpMapValues();

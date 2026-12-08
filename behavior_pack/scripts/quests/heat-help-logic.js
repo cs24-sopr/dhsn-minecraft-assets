@@ -2,8 +2,12 @@
 // game: temperature steps of the thermometer, floors, the nearest open leak, the tip order and the saved state.
 // The quest itself: quests/heat-help-quest.js. Documentation: docs/quests/heat-help-quest.md
 
-/** ECTS for the quest (story team: 20). */
-export const HEAT_HELP_ECTS = 20;
+/**
+ * ECTS for the quest (story team, dhsn-minecraft-assets#193, docs/Ects.md): 10, -1 per leak Prof. Hadid gave a tip
+ * for, at least 5.
+ */
+export const HEAT_HELP_MAX_ECTS = 10;
+export const HEAT_HELP_MIN_ECTS = 5;
 
 /**
  * The five leaks, in the fixed order of the tips (story team, plan E15). The index is the leak number - 1 and the
@@ -58,6 +62,7 @@ export const TEMPERATURE_STEPS = {
  * @property {"started" | "done"} status No state: not started.
  * @property {LeakState[]} leaks One entry per leak, in the order of LEAKS.
  * @property {boolean} rewarded Only with "done": ECTS, certificate D and the items are handled.
+ * @property {number[]} tips The leak indexes Hadid gave a tip for (each counts once, see heatHelpEcts).
  */
 
 /**
@@ -140,6 +145,15 @@ export function tipIndex(leaks) {
 }
 
 /**
+ * The ECTS of the quest: 1 less per leak Hadid gave a tip for, never below the minimum.
+ * @param {number[]} tips
+ * @returns {number}
+ */
+export function heatHelpEcts(tips) {
+    return Math.max(HEAT_HELP_MIN_ECTS, HEAT_HELP_MAX_ECTS - new Set(tips).size);
+}
+
+/**
  * Checks a saved state; anything broken counts as "not started".
  * @param {any} raw The parsed JSON.
  * @returns {HeatHelpState | undefined}
@@ -150,7 +164,9 @@ export function normalizeState(raw) {
         const leak = Array.isArray(raw.leaks) ? raw.leaks[index] : undefined;
         return leak === "silenced" || leak === "removed" ? leak : "open";
     });
-    return { status: raw.status, leaks: raw.status === "done" ? leaks.map(() => "removed") : leaks, rewarded: raw.status === "done" && raw.rewarded === true };
+    // States from before the tips were counted have none.
+    const tips = Array.isArray(raw.tips) ? [...new Set(raw.tips.filter((index) => Number.isInteger(index) && index >= 0 && index < LEAKS.length))] : [];
+    return { status: raw.status, leaks: raw.status === "done" ? leaks.map(() => "removed") : leaks, rewarded: raw.status === "done" && raw.rewarded === true, tips };
 }
 
 /**

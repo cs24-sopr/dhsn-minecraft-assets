@@ -32,7 +32,7 @@ function describeProgress() {
         if (final?.confirmed) return 'Abschluss bestätigt; Belohnungsübergabe ausstehend.'
         if (!result) return 'Noch nicht begonnen.'
         if (!result.accepted) return `Einleitung: Seite ${result.page + 1} von 3.`
-        const hint = task?.hintUsed ? 'Hinweis genutzt.' : 'Noch kein Hinweis genutzt.'
+        const hint = `${task?.hintUsed ? 'Hinweis genutzt.' : 'Noch kein Hinweis genutzt.'} Falsche Antworten: ${task?.mistakes ?? 0}.`
         return task?.solved
             ? `Abschlussgespräch: Seite ${(final?.page ?? 0) + 1} von 3. ${hint}`
             : `Aufgabe offen; Seite ${(task?.page ?? 0) + 1} von 2. ${hint}`

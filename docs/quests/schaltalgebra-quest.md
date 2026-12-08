@@ -57,7 +57,7 @@ At the top of `schaltalgebra-quest.js`:
 | --- | --- |
 | `LAYOUT` | All positions in the map (see below). `undefined` until the rooms exist. Usually not needed: in the finished map the positions are set with the setup menu (see [Setting up the finished map](#setting-up-the-finished-map-setup-menu)). The test setup only builds rooms; its places are set with the menu as well. |
 | `REQUIRED_ITEM` | `dhsn:studierendenausweis`. `undefined` switches the check off. |
-| `QUEST_ECTS` | ECTS for solving, **placeholder 10**. All quests together should give 180 ([docs/Ects.md](../Ects.md), German). |
+| `QUEST_ECTS` | ECTS for solving: **15**, without deductions (story team, `dhsn-minecraft-assets#193`). All quests together give at most 180 ([docs/Ects.md](../Ects.md), German). |
 | `TELEPORT_DELAY` | Ticks between button and teleport (20; a stone button stays pressed for 20 ticks). |
 | `CHECK_INTERVAL` | How often the target lamp is checked (5 ticks). |
 | `TEXTS` | All texts. |
@@ -156,4 +156,4 @@ Test environment: flat world, adventure mode, cheats on, DHSN packs active, cont
 - **Lever reset:** the levers are switched off by script (`setPermutation`) on arrival. A lamp that stays lit from before does not count as a solution.
 - **Rooms not built yet:** until `project#174` is done, the quest only works with the test setup (its places set with the setup menu).
 - **Single player:** progress, lamp and puzzle room exist once per world. With several players, whoever solves the puzzle solves it for the world, and an arriving player switches the levers off for everyone.
-- **Placeholders:** texts and ECTS amount.
+- **Placeholders:** texts.

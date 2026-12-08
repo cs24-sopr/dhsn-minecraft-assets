@@ -175,6 +175,7 @@ export function writeIntroResult(result) {
  * @property {number} page Explanation (zero) or problem and answer input (one).
  * @property {boolean} hintUsed Whether Lucas's hint was explicitly requested.
  * @property {boolean} solved Whether a correct answer was submitted.
+ * @property {number} [mistakes] Submitted wrong numbers (ECTS deduction); missing in older saves, read as zero.
  */
 
 /**
@@ -190,7 +191,9 @@ function isTaskResult(value) {
     return (
         (result.page === 0 || result.page === 1) &&
         typeof result.hintUsed === 'boolean' &&
-        typeof result.solved === 'boolean'
+        typeof result.solved === 'boolean' &&
+        (result.mistakes === undefined ||
+            (Number.isInteger(result.mistakes) && Number(result.mistakes) >= 0))
     )
 }
 
@@ -207,7 +210,12 @@ export function readTaskResult() {
     if (!isTaskResult(value)) {
         throw new Error('Ungültiger Aufgabenstand für Zahlenchaos im Hörsaal.')
     }
-    return { page: value.page, hintUsed: value.hintUsed, solved: value.solved }
+    return {
+        page: value.page,
+        hintUsed: value.hintUsed,
+        solved: value.solved,
+        mistakes: value.mistakes ?? 0,
+    }
 }
 
 /**
