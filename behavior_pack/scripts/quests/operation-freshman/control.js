@@ -4,7 +4,7 @@ import * as Persist from './persist.js'
 import { initializeQuest, stopQuest } from './quest.js'
 import { initializeLucasCleanup, removeQuestLucases } from './utils.js'
 
-/** @type {boolean} Prevents overlapping reset requests from the setup menu. */
+/** @type {boolean} Prevents overlapping resets from the menu and map cleanup. */
 let restarting = false
 
 /**
@@ -65,16 +65,11 @@ export async function restartConfiguredQuest(player) {
 /**
  * Validates saved Lucas placements before creating a spawn plan.
  * Unloaded chunks are allowed and their spawns can be queued.
- * @param {import('./quest.js').QuestConfig} config Entrance dimensions to cover.
  * @returns {Persist.LucasPlacement[]} Complete placement snapshots for the new group.
  * @throws {Error} If placements, dimensions, or loaded spawn coordinates are invalid.
  */
-function readConfiguredLucasPlacements(config) {
-    const stored = Persist.readLucasPlacements()
-    if (stored.length === 0) {
-        throw new Error('Bitte mindestens eine Lucas-Platzierung hinzufügen.')
-    }
-    const placements = stored.map((placement, index) => {
+function readLucasPlacements() {
+    return Persist.readLucasPlacements().map((placement, index) => {
         if (!placement) {
             throw new Error(`Bitte die Position für Lucas ${index + 1} setzen.`)
         }
@@ -90,6 +85,17 @@ function readConfiguredLucasPlacements(config) {
         }
         return placement
     })
+}
+
+/**
+ * @param {import('./quest.js').QuestConfig} config Entrance dimensions to cover.
+ * @returns {Persist.LucasPlacement[]} Validated placements for the quest.
+ */
+function readConfiguredLucasPlacements(config) {
+    const placements = readLucasPlacements()
+    if (placements.length === 0) {
+        throw new Error('Bitte mindestens eine Lucas-Platzierung hinzufügen.')
+    }
     for (const zone of config.zones) {
         if (
             !placements.some(
@@ -107,30 +113,32 @@ function readConfiguredLucasPlacements(config) {
 }
 
 /**
- * Loads the saved map settings and starts or resumes after Awakening is complete.
+ * Resumes pending coach spawns and runs the quest after Awakening is complete.
  * Existing progress is preserved. An interrupted builder reset is finished
  * before new quest listeners are armed.
  * Existing runs are shared by initializeQuest; completed quests stay completed.
  * @param {import('@minecraft/server').Player} player Player starting or resuming.
+ * @param {boolean} awakeningComplete Whether the player has finished Awakening.
  * @returns {void} Returns after starting the asynchronous quest, without awaiting completion.
  * @throws {Error} If configuration, saved progress, or cleanup cannot be read/applied.
  */
-export function resumeConfiguredQuest(player) {
+export function resumeConfiguredQuest(player, awakeningComplete) {
     if (restarting || !player.isValid) return
     finishPendingLucasReset()
+    const spawnPlan = Persist.readLucasSpawnPlan()
+    if (spawnPlan) initializeLucasCleanup()
+    if (!awakeningComplete) return
+
     const config = readQuestConfig()
-    if (
-        !Persist.readLucasSpawnPlan() &&
-        !Persist.readLucasDialogResult()?.confirmed
-    ) {
-        // Map cleanup can discard the queue while keeping the placements and current generation.
+    if (!spawnPlan && !Persist.readLucasDialogResult()?.confirmed) {
+        // Existing worlds may have saved placements without a spawn plan.
         const pending = readConfiguredLucasPlacements(config)
         const currentGeneration = Persist.readLucasGeneration()
         const generation = currentGeneration || 1
         if (currentGeneration === 0) Persist.writeLucasGeneration(generation)
         Persist.writeLucasSpawnPlan({ generation, pending, resetPending: false })
     }
-    initializeLucasCleanup()
+    if (!spawnPlan) initializeLucasCleanup()
     void initializeQuest(config).catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
         console.error(`[Operation Erstsemester]: ${message}`)
@@ -159,11 +167,7 @@ async function restartQuest(player, config, placements) {
         if (!player.isValid) {
             throw new Error('Der Spieler ist nicht mehr verfügbar.')
         }
-        Persist.writeLucasSpawnPlan({
-            generation: readNextLucasGeneration(),
-            pending: placements,
-            resetPending: true,
-        })
+        queueLucasReset(placements)
         finishPendingLucasReset()
         initializeLucasCleanup()
         void initializeQuest(config).catch((error) => {
@@ -179,6 +183,33 @@ async function restartQuest(player, config, placements) {
     } finally {
         restarting = false
     }
+}
+
+/** Restores the saved locations during map cleanup without starting a quest run. */
+export async function resetLucasAfterMapCleanup() {
+    if (restarting) {
+        throw new Error('Operation Erstsemester wird bereits zurückgesetzt.')
+    }
+    restarting = true
+    try {
+        const placements = readLucasPlacements()
+        if (placements.length === 0 && Persist.readLucasGeneration() === 0) return
+        queueLucasReset(placements)
+        await stopQuest()
+        finishPendingLucasReset()
+        initializeLucasCleanup()
+    } finally {
+        restarting = false
+    }
+}
+
+/** @param {Persist.LucasPlacement[]} placements Placements to restore in a new generation. */
+function queueLucasReset(placements) {
+    Persist.writeLucasSpawnPlan({
+        generation: readNextLucasGeneration(),
+        pending: placements,
+        resetPending: true,
+    })
 }
 
 /**

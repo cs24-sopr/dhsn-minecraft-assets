@@ -29,7 +29,7 @@ Vorhandene Menüs:
 - **Kompass in der Hand:** Ein Rechtsklick auf einen Block oder ein NPC öffnet nur das Menü. Truhen öffnen sich nicht, Knöpfe und Hebel werden nicht gedrückt, NPCs der Quests sprechen nicht (`isSetupCompass` in `util/setup-menu.js`; die Quests und `onBlockInteract` ignorieren solche Klicks). So kann man auch direkt vor einem NPC oder Block das Menü öffnen, z. B. um ihn danach anzusehen und zu setzen.
 - **Mehrere Spieler gleichzeitig:** Jeder Spieler hat sein eigenes zuletzt geöffnetes Menü. Es wird **am Spieler** gespeichert (`dhsn:setup_menu_last` als Dynamic Property des Spielers). So kann z. B. einer die Bibliothek und ein anderer „Das Erwachen“ einrichten, ohne dass der Kompass des anderen umspringt.
 - **Die Orte der Quests** speichert weiterhin die Quest **in der Welt** (z. B. `dhsn:library_map_layout`, `dhsn:awakening_setup`). Alle Spieler sehen und ändern also dieselben Werte; es gilt der zuletzt gespeicherte Wert.
-- `/scriptevent dhsn:map_cleanup` und `/scriptevent dhsn:progress` betreffen nur Werte der Welt. Das gemerkte Menü am Spieler bleibt, es ist harmlos (nur die Wahl des Kompasses).
+- Das am Spieler gemerkte Menü bleibt bei `/scriptevent dhsn:map_cleanup` erhalten und erscheint nicht in `/scriptevent dhsn:progress`.
 - Früher hatte „Das Erwachen“ einen eigenen Kompass mit demselben Namen. Ein zweiter Kompass hätte immer das Erwachen-Menü geöffnet; deshalb gibt es jetzt den gemeinsamen.
 
 ## Ein neues Menü anlegen (für Entwickler)
@@ -92,7 +92,7 @@ Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest 
 
 Bei „Operation Erstsemester“ speichert das Menü die Positionen für Raum 113 und 114, die Eingänge und die Lucas-Platzierungen in vier getrennten Weltwerten. „Eingang hinzufügen“ ergänzt zwei Eckknöpfe. „Lucas hinzufügen“ speichert Position, Blickrichtung und Dimension. Einzelne Einträge lassen sich im Menü bearbeiten oder entfernen.
 
-Der Portal-Übergang von „Das Erwachen“ startet „Operation Erstsemester“ mit diesen Werten. Lucas' Annäherung beginnt beim Betreten eines eingerichteten Eingangs. Eine Map-Bereinigung behält die vier Layout-Werte und den Generationszähler. Fehlt bei der nächsten Aktivierung der Spawnplan, baut ihn die Quest aus den gespeicherten Platzierungen auf.
+Der Portal-Übergang von „Das Erwachen“ startet „Operation Erstsemester“ mit diesen Werten. Lucas' Annäherung beginnt beim Betreten eines eingerichteten Eingangs. Eine Map-Bereinigung behält die vier Layout-Werte und stellt die Erstsemester-Coaches an ihren gespeicherten Plätzen wieder her.
 
 „Quest starten / zurücksetzen“ prüft beide Räume, die Eingänge und mindestens eine Lucas-Platzierung je Eingangs-Dimension. Der Reset beendet den Durchlauf, erhöht den Generationszähler und setzt den Fortschritt zurück. Die Layout-Werte bleiben erhalten. „Konfiguration löschen“ entfernt diese vier Werte. Der Fortschritt, vorhandene NPCs, der Zähler und der Spawnplan bleiben dabei erhalten. Details stehen in der [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
 

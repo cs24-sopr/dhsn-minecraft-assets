@@ -1,7 +1,10 @@
 import { system, world } from '@minecraft/server'
+import { afterMapCleanup } from '../../util/storage.js'
 import { readState as readAwakeningState } from '../awakening-state.js'
-import { resumeConfiguredQuest } from './control.js'
+import { resetLucasAfterMapCleanup, resumeConfiguredQuest } from './control.js'
 import { stopQuest } from './quest.js'
+
+afterMapCleanup(resetLucasAfterMapCleanup)
 
 /** @type {string | undefined} Player with a startup check queued. */
 let scheduledPlayerId
@@ -40,8 +43,8 @@ async function resumeAfterCleanup(player, generation) {
     try {
         await shutdown
         if (generation !== sessionGeneration || !player.isValid) return
-        if (readAwakeningState(player.id)?.step !== 'done') return
-        resumeConfiguredQuest(player)
+        const awakeningComplete = readAwakeningState(player.id)?.step === 'done'
+        resumeConfiguredQuest(player, awakeningComplete)
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         console.warn(`[Operation Erstsemester startup skipped]: ${message}`)
