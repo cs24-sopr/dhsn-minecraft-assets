@@ -31,7 +31,7 @@ Stell dich hin, öffne das Menü, klick den Knopf. „Ansehen“ heißt: erst de
 
 | Knopf | So geht’s |
 | --- | --- |
-| Lucas in Raum 403 (NPC ansehen) | Lucas ansehen und das Menü **über den Chat** öffnen (`/scriptevent dhsn:finale_setup`), denn ein Rechtsklick mit dem Kompass auf Lucas öffnet seinen Dialog. Er bekommt den Tag `dhsn:finale_lucas`, ein früherer Lucas verliert ihn. |
+| Lucas in Raum 403 (NPC ansehen) | Lucas ansehen und mit dem Kompass rechtsklicken: Mit dem Kompass in der Hand öffnet das nur das Menü, nicht seinen Dialog. Er bekommt den Tag `dhsn:finale_lucas`, ein früherer Lucas verliert ihn. |
 | Gebäude: Ecke 1 (unten) | In eine Ecke des Gebäudes stellen, im untersten Stockwerk (Keller mitzählen, wenn dort NPCs stehen). |
 | Gebäude: Ecke 2 (gegenüber, oberstes Stockwerk) | In die **gegenüberliegende** Ecke, im obersten Stockwerk oder auf dem Dach (fliegen geht). Der Bereich reicht von 1 Block unter Ecke 1 bis 3 Blöcke über Ecke 2. **Alle NPCs darin** gehen bei der Feier nach draußen, außer Lucas. |
 | Vorplatz: Spieler (hinstellen, zum Gebäude schauen) | Dahin stellen, wo der Spieler bei der Feier steht, und **zum Gebäude schauen**: Die Blickrichtung wird mitgespeichert. Muss außerhalb des Gebäude-Bereichs liegen (sonst rote Warnung). |
