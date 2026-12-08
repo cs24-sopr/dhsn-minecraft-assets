@@ -50,8 +50,8 @@ const LAYOUT = undefined;
 // Item the player needs to start the quest. Undefined switches the check off.
 const REQUIRED_ITEM = "dhsn:studierendenausweis";
 
-// ECTS for solving the puzzle (once). Placeholder until the story team decides (docs/Ects.md).
-export const QUEST_ECTS = 10;
+// ECTS for solving the puzzle (once). Story team (dhsn-minecraft-assets#193): 15, no deductions (docs/Ects.md).
+export const QUEST_ECTS = 15;
 
 // Ticks between pressing the start button and the teleport, so the brief light is visible.
 // A stone button stays pressed for 20 ticks.
