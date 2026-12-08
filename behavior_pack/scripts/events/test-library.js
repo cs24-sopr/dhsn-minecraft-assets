@@ -1,6 +1,5 @@
 import { BlockPermutation, BlockVolume, ItemStack, SignSide, system } from "@minecraft/server";
-import { getEcts, MAX_ECTS } from "../ects.js";
-import { QUEST_ECTS, clearLibraryTestSetup, setLibraryTestSetup } from "../quests/library-quest.js";
+import { clearLibraryTestSetup, setLibraryTestSetup } from "../quests/library-quest.js";
 import { giveSetupCompass } from "../util/setup-menu.js";
 import { clearShelfContents } from "./shelf-contents.js";
 
@@ -147,8 +146,7 @@ function buildScene(player) {
     say(player, "Bibliotheks-Test aufgebaut. Sprich die Bibliothekarin an, um die Quest zu starten.");
     say(player, `Bibliothek (Holzboden): ${area.from.x} ${area.from.y} ${area.from.z} bis ${area.to.x} ${area.to.y} ${area.to.z}`);
     for (const line of QUEST_SUMMARY) say(player, line);
-    // The test does not change the ECTS; resetting them is up to the tester (/scriptevent dhsn:ects_reset).
-    say(player, `ECTS: du hast ${getEcts(player)}/${MAX_ECTS}, die Quest gibt beim Abschluss ${QUEST_ECTS} (nicht die Challenge).`);
+    say(player, "ECTS: Die Bibliotheks-Quest gibt keine ECTS (nur die Wissensquests, siehe docs/Ects.md).");
 }
 
 function giveItem(player, typeId, amount) {
@@ -174,7 +172,7 @@ function giveSetupMaterials(player) {
     giveSetupCompass(player);
 
     for (const line of SETUP_STEPS) say(player, line);
-    say(player, `ECTS: du hast ${getEcts(player)}/${MAX_ECTS}, die Quest gibt beim Abschluss ${QUEST_ECTS} (nicht die Challenge).`);
+    say(player, "ECTS: Die Bibliotheks-Quest gibt keine ECTS (nur die Wissensquests, siehe docs/Ects.md).");
 }
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
