@@ -82,7 +82,7 @@ registerSetupMenu({
 | `showForm(player, form)` | Formular anzeigen; ist der Chat noch offen, wird es einige Sekunden lang neu versucht. |
 | `confirm(player, title, body, yes, no)` | Rückfrage, `true` beim ersten Knopf. |
 | `feetBlock(player)` | Block, in dem die Füße stehen. |
-| `lookedBlock(player, accepts, what, options)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen). |
+| `lookedBlock(player, accepts, what, options)` | Block, den der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Mit `{ includePassableBlocks: true }` zählen auch Blöcke ohne Kollision (z. B. Zettelhaufen, Schild, Knopf, Hebel); geht der Blick trotzdem hindurch und trifft die Wand dahinter, zählt auch der Block vor der getroffenen Seite. |
 | `lookedEntity(player, accepts, what)` | Entity (z. B. NPC), die der Spieler ansieht (max. 10 Blöcke), nur wenn `accepts(typeId)`; sonst ein Fehlertext. Für Quests, deren NPC einen Tag bekommt. |
 | `lookPoint(player)` | Punkt 10 Blöcke in Blickrichtung (für „wohin schauen“). |
 | `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |

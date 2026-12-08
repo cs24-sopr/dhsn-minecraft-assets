@@ -64,15 +64,47 @@ export function lookPoint(player) {
  * @param {(typeId: string) => boolean} accepts
  * @param {string} what Name of the expected block for the error text.
  * @param {{ includePassableBlocks?: boolean }} [options] includePassableBlocks: also hit blocks without collision,
- *     e.g. a pile of paper.
+ *     e.g. a pile of paper, a sign, a button or a lever. The look-up can still pass through such a block and hit the
+ *     wall (or floor) it is attached to; then that solid block and the block in front of its hit face are checked
+ *     as well.
  * @returns {{ location?: import("@minecraft/server").Vector3, error?: string }}
  */
 export function lookedBlock(player, accepts, what, options = {}) {
-    const hit = player.getBlockFromViewDirection({ maxDistance: LOOK_DISTANCE, includePassableBlocks: options.includePassableBlocks ?? false });
+    const passable = options.includePassableBlocks ?? false;
+    const hit = player.getBlockFromViewDirection({ maxDistance: LOOK_DISTANCE, includePassableBlocks: passable });
     if (!hit) return { error: `Du schaust auf keinen Block (max. ${LOOK_DISTANCE} Blöcke). Das Menü merkt sich die Blickrichtung beim Öffnen.` };
-    const block = hit.block;
-    if (!accepts(block.typeId)) return { error: `Du schaust auf ${block.typeId}, erwartet: ${what}.` };
-    return { location: { x: block.x, y: block.y, z: block.z } };
+    if (accepts(hit.block.typeId)) return { location: blockLocation(hit.block) };
+    if (passable) {
+        const found = attachedBlock(player, accepts);
+        if (found) return { location: blockLocation(found) };
+    }
+    return { error: `Du schaust auf ${hit.block.typeId}, erwartet: ${what}.` };
+}
+
+const FACE_TO_NEIGHBOR = { Up: "above", Down: "below", North: "north", South: "south", East: "east", West: "west" };
+
+/** @param {import("@minecraft/server").Block} block */
+function blockLocation(block) {
+    return { x: block.x, y: block.y, z: block.z };
+}
+
+/**
+ * The look-up without blocks that have no collision: the solid block the player looks at (e.g. a lamp with a button
+ * on top), or the block attached in front of its hit face (e.g. a button on a wall).
+ * @param {import("@minecraft/server").Player} player
+ * @param {(typeId: string) => boolean} accepts
+ * @returns {import("@minecraft/server").Block | undefined}
+ */
+function attachedBlock(player, accepts) {
+    try {
+        const solid = player.getBlockFromViewDirection({ maxDistance: LOOK_DISTANCE });
+        if (solid && accepts(solid.block.typeId)) return solid.block;
+        const next = solid ? FACE_TO_NEIGHBOR[solid.face] : undefined;
+        const front = next ? solid.block[next]() : undefined;
+        return front && accepts(front.typeId) ? front : undefined;
+    } catch {
+        return undefined; // Unloaded block.
+    }
 }
 
 /** The maximum distance of lookedBlock, e.g. for entity look-ups of a quest. */

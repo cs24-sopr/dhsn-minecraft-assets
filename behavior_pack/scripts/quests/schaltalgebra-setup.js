@@ -29,9 +29,12 @@ const isButton = (typeId) => typeId.includes("button");
 const isLamp = (typeId) => typeId === "minecraft:redstone_lamp" || typeId === "minecraft:lit_redstone_lamp";
 const isLever = (typeId) => typeId === "minecraft:lever";
 
-/** A block the player looks at. */
+/**
+ * A block the player looks at. Buttons and levers have no collision, so the look-up includes such blocks
+ * (dhsn-minecraft-assets#206: the menu looked through the button).
+ */
 function setBlock(player, key, accepts, what, label) {
-    const result = lookedBlock(player, accepts, what);
+    const result = lookedBlock(player, accepts, what, { includePassableBlocks: true });
     if (result.error) return `${label} nicht gesetzt. ${result.error}`;
     setSchaltalgebraMapValues({ dimension: player.dimension.id, [key]: result.location });
     return `${label} gesetzt: ${format(result.location)}`;
