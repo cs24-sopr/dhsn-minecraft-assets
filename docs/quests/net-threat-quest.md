@@ -60,15 +60,28 @@ Lucas (`dhsn:ersti_coach`, the Ersti-Coach of "Operation Erstsemester"; name tag
 
 Lucas carries the tag `dhsn:net_threat_lucas`. "Operation Erstsemester" uses the same entity type; since #194 it removes no other coaches, so this Lucas is left alone. It selects its own Lucas only while it runs, before this quest can start.
 
-Right-clicking Lucas: in tasks 1, 2 and 4 the hint of the description ("Hilfestellung Lucas"), which counts for the ECTS; in the other tasks a short line without effect.
+Right-clicking Lucas: in tasks 1, 2 and 4 the hint of the description ("Hilfestellung Lucas"); only the Caesar hint (task 4) costs ECTS (−2). In the other tasks a short line without effect.
 
 ## ECTS
 
-Per task 2 ECTS, one less if Lucas' hint was used or after the first wrong answer in that task (`MAX_FREE_MISTAKES = 0`), at least 1. So **6 to 12** (placeholders, constants at the end of `net-threat-logic.js`, see [docs/Ects.md](../Ects.md)). Given once; `rewarded` is saved only after the ECTS count really went up, otherwise the reconcile tries again. Example: one mistake in the phishing task gives 2 + 2 + 2 + 2 + 2 + 1 = **11**.
+**10 to 30 ECTS** (story team, `dhsn-minecraft-assets#193`, see [docs/Ects.md](../Ects.md), German): `BASE_ECTS = 10` for finishing, plus per task its maximum minus 1 per wrong answer (at most the cap) and minus the hint cost (`TASK_ECTS` in `net-threat-logic.js`):
+
+| Task | Max | Deductions |
+| --- | --- | --- |
+| Phishing | 5 | −1 per wrong submit, at most −5 |
+| Old password | 3 | −1 per wrong password, at most −3 ("1" cancels and does not count) |
+| New password | 4 | −1 per wrong choice, at most −4 |
+| Caesar | 5 | −2 for Lucas' hint; −1 per wrong answer, at most −3 |
+| Server | 3 | −1 per wrong server clicked, at most −3 |
+| Firewall and finishing | 10 | none |
+
+Lucas' hints for phishing and the old password are free. Given once; `rewarded` is saved only after the ECTS count really went up, otherwise the reconcile tries again. Example: one mistake in the phishing task and Lucas' Caesar hint give 10 + 4 + 3 + 4 + 3 + 3 = **27**.
+
+Saves rewarded under the old rules (2 per task, 6 to 12) get no ECTS afterwards: on the first read their `ectsGiven` is set to the grade of the new rules and `ectsScheme` to 2. Retakes then give the missing points of the new rules.
 
 ## Retake after the quest
 
-After the quest, Lovelace in room 103 offers a **retake ("Nachprüfung")** of every task that gave less than 2 ECTS (a mistake or Lucas' hint). Not in the quest description.
+After the quest, Lovelace in room 103 offers a **retake ("Nachprüfung")** of every task that gave less than its maximum (a mistake or the Caesar hint). Not in the quest description.
 
 | Task | Retake question |
 | --- | --- |
@@ -80,7 +93,7 @@ After the quest, Lovelace in room 103 offers a **retake ("Nachprüfung")** of ev
 
 The firewall task cannot lose ECTS, so it has no retake.
 
-- **Right on the first answer:** the task counts in full (`retaken`), the missing ECTS are given. After the dialog is closed: the ECTS label is sent again and the title "Bestanden!" with "Nachprüfung · +1 ECTS" appears (left out when `ects.js` shows a new academic title).
+- **Right on the first answer:** the task counts in full (`retaken`), the missing ECTS are given. After the dialog is closed: the ECTS label is sent again and the title "Bestanden!" with "Nachprüfung · +N ECTS" (the missing points of that task, up to 5) appears (left out when `ects.js` shows a new academic title).
 - **Wrong:** no ECTS; the retake can be tried again any time.
 - When every task counts in full, Lovelace only says "Schön, Sie wiederzusehen!".
 - ECTS are never given twice: `ectsGiven` holds what was given; a retake gives the grade minus `ectsGiven`. If giving fails, the reconcile tries again.
@@ -121,7 +134,7 @@ In the world (the map), once per world (single player), see [Speicherung](../Spe
 
 | Property | Content | Cleanup |
 | --- | --- | --- |
-| `dhsn:quest_net_threat` | `{ phase, mistakes, hints, readMail, readNote, greetedServerRoom, lecturerAt, rewarded, ectsGiven, retaken }`; `ectsGiven` = ECTS given so far (older saves without it count the grade without retakes), `retaken` = passed retakes; `lecturerAt` is the room Lovelace stands in (`home`, `office`, `serverRoom`); `phase` is the current task or `done`; none = not started | deleted |
+| `dhsn:quest_net_threat` | `{ phase, mistakes, hints, readMail, readNote, greetedServerRoom, lecturerAt, rewarded, ectsGiven, ectsScheme, retaken }`; `ectsGiven` = ECTS given so far (older saves without it count the grade without retakes), `ectsScheme` = 2 for the ECTS rules of #193 (see [ECTS](#ects)), `retaken` = passed retakes; `lecturerAt` is the room Lovelace stands in (`home`, `office`, `serverRoom`); `phase` is the current task or `done`; none = not started | deleted |
 | `dhsn:net_threat_map_layout` | places from the setup menu | **kept** |
 | `dhsn:net_threat_requirement_override` | "Operation Erstsemester" skipped (test) | deleted |
 
@@ -160,5 +173,5 @@ Checked without the game: `node --check`, `tsc` against `@minecraft/server` 2.10
 - **Tested in game** (30.11.2026): the whole flow, including the cancelled server clicks (`server.js` does not switch), Lucas following through doors and over stairs, the phishing form with the mail above the check boxes, the name tag „Lucas (mit c)“ and the tools in the setup menu.
 - **Single player:** progress, Lovelace and Lucas exist once per world. Lucas follows the first player.
 - **Lovelace not loaded:** if her place is in an unloaded area, she is moved as soon as it is loaded.
-- **Placeholders:** ECTS amounts; texts not in the description (marked in `TEXTS`).
+- **Placeholders:** texts not in the description (marked in `TEXTS`).
 - **Lucas' entity** is shared with "Operation Erstsemester". The quest starts only after it, so the two never run at the same time.

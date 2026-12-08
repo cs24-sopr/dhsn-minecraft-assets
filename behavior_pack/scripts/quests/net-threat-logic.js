@@ -101,12 +101,20 @@ export const WRONG_SERVER = "B";
 // ECTS
 // --------------------------------------------------
 
-// Per task: ECTS_PER_TASK, one less if Lucas' hint was used or after more than MAX_FREE_MISTAKES wrong answers (0: the
-// first wrong answer already costs one),
-// never less than ECTS_MIN_PER_TASK. So 12 at most, 6 at least. Placeholders until the story team decides.
-export const ECTS_PER_TASK = 2;
-export const ECTS_MIN_PER_TASK = 1;
-export const MAX_FREE_MISTAKES = 0;
+// Story team (dhsn-minecraft-assets#193, docs/Ects.md): 10 to 30. BASE_ECTS for finishing (the firewall has no
+// deduction), plus per task its maximum minus 1 per wrong answer (at most mistakeCap) and minus hintCost if Lucas' hint
+// was used. Only the Caesar hint costs something; the other hints are free.
+export const BASE_ECTS = 10;
+
+/** @type {Record<string, { max: number, mistakeCap: number, hintCost: number }>} */
+export const TASK_ECTS = {
+    phishing: { max: 5, mistakeCap: 5, hintCost: 0 },
+    oldPassword: { max: 3, mistakeCap: 3, hintCost: 0 },
+    newPassword: { max: 4, mistakeCap: 4, hintCost: 0 },
+    caesar: { max: 5, mistakeCap: 3, hintCost: 2 },
+    server: { max: 3, mistakeCap: 3, hintCost: 0 },
+    firewall: { max: 0, mistakeCap: 0, hintCost: 0 },
+};
 
 /**
  * @typedef {{ mistakes?: Record<string, number>, hints?: Record<string, boolean>, retaken?: Record<string, boolean> }} Progress
@@ -114,16 +122,22 @@ export const MAX_FREE_MISTAKES = 0;
  */
 
 /**
- * The ECTS of one task.
+ * The ECTS of one task (without BASE_ECTS).
  * @param {Progress} progress
  * @param {string} task
  */
 export function taskEcts(progress, task) {
-    if (progress.retaken?.[task] === true) return ECTS_PER_TASK;
-    const mistakes = progress.mistakes?.[task] ?? 0;
-    const hint = progress.hints?.[task] === true;
-    const minus = hint || mistakes > MAX_FREE_MISTAKES ? 1 : 0;
-    return Math.max(ECTS_MIN_PER_TASK, ECTS_PER_TASK - minus);
+    const rule = TASK_ECTS[task];
+    if (!rule) return 0;
+    if (progress.retaken?.[task] === true) return rule.max;
+    const mistakes = Math.min(progress.mistakes?.[task] ?? 0, rule.mistakeCap);
+    const hint = progress.hints?.[task] === true ? rule.hintCost : 0;
+    return Math.max(0, rule.max - mistakes - hint);
+}
+
+/** @param {string} task @returns {number} The most ECTS the task can give. */
+export function taskMaxEcts(task) {
+    return TASK_ECTS[task]?.max ?? 0;
 }
 
 /**
@@ -131,10 +145,10 @@ export function taskEcts(progress, task) {
  * @returns {number}
  */
 export function gradeEcts(progress) {
-    return TASKS.reduce((total, task) => total + taskEcts(progress, task), 0);
+    return TASKS.reduce((total, task) => total + taskEcts(progress, task), BASE_ECTS);
 }
 
-export const MAX_QUEST_ECTS = TASKS.length * ECTS_PER_TASK;
+export const MAX_QUEST_ECTS = TASKS.reduce((total, task) => total + taskMaxEcts(task), BASE_ECTS);
 
 // --------------------------------------------------
 // RETAKE ("NACHPRÜFUNG") AFTER THE QUEST
@@ -150,5 +164,5 @@ export const RETAKE_TASKS = ["phishing", "oldPassword", "newPassword", "caesar",
  * @returns {string[]}
  */
 export function retakeTasks(progress) {
-    return RETAKE_TASKS.filter((task) => taskEcts(progress, task) < ECTS_PER_TASK);
+    return RETAKE_TASKS.filter((task) => taskEcts(progress, task) < taskMaxEcts(task));
 }
