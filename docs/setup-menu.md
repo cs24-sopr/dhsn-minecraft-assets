@@ -88,7 +88,7 @@ registerSetupMenu({
 | `boxOf(corners, { below, above })` | Bereich aus zwei Eckblöcken plus Höhe. |
 | `vec`, `format`, `mark`, `LOOK_RANGE` | Runden, „x y z“ als Text, ✔ / ✘, Reichweite fürs Ansehen. |
 
-Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`, bei „Gefahr aus dem Netz“ `setNetThreatMapValues`, bei „Das große Finale“ `setFinaleMapValues`).
+Die Speicherung bleibt Sache der Quest: Das Menü ruft nur Funktionen der Quest auf (bei der Bibliothek `setLibraryMapValues`, beim Erwachen `setAwakeningSetupLayout`, bei „Auf Wohnungssuche“ `setHousingMapValues`, bei der Schaltalgebra `setSchaltalgebraMapValues`, bei „Gefahr aus dem Netz“ `setNetThreatMapValues`, bei „Hitze-Hilfe“ `setHeatHelpMapValues`, bei „Das große Finale“ `setFinaleMapValues`).
 
 Bei „Operation Erstsemester“ schreibt das Menü über `quests/operation-freshman/persist.js` getrennte Weltwerte für Raum 113, Raum 114 und die Eingänge. „Eingang hinzufügen“ ergänzt je zwei Eckknöpfe. Gespeicherte Einstellungen werden beim nächsten Start/Reset oder Weltbeitritt als validiertes Konfigurationsobjekt eingelesen; ein laufender Durchlauf behält seinen bisherigen Stand. Beim Weltbeitritt wird der Fortschritt fortgesetzt, während „Quest starten / zurücksetzen“ ihn ausdrücklich löscht. Details stehen in der [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
 
