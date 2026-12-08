@@ -2,7 +2,7 @@
 
 File: [heat-help-quest.js](../../behavior_pack/scripts/quests/heat-help-quest.js) · rules: [heat-help-logic.js](../../behavior_pack/scripts/quests/heat-help-logic.js) · setup menu: [heat-help-setup.js](../../behavior_pack/scripts/quests/heat-help-setup.js) · ticket: `project#202` (study program NIIA, story team) · toolbox: `project#189`, see [toolbox.md](../toolbox.md)
 
-Prof. Dr. Zaha Hadid in seminar room 203 is freezing: the university has energy certificate class G. The player finds 5 heat leaks with a thermometer and seals them with a toolbox. Back at Hadid, the certificate G is swapped for class D and the player gets **20 ECTS**.
+Prof. Dr. Zaha Hadid in seminar room 203 is freezing: the university has energy certificate class G. The player finds 5 heat leaks with a thermometer and seals them with a toolbox. Back at Hadid, the certificate G is swapped for class D and the player gets **10 ECTS**, 1 less for each leak Hadid gave a tip for (at least 5, see [ECTS](../Ects.md)).
 
 **Requirement:** the player carries the student ID and has finished *Operation Erstsemester* (`util/student-id.js`, like "Gefahr aus dem Netz"). Otherwise Hadid only says that the student ID is needed first (one text for both cases, plan E16), and nothing is saved. For testing, *Operation Erstsemester* can be skipped (setup menu or test setup); the student ID is still checked.
 
@@ -16,8 +16,8 @@ Prof. Dr. Zaha Hadid in seminar room 203 is freezing: the university has energy 
 | Sealing, 1st click | Right-click on a leak with the toolbox | Anvil sound, the crack stops steaming, "Fast dicht – noch einmal!" in the chat. No progress yet. | |
 | Sealing, 2nd click | Right-click again | The crack disappears, the leak's text with "(x/5)" in the chat. **Progress +1.** | "Du hast x/5 Lecks abgedichtet. …" |
 | 5/5 | Last leak | Title "Alle Lecks gefunden!", subtitle "Zurück zu Prof. Hadid in Raum 203". | "Du hast alle 5 Lecks abgedichtet! …" |
-| Hadid during the search | Right-click | "Du hast schon x von 5 Lecks gefunden." Tip (first open leak in a fixed order), replacement (only missing items), keep searching. | |
-| Completion | Right-click at 5/5 | Certificate G, thermometer and toolbox are taken (also extra copies), certificate D and 20 ECTS with title and sound. Texts by study program; other programs get the button "Wo erfahre ich mehr über NIIA?" with the link in the chat. | "Hitze-Hilfe abgeschlossen · … +20 ECTS" for 10 s, then gone |
+| Hadid during the search | Right-click | "Du hast schon x von 5 Lecks gefunden." Tip "Ich brauche einen Tipp. (−1 ECTS)" (first open leak in a fixed order; each leak a tip was given for costs 1 ECTS once, asking again about the same leak costs nothing), replacement (only missing items), keep searching. | |
+| Completion | Right-click at 5/5 | Certificate G, thermometer and toolbox are taken (also extra copies), certificate D and 5–10 ECTS (see `heatHelpEcts`) with title and sound. Texts by study program; other programs get the button "Wo erfahre ich mehr über NIIA?" with the link in the chat. | "Hitze-Hilfe abgeschlossen · … +N ECTS" for 10 s, then gone |
 | After | Right-click | Pinboard text (+ a sentence for other programs). Certificate D missing: Hadid gives a new one. | |
 
 Clicks that do nothing: the toolbox on another block, on a crack that is no leak, on a removed leak, outside the quest; a crack without the toolbox in the selected slot.
@@ -49,7 +49,7 @@ In `heat-help-quest.js` and `heat-help-logic.js`:
 
 | Setting | Value | Meaning |
 | --- | --- | --- |
-| `HEAT_HELP_ECTS` | 20 | ECTS for the quest (story team) |
+| `HEAT_HELP_MAX_ECTS`, `HEAT_HELP_MIN_ECTS` | 10, 5 | ECTS for the quest (story team, `dhsn-minecraft-assets#193`): `heatHelpEcts(tips)` = 10 − leaks with a tip, at least 5 |
 | `LEAK_KINDS` | seminar group room, basement, library: `warm`; entrance, roof: `cold` | warm: heat escapes; cold: cold air comes in |
 | `TEMPERATURE_STEPS` | **warm:** < 4 blocks 35 °C · 4–10: 28 °C · 10–20: 24 °C · 20–30: 21 °C · from 30: 19 °C<br>**cold:** < 4 blocks 5 °C · 4–10: 10 °C · 10–20: 14 °C · 20–30: 17 °C · from 30: 19 °C | realistic for a heated building in winter (about 0 °C outside): air next to a hot radiator about 35 °C, a draught of outside air about 5 °C, the room 19 °C (`ROOM_CELSIUS`). Distances are first values, adjust in the game. |
 | `FLOOR_HEIGHT` | 5 | one floor: 4 blocks of room + 1 floor block |
@@ -70,7 +70,7 @@ Floor of a height: `floor((y − ground floor block) / 5)`; 0 = ground floor, �
 | Leck 1 … 5 (Riss ansehen) | position and direction of the crack |
 | Erdgeschoss: Boden (draufstellen) | height of the ground floor block |
 | Aufbau prüfen | missing values, block at every leak (crack, or air while the quest does not run), basement below the ground floor, exactly one Hadid |
-| Quest-Stand anzeigen | status, leaks, requirement (checked or skipped), study program |
+| Quest-Stand anzeigen | status, tips (and the resulting ECTS), leaks, requirement (checked or skipped), study program |
 | Quest-Stand zurücksetzen | state deleted, cracks gone until the next start; ECTS and items stay |
 | Test: alle Lecks bis auf eins abdichten | starts the quest if needed (with items), leaks 1–4 removed |
 | Test: Operation Erstsemester überspringen / wieder prüfen | `dhsn:heat_help_requirement_override`; the student ID is still checked |
@@ -110,17 +110,17 @@ Test environment: flat world, adventure mode, cheats on, DHSN packs active, cont
 3. Talk again until the order, choose "Vielleicht später.": certificate G, thermometer and toolbox in the inventory; the cracks appear and steam; questlog (0/5).
 4. Thermometer in the hand: next to the seminar group room crack 35 °C, farther away cooler down to 19 °C; next to the entrance or roof crack 5 °C, farther away warmer up to 19 °C; on a floor without an open leak: "von oben" / "von unten". Thermometer away: the line disappears.
 5. Toolbox on a crack: anvil, no steam, "Fast dicht – noch einmal!" in the chat; again: crack gone, text with (1/5) in the chat. Third click: nothing.
-6. Hadid: the tip names the first open leak. Thermometer and toolbox cannot be dropped; remove the thermometer with `/clear @s dhsn:crack_o_meter`, then "verloren" at Hadid: only the thermometer comes back.
-7. All 5 leaks: title "Alle Lecks gefunden!". Hadid: swap, 20 ECTS with title and sound; for another study program the NIIA link in the chat.
+6. Hadid: the tip names the first open leak; "Quest-Stand anzeigen" shows 1 tip. Asking again before sealing that leak keeps 1 tip. Thermometer and toolbox cannot be dropped; remove the thermometer with `/clear @s dhsn:crack_o_meter`, then "verloren" at Hadid: only the thermometer comes back.
+7. All 5 leaks: title "Alle Lecks gefunden!". Hadid: swap, ECTS with title and sound (10 without tips, 1 less per leak with a tip); for another study program the NIIA link in the chat.
 8. `/clear @s dhsn:energieausweis_d`, talk to Hadid: a new certificate D.
 9. Setup menu "Quest-Stand zurücksetzen": cracks gone, quest can start again.
 
-Checked without the game: `node --check`, `tsc`, logic tests (36 checks) and a flow test with a rebuilt `@minecraft/server` (81 checks: setup menu, requirement (student ID, Operation Erstsemester, skipping it for tests), warm and cold leaks with snowflakes, start and abort, both study programs, thermometer, toolbox, tip, replacement, completion with a failed reward, completion with the dialog kept open, lost certificate D, reset, unloaded places, `dhsn:map_cleanup`, test setup).
+Checked without the game: `node --check`, `tsc`, logic tests (38 checks, including the ECTS per tip) and a flow test with a rebuilt `@minecraft/server` (84 checks: setup menu, requirement (student ID, Operation Erstsemester, skipping it for tests), warm and cold leaks with snowflakes, start and abort, both study programs, thermometer, toolbox, tip (counted once per leak, ECTS 9 after one tip), replacement, completion with a failed reward, completion with the dialog kept open, lost certificate D, reset, unloaded places, `dhsn:map_cleanup`, test setup).
 
 ## Limits
 
 - **Requirement** only at the start: a player who loses the student ID during the quest keeps going.
 - **Thermometer display:** a line in the questlog, not a title: the title channel also carries the ECTS label above the XP bar (`ects.js`, `hud_screen.json`), and the action bar shows the questlog. The questlog is refreshed once per second, so the reading can lag behind by up to a second. A first version used a subtitle; it showed an empty dark box above the crosshair.
-- **ECTS label above the XP bar:** ECTS and items are given at the start of the completion dialog, so nothing is lost when the dialog is closed early. While a form is open the HUD misses the hidden label update of `ects.js` (seen in the game). So the screen part comes **after Hadid's dialog is closed**: the label is sent again (`refreshEctsLabel`), 2 seconds later the short title "Geschafft!" with the subtitle "Hitze-Hilfe · +20 ECTS" and a sound (short like the other big titles, e.g. "Halt!"; the box grows with the text) (left out when `ects.js` shows a new academic title), and after the title the label once more. After "Alle Lecks gefunden!" the label is sent again as well.
+- **ECTS label above the XP bar:** ECTS and items are given at the start of the completion dialog, so nothing is lost when the dialog is closed early. While a form is open the HUD misses the hidden label update of `ects.js` (seen in the game). So the screen part comes **after Hadid's dialog is closed**: the label is sent again (`refreshEctsLabel`), 2 seconds later the short title "Geschafft!" with the subtitle "Hitze-Hilfe · +N ECTS" and a sound (short like the other big titles, e.g. "Halt!"; the box grows with the text) (left out when `ects.js` shows a new academic title), and after the title the label once more. After "Alle Lecks gefunden!" the label is sent again as well.
 - **Distances** of the temperature steps are first values.
 - A crack moved in the setup menu while the quest runs leaves the old crack standing; set leaks before handing out the map.
