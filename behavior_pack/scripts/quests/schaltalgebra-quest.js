@@ -2,7 +2,6 @@ import { system, world } from "@minecraft/server";
 import { addEcts, getEcts, MAX_ECTS } from "../ects.js";
 import { createArea, isInArea, isSameBlock } from "../events/area.js";
 import { questlog } from "../questlog.js";
-import { commandSource, parseCoordinates, toVector } from "../util/command-coordinates.js";
 import { keepOnCleanup, parseJson, takeOverPerPlayerValue } from "../util/storage.js";
 
 // Quest "Schaltalgebra" (project#173):
@@ -40,21 +39,19 @@ import { keepOnCleanup, parseJson, takeOverPerPlayerValue } from "../util/storag
  * @property {{ from: import("@minecraft/server").Vector3, to: import("@minecraft/server").Vector3 }} puzzleArea The puzzle room.
  */
 
-// The real positions in the map. Two ways to set them:
-// - in the finished map with command blocks: /scriptevent dhsn:schaltalgebra_set <variable> <coordinates>
-//   (see MAP_VARIABLES below; saved in the world, no code change needed), or
-// - here in the code.
-// Undefined until the building team has built the rooms (project#174); until then the quest only works
-// with the test setup (dhsn:quest_test_schaltalgebra), which saves its own layout in the world.
-// Order of precedence: test setup, then the command block values, then this constant.
+// The real positions in the map. In the finished map they are set in the game with the setup menu instead:
+//   /scriptevent dhsn:switching_algebra_setup   (compass "Quest-Setup", see quests/schaltalgebra-setup.js)
+// Undefined until the building team has built the rooms (project#174). The test setup
+// (dhsn:quest_test_switching_algebra) only builds rooms; their places are set with the setup menu as well.
+// Order of precedence: the setup menu, then this constant.
 /** @type {Layout | undefined} */
 const LAYOUT = undefined;
 
 // Item the player needs to start the quest. Undefined switches the check off.
 const REQUIRED_ITEM = "dhsn:studierendenausweis";
 
-// ECTS for solving the puzzle (once). Placeholder until the story team decides (docs/Ects.md).
-export const QUEST_ECTS = 10;
+// ECTS for solving the puzzle (once). Story team (dhsn-minecraft-assets#193): 15, no deductions (docs/Ects.md).
+export const QUEST_ECTS = 15;
 
 // Ticks between pressing the start button and the teleport, so the brief light is visible.
 // A stone button stays pressed for 20 ticks.
@@ -93,31 +90,30 @@ const LAMP_POWER_PROPERTY = "dhsn:schaltalgebra_lamp_power";
 keepOnCleanup(LAMP_POWER_PROPERTY);
 // Older versions saved only the block type, without the position; taken over once (see readLampPower).
 const OLD_LAMP_BASE_PROPERTY = "dhsn:schaltalgebra_lamp_base";
-const TEST_LAYOUT_PROPERTY = "dhsn:schaltalgebra_test_layout";
+// Earlier test setups saved their own layout here, which took precedence over the setup menu. It is no
+// longer read; the setup menu, the test clear command and dhsn:map_cleanup remove it.
+const OLD_TEST_LAYOUT_PROPERTY = "dhsn:schaltalgebra_test_layout";
 const MAP_LAYOUT_PROPERTY = "dhsn:schaltalgebra_map_layout";
 
-const RESET_COMMAND = "dhsn:quest_reset_schaltalgebra";
-const STATE_COMMAND = "dhsn:quest_schaltalgebra_state";
-const SOLVE_COMMAND = "dhsn:quest_schaltalgebra_solve";
-const TEST_CLEAR_COMMAND = "dhsn:quest_test_schaltalgebra_clear";
-const MAP_SET_COMMAND = "dhsn:schaltalgebra_set";
-const MAP_SHOW_COMMAND = "dhsn:schaltalgebra_layout";
-const MAP_CLEAR_COMMAND = "dhsn:schaltalgebra_layout_clear";
-
-// Variables of /scriptevent dhsn:schaltalgebra_set and how many numbers each takes.
-// 3 = one position (x y z); 6 = position plus the point the player looks at, or two corners.
-const MAP_VARIABLES = {
-    start_button: { numbers: [3], help: "Steinknopf auf der Lampe im Hochschulraum" },
-    start_lamp: { numbers: [3], help: "Redstone-Lampe im Hochschulraum" },
-    puzzle_arrival: { numbers: [3, 6], help: "Ankunft im Rätselraum (x y z), optional Blickziel (x y z)" },
-    return_button: { numbers: [3], help: "Rückkehr-Knopf im Rätselraum" },
-    return_arrival: { numbers: [3, 6], help: "Ankunft im Hochschulraum (x y z), optional Blickziel (x y z)" },
-    target_lamp: { numbers: [3], help: "Ziel-Lampe am Ende des Rätselraums" },
-    lever_1: { numbers: [3], help: "Hebel 1" },
-    lever_2: { numbers: [3], help: "Hebel 2" },
-    lever_3: { numbers: [3], help: "Hebel 3" },
-    lever_4: { numbers: [3], help: "Hebel 4" },
-    puzzle_area: { numbers: [6], help: "Rätselraum, zwei gegenüberliegende Ecken (x y z x y z)" },
+const RESET_COMMAND = "dhsn:quest_reset_switching_algebra";
+const STATE_COMMAND = "dhsn:quest_switching_algebra_state";
+const SOLVE_COMMAND = "dhsn:quest_switching_algebra_solve";
+const TEST_CLEAR_COMMAND = "dhsn:quest_test_switching_algebra_clear";
+// Values the setup menu saves (dhsn:schaltalgebra_map_layout) and their names in the menu. The layout is
+// complete when all of them are set. Earlier versions set the same values with command blocks
+// (dhsn:schaltalgebra_set); such values keep working.
+const MAP_VALUES = {
+    start_button: "Startknopf",
+    start_lamp: "Lampe im Hochschulraum",
+    return_arrival: "Rückkehrpunkt im Hochschulraum",
+    puzzle_arrival: "Ankunft im Rätselraum",
+    return_button: "Rückkehr-Knopf",
+    target_lamp: "Ziel-Lampe",
+    lever_1: "Hebel 1",
+    lever_2: "Hebel 2",
+    lever_3: "Hebel 3",
+    lever_4: "Hebel 4",
+    puzzle_area: "Rätselraum (Ecken)",
 };
 
 const LIT_LAMP = "minecraft:lit_redstone_lamp";
@@ -135,9 +131,9 @@ function readJson(id) {
     return parseJson(id, world.getDynamicProperty(id));
 }
 
-/** The layout of the test setup, otherwise the one set by command blocks, otherwise LAYOUT. */
+/** The layout of the setup menu, otherwise LAYOUT. */
 function getLayout() {
-    return /** @type {Layout | undefined} */ (readJson(TEST_LAYOUT_PROPERTY)) ?? mapLayout() ?? LAYOUT;
+    return mapLayout() ?? LAYOUT;
 }
 
 function getDimension(layout) {
@@ -163,23 +159,29 @@ function isInPuzzleRoom(player, layout) {
 }
 
 // --------------------------------------------------
-// LAYOUT FROM COMMAND BLOCKS (finished map)
+// LAYOUT FROM THE SETUP MENU (finished map)
 // --------------------------------------------------
 
-/** @returns {Record<string, any>} The variables set so far with /scriptevent dhsn:schaltalgebra_set. */
+/**
+ * The values saved by the setup menu (quests/schaltalgebra-setup.js) in the world:
+ * { dimension, start_button, start_lamp, return_arrival: { location, facing }, puzzle_arrival: { location, facing },
+ *   return_button, target_lamp, lever_1 … lever_4, puzzle_area: { from, to }, puzzle_area_corners: { a, b } }.
+ * @returns {Record<string, any>}
+ */
 function readMapValues() {
     const values = readJson(MAP_LAYOUT_PROPERTY);
     return values && typeof values === "object" ? values : {};
 }
 
-function missingMapVariables(values) {
-    return Object.keys(MAP_VARIABLES).filter((name) => !(name in values));
+/** @returns {string[]} Menu names of the values that are still missing. */
+function missingMapValues(values) {
+    return Object.keys(MAP_VALUES).filter((key) => !(key in values)).map((key) => MAP_VALUES[key]);
 }
 
-/** The layout from the command block values, or undefined while variables are missing. */
+/** The layout from the setup menu values, or undefined while values are missing. */
 function mapLayout() {
     const values = readMapValues();
-    if (missingMapVariables(values).length > 0) return undefined;
+    if (missingMapValues(values).length > 0) return undefined;
     return {
         dimension: values.dimension ?? "minecraft:overworld",
         startButton: values.start_button,
@@ -193,45 +195,83 @@ function mapLayout() {
     };
 }
 
-// Arrival points given as block coordinates are moved to the middle of the block.
-const toBlockCenter = (v) => ({ x: Number.isInteger(v.x) ? v.x + 0.5 : v.x, y: v.y, z: Number.isInteger(v.z) ? v.z + 0.5 : v.z });
-
-/**
- * Handles /scriptevent dhsn:schaltalgebra_set <variable> <coordinates>.
- * @returns {string} Feedback for the chat.
- */
-function setMapVariable(message, origin, dimensionId) {
-    const [name, ...tokens] = message.trim().split(/\s+/);
-    const variable = MAP_VARIABLES[name];
-    if (!variable) return `Unbekannte Variable „${name ?? ""}“. Möglich: ${Object.keys(MAP_VARIABLES).join(", ")}`;
-    if (!variable.numbers.includes(tokens.length)) return `${name} braucht ${variable.numbers.join(" oder ")} Zahlen: ${variable.help}`;
-
-    const numbers = parseCoordinates(tokens, origin);
-    if (!numbers) return `${name}: Koordinaten nicht lesbar. Erlaubt sind Zahlen und ~ / ~5 (relativ zum Befehlsblock).`;
-
-    let value;
-    if (name === "puzzle_area") {
-        value = { from: toVector(numbers, 0), to: toVector(numbers, 3) };
-    } else if (name === "puzzle_arrival" || name === "return_arrival") {
-        value = { location: toBlockCenter(toVector(numbers, 0)), facing: numbers.length === 6 ? toBlockCenter(toVector(numbers, 3)) : undefined };
-    } else {
-        value = toVector(numbers, 0);
-    }
-
-    const values = readMapValues();
-    values[name] = value;
-    values.dimension = dimensionId;
-    world.setDynamicProperty(MAP_LAYOUT_PROPERTY, JSON.stringify(values));
-
-    const missing = missingMapVariables(values);
-    return `Schaltalgebra: ${name} = ${numbers.join(" ")}. ${missing.length === 0 ? "Alle Variablen gesetzt, die Quest ist aktiv." : `Es fehlen noch: ${missing.join(", ")}`}`;
+/** @returns {Record<string, any>} A copy of the values saved by the setup menu. */
+export function getSchaltalgebraMapValues() {
+    return readMapValues();
 }
 
-function describeMapVariables() {
+/** @returns {string[]} Menu names of the values the setup menu still has to set. */
+export function getMissingSchaltalgebraMapValues() {
+    return missingMapValues(readMapValues());
+}
+
+/**
+ * Saves values of the setup menu (merged into the saved ones; undefined deletes a value). A test layout of
+ * earlier versions is removed. The lamp in the lecture room follows at once (e.g. a moved lamp).
+ * @param {Record<string, any>} changes
+ */
+export function setSchaltalgebraMapValues(changes) {
+    const values = { ...readMapValues(), ...changes };
+    for (const key of Object.keys(values)) if (values[key] === undefined) delete values[key];
+    world.setDynamicProperty(MAP_LAYOUT_PROPERTY, Object.keys(values).length > 0 ? JSON.stringify(values) : undefined);
+    world.setDynamicProperty(OLD_TEST_LAYOUT_PROPERTY, undefined);
+    reconcile();
+}
+
+/** Deletes all values of the setup menu. A powered lamp of the old layout is switched off. */
+export function clearSchaltalgebraMapValues() {
+    world.setDynamicProperty(MAP_LAYOUT_PROPERTY, undefined);
+    reconcile();
+}
+
+/** @returns {string | undefined} Where the active layout comes from, for the setup menu. */
+export function getSchaltalgebraLayoutSource() {
+    if (mapLayout()) return "Setup-Menü";
+    return LAYOUT ? "LAYOUT im Code" : undefined;
+}
+
+/**
+ * Checks the blocks at the saved places of the setup menu, for the button "Aufbau prüfen".
+ * @returns {string[]} One line per problem; empty if everything fits.
+ */
+export function checkSchaltalgebraMapValues() {
     const values = readMapValues();
-    const lines = Object.keys(MAP_VARIABLES).map((name) => `${name}: ${name in values ? JSON.stringify(values[name]) : "fehlt"}`);
-    if (readJson(TEST_LAYOUT_PROPERTY)) lines.push("Achtung: Ein Test-Layout ist gespeichert und hat Vorrang (/scriptevent dhsn:quest_test_schaltalgebra_clear).");
-    return lines;
+    const dimension = world.getDimension(values.dimension ?? "minecraft:overworld");
+    const problems = [];
+    const typeAt = (location) => {
+        try {
+            return dimension.getBlock(location)?.typeId;
+        } catch {
+            return undefined;
+        }
+    };
+    const expect = (key, accepts, what) => {
+        if (!values[key]) return;
+        const type = typeAt(values[key]);
+        if (type === undefined) problems.push(`${MAP_VALUES[key]}: nicht geladen, bitte näher hingehen.`);
+        else if (!accepts(type)) problems.push(`${MAP_VALUES[key]}: dort ist ${type}, erwartet: ${what}.`);
+    };
+    const isLamp = (t) => t === "minecraft:redstone_lamp" || t === LIT_LAMP;
+    expect("start_button", (t) => t.includes("button"), "Knopf");
+    expect("start_lamp", isLamp, "Redstone-Lampe");
+    expect("return_button", (t) => t.includes("button"), "Knopf");
+    expect("target_lamp", isLamp, "Redstone-Lampe");
+    for (const key of ["lever_1", "lever_2", "lever_3", "lever_4"]) expect(key, (t) => t === "minecraft:lever", "Hebel");
+
+    const levers = ["lever_1", "lever_2", "lever_3", "lever_4"].filter((key) => values[key]).map((key) => values[key]);
+    if (new Set(levers.map((l) => `${l.x} ${l.y} ${l.z}`)).size < levers.length) problems.push("Zwei Hebel haben dieselbe Position.");
+
+    if (values.puzzle_area) {
+        const area = createArea(values.puzzle_area.from, values.puzzle_area.to);
+        const inside = (key) => values[key] && isInArea(area, values[key].location ?? values[key]);
+        for (const key of ["puzzle_arrival", "return_button", "target_lamp", "lever_1", "lever_2", "lever_3", "lever_4"]) {
+            if (values[key] && !inside(key)) problems.push(`${MAP_VALUES[key]} liegt nicht im Rätselraum.`);
+        }
+        for (const key of ["return_arrival", "start_button"]) {
+            if (inside(key)) problems.push(`${MAP_VALUES[key]} liegt im Rätselraum, gehört aber in den Hochschulraum.`);
+        }
+    }
+    return problems;
 }
 
 // --------------------------------------------------
@@ -662,35 +702,15 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 });
 
 /**
- * Saves the layout of the test setup in the world; it takes precedence over the map values and LAYOUT.
- * @param {Layout} layout
+ * Resets the quest progress (also used by the setup menu) and switches the lamp in the lecture room off.
+ * @param {import("@minecraft/server").Player} player
  */
-export function setSchaltalgebraTestLayout(layout) {
-    world.setDynamicProperty(TEST_LAYOUT_PROPERTY, JSON.stringify(layout));
+export function resetSchaltalgebraQuest(player) {
+    writeState(undefined);
+    setStartLamp(false);
+    updateQuestlog(player);
+    chat(player, TEXTS.reset);
 }
-
-// Setting up the finished map: works from command blocks (no player needed). Feedback goes to the chat
-// of everyone in the world, so it is visible when the command block is triggered.
-system.afterEvents.scriptEventReceive.subscribe((event) => {
-    const { id, message } = event;
-    if (![MAP_SET_COMMAND, MAP_SHOW_COMMAND, MAP_CLEAR_COMMAND].includes(id)) return;
-
-    const { origin, dimensionId } = commandSource(event);
-    /** @type {string[]} */
-    let lines;
-    switch (id) {
-        case MAP_SET_COMMAND:
-            lines = [setMapVariable(message, origin, dimensionId)];
-            break;
-        case MAP_SHOW_COMMAND:
-            lines = describeMapVariables();
-            break;
-        default:
-            world.setDynamicProperty(MAP_LAYOUT_PROPERTY, undefined);
-            lines = ["Schaltalgebra: alle Variablen der Map gelöscht."];
-    }
-    for (const line of lines) world.sendMessage(`§e${line}`);
-});
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     if (![RESET_COMMAND, STATE_COMMAND, SOLVE_COMMAND, TEST_CLEAR_COMMAND].includes(id)) return;
@@ -699,25 +719,22 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
 
     switch (id) {
         case RESET_COMMAND:
-            writeState(undefined);
-            setStartLamp(false);
-            updateQuestlog(player);
-            chat(player, TEXTS.reset);
+            resetSchaltalgebraQuest(player);
             break;
         case STATE_COMMAND: {
             const state = readState();
             const status = state ? `${state.status}${state.status === "done" ? (state.rewarded ? ", ECTS vergeben" : ", ECTS ausstehend") : ""}` : "nicht begonnen";
             const lamp = isStartLampOn();
             chat(player, `Schaltalgebra: ${status}, Lampe im Hochschulraum: ${lamp === undefined ? "nicht geladen" : lamp ? "an" : "aus"}`);
-            chat(player, getLayout() ? "Layout: gesetzt" : "Layout: fehlt (Testaufbau, Befehlsblöcke oder LAYOUT im Code)");
+            chat(player, `Layout: ${getSchaltalgebraLayoutSource() ?? "fehlt (Setup-Menü /scriptevent dhsn:switching_algebra_setup oder LAYOUT im Code)"}`);
             break;
         }
         case SOLVE_COMMAND:
             solve(player, { force: true });
             break;
         case TEST_CLEAR_COMMAND:
-            world.setDynamicProperty(TEST_LAYOUT_PROPERTY, undefined);
-            chat(player, "Test-Layout der Schaltalgebra gelöscht. Es gelten wieder die Map-Werte oder LAYOUT aus dem Code.");
+            world.setDynamicProperty(OLD_TEST_LAYOUT_PROPERTY, undefined);
+            chat(player, "Ersatz-Schaltung des Schaltalgebra-Tests ausgeschaltet. Die Orte aus dem Setup-Menü bleiben (löschen: im Menü „Alles löschen“).");
             break;
     }
 });

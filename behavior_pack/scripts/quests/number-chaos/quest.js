@@ -23,18 +23,26 @@ import {
 /** @type {{ run: QuestRun, task: Promise<void> } | undefined} Single active world run. */
 let activeQuest
 
-/** @type {number} Provisional quest reward, independent of Lucas's hint. */
-const ECTS_REWARD = 2
+/**
+ * ECTS of the quest (story team, dhsn-minecraft-assets#193, docs/Ects.md): 10, minus 2 for Lucas's hint and
+ * minus 1 per wrong answer (at most 3), so 5 to 10.
+ */
+const ECTS_MAX = 10
+const ECTS_MIN = 5
+const ECTS_HINT_COST = 2
+const ECTS_MISTAKE_CAP = 3
 
 /**
- * Reads the fixed quest reward after validating the saved solution checkpoint.
- * @returns {number} Provisional ECTS reward, before the shared total cap.
+ * Reads the quest reward after validating the saved solution checkpoint.
+ * @returns {number} ECTS reward, before the shared total cap.
  * @throws {Error} If the task is not solved or storage fails.
  */
 function readRewardAmount() {
     const task = Persist.readTaskResult()
     if (!task?.solved) throw new Error('Die Aufgabe ist noch nicht gelöst.')
-    return ECTS_REWARD
+    const hint = task.hintUsed ? ECTS_HINT_COST : 0
+    const mistakes = Math.min(task.mistakes ?? 0, ECTS_MISTAKE_CAP)
+    return Math.max(ECTS_MIN, ECTS_MAX - hint - mistakes)
 }
 
 /**

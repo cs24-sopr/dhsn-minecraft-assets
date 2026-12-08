@@ -45,7 +45,7 @@ At the top of `housing-quest.js`:
 | `LECTURER_TAG` | `dhsn:housing_lecturer`. Every NPC with this tag is the lecturer (the asset is `dhsn:zaha_hadid`). Set by the setup menu, or `/tag @e[type=dhsn:zaha_hadid,r=5] add dhsn:housing_lecturer`. |
 | `REQUIRE_OPERATION_FRESHMAN` | `true`: the quest needs "Operation Erstsemester" to be finished. The test setup skips it. |
 | `PILE_BLOCKS` | Block types the setup menu accepts as a pile of paper (`dhsn:pile_of_papers_2`, `myname:pile_of_paper`, `myname:papers`). |
-| `ECTS_BY_MISTAKES` | ECTS by wrong answers before solving: `[5, 4, 3]` (**placeholders**, see [docs/Ects.md](../Ects.md)). The last value applies to all further attempts. |
+| `ECTS_MAX`, `ECTS_MIN`, `ECTS_NOT_ALL_SEEN`, `ECTS_MISTAKE_CAP` | ECTS for solving (story team, `dhsn-minecraft-assets#193`, see [docs/Ects.md](../Ects.md), German): 10, −5 if not all three offers were looked at, −1 per wrong answer (at most −2), at least 5 (`ectsFor`). Leaving the room before solving resets mistakes and seen offers (unchanged). |
 | `OFFERS`, `SOLUTION` | The three offers in the order of the piles, and the right letter. |
 | `TEXTS` | All texts. |
 
@@ -92,6 +92,6 @@ All need cheats and have to be run by a player.
 5. Click the lecturer, "Bitte beschreiben Sie mir nochmal das Kundenprofil.": the profile, then the menu again.
 6. "Ich habe eine Antwort.", type `x`: asked again. Type `A`: "Hmm, bist du dir da sicher?". `/scriptevent dhsn:quest_housing_state` shows one mistake.
 7. Walk out of the room: chat message, questlog entry gone, state "nicht begonnen". Walk in again: introduction from the start.
-8. Answer `B` (or `b`, `Wohnung B`): explanation, goodbye, "Quest abgeschlossen", 5 ECTS (4 after one mistake, 3 after more).
+8. Answer `B` (or `b`, `Wohnung B`): explanation, goodbye, "Quest abgeschlossen", 10 ECTS after looking at all three offers without mistakes (9 after one mistake, 8 after more); 5 if not all offers were looked at (also with mistakes).
 9. Click the lecturer and a pile again: short lines only, no ECTS.
 10. In a world without the test setup and without a finished "Operation Erstsemester": entering the room does nothing, the lecturer says to come back later.

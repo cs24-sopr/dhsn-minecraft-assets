@@ -291,6 +291,7 @@ export async function completedMrsHumboldtDialog(run = new QuestRun()) {
      */
     function onMrsHumboldtInteraction(event) {
         if (event.target.typeId !== 'dhsn:frau_humboldt') return
+        if (event.cancel) return
         event.cancel = true
         if (run.cancelled || !waiting || dialogActive || dialogError) return
 

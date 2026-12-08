@@ -41,6 +41,8 @@ const stop = onBlockInteract(
 
 Nutzt `world.beforeEvents.playerInteractWithBlock`, denn nur dort lässt sich die Reaktion des Blocks mit `event.cancel` verhindern. Der Callback läuft eine Tick später (`system.run`), weil Before-Events die Welt nicht verändern dürfen. Das Spiel schickt das Ereignis pro Klick mehrfach (pro Hand, und wiederholt, solange die Taste gehalten wird); gezählt wird nur das erste (`isFirstEvent`). `cancel` gilt dagegen für alle.
 
+Klicks mit dem Kompass „Quest-Setup“ in der Hand gehören dem Setup-Menü ([setup-menu.md](../setup-menu.md)): Sie lösen keinen Callback aus.
+
 Die Blöcke der Bibliothek (`custom_bookshelf.js`, `shelf-contents.js`) haben ihre eigene Logik und nutzen diesen Baustein nicht.
 
 ## Test

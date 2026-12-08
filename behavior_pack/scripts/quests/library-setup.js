@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { boxOf, confirm, feetBlock, format, giveSetupCompass, lookedBlock, mark, registerSetupMenu, runMenu } from "../util/setup-menu.js";
+import { boxOf, confirm, feetBlock, format, giveSetupCompass, LOOK_RANGE, lookedBlock, mark, registerSetupMenu, runMenu } from "../util/setup-menu.js";
 import {
     clearLibraryMapValues,
     countLibrariansInLibrary,
@@ -40,8 +40,28 @@ function setCorner(player, corner) {
     return `Bibliothek: Ecke ${corner === "a" ? 1 : 2} gesetzt: ${format(corners[corner])}`;
 }
 
+/**
+ * The sign the player looks at. Signs have no collision, so the look-up may pass through them and hit the wall
+ * (or floor) behind. Then the sign is the block in front of the hit face.
+ * @param {import("@minecraft/server").Player} player
+ * @returns {{ location?: import("@minecraft/server").Vector3, error?: string }}
+ */
+function lookedSign(player) {
+    const result = lookedBlock(player, isSign, "Schild", { includePassableBlocks: true });
+    if (result.location) return result;
+    try {
+        const hit = player.getBlockFromViewDirection({ maxDistance: LOOK_RANGE });
+        const next = { Up: "above", Down: "below", North: "north", South: "south", East: "east", West: "west" }[hit?.face];
+        const front = next ? hit.block[next]() : undefined;
+        if (front && isSign(front.typeId)) return { location: { x: front.x, y: front.y, z: front.z } };
+    } catch {
+        // Unloaded block: keep the first error.
+    }
+    return result;
+}
+
 function setSign(player) {
-    const result = lookedBlock(player, isSign, "Schild");
+    const result = lookedSign(player);
     if (result.error) return `Highscore-Schild nicht gesetzt. ${result.error}`;
     setLibraryMapValues({ dimension: player.dimension.id, highscore_sign: result.location });
     return `Highscore-Schild gesetzt: ${format(result.location)}`;

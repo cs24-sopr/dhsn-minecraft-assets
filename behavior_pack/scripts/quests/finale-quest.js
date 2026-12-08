@@ -3,6 +3,7 @@ import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { getEcts } from "../ects.js";
 import { createArea, isInArea } from "../events/area.js";
 import { questlog } from "../questlog.js";
+import { isSetupCompass } from "../util/setup-menu.js";
 import { parseJson } from "../util/storage.js";
 import { readPlayerName } from "./operation-freshman/persist.js";
 import { isDeliveryMode, showDeliveryModeRequired } from "../util/delivery-mode.js";
@@ -924,6 +925,7 @@ function askCreative(playerId) {
 // Lucas is an NPC entity; cancel its default NPC screen and show our dialog instead.
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     if (!event.target.hasTag(LUCAS_TAG)) return;
+    if (isSetupCompass(event.itemStack)) return; // the click belongs to the setup menu
     event.cancel = true;
     const player = event.player;
     system.run(() => talkToLucas(player));

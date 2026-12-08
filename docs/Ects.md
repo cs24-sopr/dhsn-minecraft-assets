@@ -2,7 +2,7 @@
 
 Datei: [ects.js](../behavior_pack/scripts/ects.js) · Anzeige: [hud_screen.json](../resource_pack/ui/hud_screen.json) · Issue: `project#121` (Repo `cs24-sopr/project`)
 
-Studierende sammeln im Spiel **ECTS**, höchstens **180** im ganzen Spiel. Quests vergeben sie beim Abschluss. Der Stand wird an der XP-Leiste angezeigt, dazu ein Titel je nach Studienfortschritt.
+Studierende sammeln im Spiel **ECTS**, höchstens **180** im ganzen Spiel. Die Wissensquests vergeben sie beim Abschluss (siehe [ECTS pro Quest](#ects-pro-quest-budget)). Der Stand wird an der XP-Leiste angezeigt, dazu ein Titel je nach Studienfortschritt.
 
 ## Grundidee: 1 ECTS = 1 Level
 
@@ -44,12 +44,13 @@ Ein Skript kann kein eigenes Textfeld im HUD beschreiben. Der Umweg geht über d
 
 1. `ects.js` schickt den Text als Titel mit der Vorsilbe `ects:`, z. B. `ects:Ersti · 45 ECTS`.
 2. In `hud_screen.json` merkt sich ein unsichtbares Element (`data_control`) jeden Titel mit dieser Vorsilbe. Das Label `ects_label` zeigt den gemerkten Text ohne Vorsilbe an, auch nachdem der Titel abgelaufen ist.
-3. Die normale Titelanzeige in der Bildschirmmitte blendet Titel mit der Vorsilbe aus. Andere Titel, z. B. „Halt!“ aus der Bibliotheks-Quest, erscheinen wie gewohnt.
+3. Die normale Titelanzeige in der Bildschirmmitte blendet Titel mit der Vorsilbe aus, samt ihrem dunklen Hintergrund (`title_background`; sonst blitzt bei jedem Label-Update kurz ein leerer Kasten auf, gesehen 02.12.2026). Andere Titel, z. B. „Halt!“ aus der Bibliotheks-Quest, erscheinen wie gewohnt.
 4. Gesendet wird nur nach einer Änderung und beim Betreten der Welt, weil das HUD den Text beim Neuladen der Welt vergisst.
+5. **Während ein Formular (Dialog, Menü) offen ist, verpasst das HUD den kurzen Label-Titel**, und das Label verschwindet (im Spiel geprüft beim Abschluss von „Hitze-Hilfe“, 02.12.2026: `/scriptevent dhsn:ects_add 1` bei geschlossenem Dialog brachte es zurück). Quests, die ECTS mitten im Dialog vergeben, schicken das Label nach dem Schließen noch einmal: `refreshEctsLabel(player, ticks)`. Ein großer Titel kurz nach dem Label kann es ebenfalls ausblenden; deshalb schickt `ects.js` es nach seinem eigenen Stufen-Titel noch einmal.
 
 Einstellbar in `hud_screen.json` → `ects_label`: Position (`offset`, derzeit 52 Pixel über dem unteren Rand), Farbe (`color`).
 
-**Hinweis:** Diese Technik stammt aus dem [Bedrock-Wiki (Preserve Title Texts)](https://wiki.bedrock.dev/json-ui/preserve-title-texts). Das Ausblenden der Titel mit Vorsilbe ist aus dem Wiki-Beispiel für das Ausblenden eines bestimmten Titels abgeleitet und noch nicht im Spiel geprüft. JSON-UI ist schlecht dokumentiert, und Mojang will es langfristig ersetzen.
+**Hinweis:** Diese Technik stammt aus dem [Bedrock-Wiki (Preserve Title Texts)](https://wiki.bedrock.dev/json-ui/preserve-title-texts). Das Ausblenden der Titel mit Vorsilbe ist aus dem Wiki-Beispiel für das Ausblenden eines bestimmten Titels abgeleitet und im Spiel geprüft (30.11.2026). JSON-UI ist schlecht dokumentiert, und Mojang will es langfristig ersetzen.
 
 ## Für Quests: ECTS vergeben
 
@@ -86,16 +87,32 @@ Alle brauchen Cheats. Vom Spieler ausgeführt, gelten sie für ihn selbst. **Aus
 
 ## ECTS pro Quest (Budget)
 
-Damit man genau 180 erreicht, trägt jede Quest hier ihre ECTS ein. Die Werte legt das Story-Team fest.
+ECTS gibt es nur für die **11 Wissensquests** (Verteilung des Story-Teams, `dhsn-minecraft-assets#193`). Jede Quest gibt zwischen Minimum und Maximum, je nach Fehlern und Hilfe. Die Summe der Minima ist **90** (= `REQUIRED_ECTS` im Finale), die Summe der Maxima **180** (= `MAX_ECTS`). Alle anderen Quests (Erwachen, Operation Erstsemester, Bibliothek samt Challenge, Finale) geben keine ECTS.
 
-| Quest                                 | Issue         | ECTS                                                                                                               | Stand                                            |
-| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| Aushilfe in der Bibliothek            | `project#91`  | 5 (Platzhalter, `QUEST_ECTS` in `library-quest.js`)                                                                | angebunden; die Challenge danach gibt keine ECTS |
-| Schaltalgebra                         | `project#173` | 10 (Platzhalter, `QUEST_ECTS` in `schaltalgebra-quest.js`)                                                         | angebunden, einmalig beim Lösen des Rätsels      |
-| Auf Wohnungssuche                     | `#124`        | 5, nach einem Fehler 4, danach 3 (Platzhalter, `ECTS_BY_MISTAKES` in `housing-quest.js`)                           | angebunden, einmalig beim Lösen                  |
-| Zahlenchaos im Hörsaal                | `#94`         | 2 (vorläufig, `ECTS_REWARD` in `number-chaos/quest.js`) | einmalig nach Bestätigung des Abschlussgesprächs |
-| …                                     |               |                                                                                                                    |                                                  |
-| **Summe (jeweils höchste Belohnung)** |               | **22 / 180**                                                                                                       |                                                  |
+| Quest | Issue | Min | Max | Abzüge | Stand |
+| --- | --- | --- | --- | --- | --- |
+| Zahlenchaos im Hörsaal | `#94` | 5 | 10 | −2 Hinweis von Lucas; −1 je falscher Antwort, höchstens −3 | umgesetzt (`number-chaos/quest.js`) |
+| Alles eine Frage der Ableitung | `#97` | 5 | 10 | −2 Hinweis von Lucas; −1 je falscher Antwort, höchstens −3 | offen |
+| Schaltalgebra | `project#173` | 15 | 15 | keine | umgesetzt (`QUEST_ECTS` in `schaltalgebra-quest.js`) |
+| Der letzte Schliff | `#166` | 5 | 15 | −4 Hinweis von Lucas; −1 je falscher Antwort, höchstens −6 | offen |
+| Lost in Translation | `#167` | 10 | 25 | 1 je übersetztem Gegenstand (10 von 15 nötig), **+10** wenn alle 15 übersetzt sind | offen |
+| Hitze-Hilfe | `project#202` | 5 | 10 | −1 je Riss, zu dem Prof. Hadid einen Tipp gibt, höchstens −5 | umgesetzt (`heatHelpEcts` in `heat-help-logic.js`) |
+| Auf Wohnungssuche | `#124` | 5 | 10 | −5 wenn nicht alle drei Angebote angesehen; −1 je falscher Antwort, höchstens −2 | umgesetzt (`ectsFor` in `housing-quest.js`) |
+| Immobilien unter der Lupe | `#125` | 10 | 25 | −1 je falscher Antwort zur Immobilie, höchstens −5; −1 je weiterer falscher Antwort, höchstens −10 | offen |
+| Steuerprüfung | `project#199` | 10 | 10 | keine | in Arbeit |
+| Finanzielle Zukunft | `#146` | 10 | 20 | 5 Teile mit je höchstens −2, −1 je falscher Antwort | offen |
+| Gefahr aus dem Netz | `#142` | 10 | 30 | Grundwert 10, dazu Phishing 5, altes Passwort 3, neues Passwort 4, Caesar 5, Server 3; je Aufgabe −1 je Fehler bis 0 (Caesar höchstens −3), bei Caesar zusätzlich −2 für den Hinweis von Lucas (die anderen Hinweise sind kostenlos); Nachprüfung bei Lovelace holt fehlende Punkte nach | umgesetzt (`net-threat-logic.js`) |
+| **Summe** | | **90** | **180** | | |
+
+**Abweichung von der Vorlage:** Bei Lost in Translation nennt die PDF des Story-Teams „+5 wenn alle“. Mit 15 Gegenständen wäre das Maximum dann 20 und die Summe 175. Damit genau 180 erreichbar sind, gibt es **+10**.
+
+### Neue Quest anbinden
+
+1. Min und Max aus der Tabelle oben übernehmen.
+2. „bis zu −N für falsche Antworten“ heißt: **−1 je falscher Antwort, höchstens −N insgesamt**.
+3. Ein Hinweis (z. B. von Lucas) kostet einmal pro Quest, egal wie oft man ihn ansieht.
+4. Das Ergebnis immer auf [Min, Max] begrenzen, dann einmal `addEcts(player, ects)` beim Abschluss.
+5. Hier in der Tabelle den Stand auf „umgesetzt“ setzen.
 
 ## Testen
 
@@ -110,15 +127,13 @@ Testumgebung: flache Welt, Abenteuermodus, Cheats an, DHSN Behavior und Resource
 | bei 180 `ects_add 3`                              | Stand bleibt 180, Chat: schon alle 180 ECTS                                                                           |
 | XP-Flasche werfen, Mob töten, `/xp 10L @s`        | Level springt nach spätestens 1 s auf den ECTS-Stand zurück                                                           |
 | Welt schließen und neu öffnen                     | Stand unverändert, Textfeld erscheint nach ca. 2 s wieder                                                             |
-| Bibliotheks-Quest abschließen                     | 3 Smaragde und +5 ECTS, Chat-Meldungen der Bibliothekarin und `+5 ECTS (jetzt …)`                                     |
-| Challenge der Bibliotheks-Quest abschließen       | ECTS unverändert                                                                                                      |
+| Bibliotheks-Quest und Challenge abschließen       | 3 Smaragde, ECTS unverändert                                                                                          |
 | In der Bibliotheks-Quest die Bibliothek verlassen | „Halt!“ mit Countdown wie bisher; das Textfeld an der XP-Leiste bleibt                                                |
 | Befehlsblock mit `scriptevent dhsn:ects_add 2`    | +2 ECTS                                                                                                               |
 
-**Zuerst prüfen:** ob das Textfeld überhaupt erscheint und ob `ects:…` **nicht** in der Bildschirmmitte aufblitzt. Falls doch, ist das Ausblenden in `hud_screen.json` anzupassen. Die Punkte an der Level-Zahl funktionieren unabhängig davon.
+**Im Spiel geprüft** (30.11.2026): Das Textfeld erscheint, und `ects:…` blitzt nicht in der Bildschirmmitte auf. Sollte es nach einem Update doch auftauchen, ist das Ausblenden in `hud_screen.json` anzupassen.
 
 ## Bekannte Grenzen
 
-- **Textfeld noch ungetestet:** Das HUD-Textfeld und das Ausblenden der `ects:`-Titel sind noch nicht im Spiel geprüft (siehe oben).
 - **Titel überschreiben sich:** Kommt eine ECTS-Änderung genau während eines anderen Titels (z. B. des Countdowns „Halt!“), ersetzt der unsichtbare ECTS-Titel diesen kurz. Im normalen Spiel ist das selten.
 - **Kreativmodus:** Dort gibt es keine XP-Leiste, also auch keine Level-Zahl. Das Textfeld bleibt.
