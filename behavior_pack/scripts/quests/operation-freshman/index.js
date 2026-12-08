@@ -30,7 +30,8 @@ function scheduleResume(player) {
 
 /**
  * Waits for disconnect cleanup before reading settings and starting the next run.
- * Errors leave persistent data unchanged and are reported without opening forms.
+ * Reports errors without opening forms. Recovery of a previously requested reset
+ * can already have advanced its durable checkpoints before a later step fails.
  * @param {import('@minecraft/server').Player} player Joining player.
  * @param {number} generation Session generation captured when this start was queued.
  * @returns {Promise<void>} Resolves after startup is attempted or the session expires.
