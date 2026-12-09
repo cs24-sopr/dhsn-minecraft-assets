@@ -1,4 +1,5 @@
 import { world } from '@minecraft/server'
+import { parseJson } from '../../util/storage.js'
 
 const LAYOUT_PROPERTY = 'dhsn:mensa_madness_map_layout'
 const INTRO_ACCEPTED_PROPERTY = 'dhsn:mensa_madness_intro_accepted'
@@ -8,6 +9,10 @@ const RETIRED_STATION_ROLES = new Set([
     'dropper',
     'ingredientChest',
 ])
+
+export const RECIPE_INGREDIENT_COUNT = 3
+
+/** @typedef {{ ingredients: string[], fuel: string }} Recipe */
 
 /** @typedef {import('@minecraft/server').Vector3} Position */
 /** @typedef {{ dimensionId: string, position: Position }} BlockLocation */
@@ -61,10 +66,30 @@ export function clearLayout() {
     world.setDynamicProperty(LAYOUT_PROPERTY, undefined)
 }
 
-export function hasAcceptedIntroduction() {
-    return world.getDynamicProperty(INTRO_ACCEPTED_PROPERTY) === true
+/** @returns {{ accepted: boolean, recipe?: Recipe }} */
+export function readIntroduction() {
+    const raw = world.getDynamicProperty(INTRO_ACCEPTED_PROPERTY)
+    // Earlier worlds saved acceptance before recipes were available.
+    if (raw === true) return { accepted: true }
+
+    const recipe = parseJson(INTRO_ACCEPTED_PROPERTY, raw)
+    if (
+        !Array.isArray(recipe?.ingredients) ||
+        recipe.ingredients.length !== RECIPE_INGREDIENT_COUNT ||
+        !recipe.ingredients.every(
+            (typeId) => typeof typeId === 'string' && typeId.length > 0
+        ) ||
+        new Set(recipe.ingredients).size !== RECIPE_INGREDIENT_COUNT ||
+        typeof recipe.fuel !== 'string' ||
+        recipe.fuel.length === 0
+    ) {
+        return { accepted: false }
+    }
+
+    return { accepted: true, recipe }
 }
 
-export function acceptIntroduction() {
-    world.setDynamicProperty(INTRO_ACCEPTED_PROPERTY, true)
+/** @param {Recipe} recipe */
+export function acceptIntroduction(recipe) {
+    world.setDynamicProperty(INTRO_ACCEPTED_PROPERTY, JSON.stringify(recipe))
 }

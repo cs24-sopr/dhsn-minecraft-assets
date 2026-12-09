@@ -1,5 +1,4 @@
-import { system, world } from '@minecraft/server'
-import { isSameBlock } from '../../events/area.js'
+import { system } from '@minecraft/server'
 import {
     confirm,
     format,
@@ -9,34 +8,16 @@ import {
     registerSetupMenu,
     runMenu,
 } from '../../util/setup-menu.js'
+import {
+    getStationBlock,
+    readBarrelOptions,
+    sameLocation,
+    STATIONS,
+} from './kitchen.js'
 import { clearLayout, readLayout, writeLayout } from './persist.js'
 
 const MENU_ID = 'mensa_madness'
 const SETUP_EVENT = 'dhsn:mensa_madness_setup'
-
-const isButton = (typeId) =>
-    typeId.startsWith('minecraft:') && typeId.endsWith('_button')
-
-const STATIONS = {
-    washButton: { label: 'Händewaschen-Knopf', accepts: isButton },
-    hopper: {
-        label: 'Trichter unter dem Kessel',
-        accepts: (typeId) => typeId === 'minecraft:hopper',
-    },
-    cookButton: { label: 'Suppe-kochen-Knopf', accepts: isButton },
-    soupDispenser: {
-        label: 'Suppenausgabe (Dispenser)',
-        accepts: (typeId) => typeId === 'minecraft:dispenser',
-    },
-    furnace: {
-        label: 'Ofen',
-        accepts: (typeId) =>
-            typeId === 'minecraft:furnace' ||
-            typeId === 'minecraft:lit_furnace',
-    },
-}
-
-/** @typedef {import('./persist.js').BlockLocation} BlockLocation */
 
 function describeLocation(location) {
     return location
@@ -44,40 +25,11 @@ function describeLocation(location) {
         : 'nicht gesetzt'
 }
 
-/**
- * @param {BlockLocation | undefined} first
- * @param {BlockLocation | undefined} second
- */
-function sameLocation(first, second) {
-    if (!first || !second) return false
-    return (
-        first.dimensionId === second.dimensionId &&
-        isSameBlock(first.position, second.position)
-    )
-}
-
-/** Gets the live block only while its chunk is loaded. @param {BlockLocation} location */
-function getStationBlock(location, { label, accepts }) {
-    const dimension = world.getDimension(location.dimensionId)
-    if (!dimension.isChunkLoaded(location.position)) {
-        throw new Error(
-            `${label}: Der Bereich ist nicht geladen. Geh zur Markierung und prüfe erneut.`
-        )
-    }
-    const block = dimension.getBlock(location.position)
-    if (!block || !accepts(block.typeId)) {
-        throw new Error(
-            `${label}: Am Ziel steht ${block?.typeId ?? 'kein verfügbarer Block'}.`
-        )
-    }
-    return block
-}
-
 function setStation(role, target, dimensionId) {
     const station = STATIONS[role]
     if (!target.location) return target.error
     const location = { position: target.location, dimensionId }
-    getStationBlock(location, station)
+    getStationBlock(role, location)
 
     const layout = readLayout()
     const otherRole = Object.keys(STATIONS).find(
@@ -94,14 +46,9 @@ function checkSetup() {
     const { stations } = readLayout()
     const problems = []
 
-    for (const [role, station] of Object.entries(STATIONS)) {
-        const location = stations[role]
-        if (!location) {
-            problems.push(`${station.label}: nicht gesetzt.`)
-            continue
-        }
+    for (const role of Object.keys(STATIONS)) {
         try {
-            const block = getStationBlock(location, station)
+            const block = getStationBlock(role, stations[role])
             if (
                 role === 'hopper' &&
                 block.above()?.typeId !== 'minecraft:cauldron'
@@ -109,6 +56,9 @@ function checkSetup() {
                 problems.push(
                     'Über dem Trichter muss direkt ein Kessel stehen.'
                 )
+            }
+            if (role === 'ingredientBarrel' || role === 'fuelBarrel') {
+                readBarrelOptions(role, block)
             }
         } catch (error) {
             problems.push(
@@ -120,6 +70,11 @@ function checkSetup() {
     if (sameLocation(stations.washButton, stations.cookButton)) {
         problems.push(
             'Für das Händewaschen und das Suppenkochen sind zwei verschiedene Knöpfe nötig.'
+        )
+    }
+    if (sameLocation(stations.ingredientBarrel, stations.fuelBarrel)) {
+        problems.push(
+            'Zutaten und Brennstoff brauchen zwei verschiedene Fässer.'
         )
     }
     return problems.length
@@ -149,6 +104,7 @@ function openSetupMenu(player) {
             return {
                 lines: [
                     'Block ansehen, dann den Kompass benutzen und die Markierung wählen.',
+                    'Ins Brennstofffass nur Brennstoffe für den Ofen legen.',
                     '',
                     ...Object.entries(STATIONS).map(
                         ([role, station]) =>

@@ -2,16 +2,18 @@ import { system, world } from '@minecraft/server'
 import { isSetupCompass } from '../../util/setup-menu.js'
 import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
-import {
-    offerHelpWithLunch,
-    showLunchReminder,
-    showMissingStudentIdDialog,
-} from './dialog.js'
-import { acceptIntroduction, hasAcceptedIntroduction } from './persist.js'
+import { createCookingDialog, createMissingStudentIdDialog } from './dialog.js'
+import { chooseRecipe, getEmptyInputHints, sameLocation } from './kitchen.js'
+import { acceptIntroduction, readIntroduction, readLayout } from './persist.js'
 
 const COOK_TYPE = 'dhsn:cafeteria_cook'
 
-/** @typedef {{ player: import('@minecraft/server').Player, cook: import('@minecraft/server').Entity }} Conversation */
+/**
+ * @typedef {object} Conversation
+ * @property {import('@minecraft/server').Player} player
+ * @property {import('@minecraft/server').Entity} cook
+ * @property {import('@minecraft/server-ui').CustomForm} [form]
+ */
 /** @type {Conversation | undefined} */
 let activeConversation
 
@@ -26,21 +28,74 @@ function canTalk(conversation) {
     )
 }
 
+/**
+ * @param {Conversation} conversation
+ * @param {import('./persist.js').Recipe} [previousRecipe]
+ */
+function assignRecipe(conversation, previousRecipe) {
+    if (!canTalk(conversation) || !hasStudentId(conversation.player)) return
+    let recipe
+    try {
+        recipe = chooseRecipe(readLayout().stations, previousRecipe)
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        conversation.player.sendMessage(`§cMensa Madness: ${message}`)
+        return
+    }
+    acceptIntroduction(recipe)
+    return recipe
+}
+
+/**
+ * @param {Conversation} conversation
+ * @param {unknown} error
+ */
+function reportDialogueError(conversation, error) {
+    console.error(`[Mensa Madness dialogue]: ${String(error)}`)
+    if (activeConversation === conversation && conversation.player.isValid) {
+        conversation.player.sendMessage(
+            '§cDer Dialog mit der Mensaköchin konnte nicht fortgesetzt werden.'
+        )
+    }
+}
+
 /** @param {Conversation} conversation */
 async function talkToCook(conversation) {
     if (!canTalk(conversation)) return
     const { player } = conversation
+    let form
     if (!hasStudentId(player)) {
-        await showMissingStudentIdDialog(player)
-        return
+        form = createMissingStudentIdDialog(player)
+    } else {
+        const introduction = readIntroduction()
+        let recipe = introduction.recipe
+        let showInstructions = false
+        if (introduction.accepted && !recipe) {
+            recipe = assignRecipe(conversation)
+            if (!recipe) return
+            showInstructions = true
+        }
+        form = createCookingDialog(player, {
+            recipe,
+            showInstructions,
+            onStart: () => assignRecipe(conversation, recipe),
+            canContinue: () => canTalk(conversation),
+            onError: (error) => reportDialogueError(conversation, error),
+        })
     }
-    if (hasAcceptedIntroduction()) {
-        await showLunchReminder(player)
-        return
+    conversation.form = form
+    try {
+        await form.show()
+    } finally {
+        if (player.isValid && form.isShowing()) form.close()
     }
-    const accepted = await offerHelpWithLunch(player)
-    if (accepted && canTalk(conversation) && hasStudentId(player)) {
-        acceptIntroduction()
+}
+
+function cancelConversation() {
+    const conversation = activeConversation
+    activeConversation = undefined
+    if (conversation?.player.isValid && conversation.form?.isShowing()) {
+        conversation.form.close()
     }
 }
 
@@ -57,24 +112,32 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     activeConversation = conversation
     system.run(() => {
         void talkToCook(conversation)
-            .catch((error) => {
-                console.error(`[Mensa Madness dialogue]: ${String(error)}`)
-                if (activeConversation === conversation && conversation.player.isValid) {
-                    conversation.player.sendMessage(
-                        '§cDer Dialog mit der Mensaköchin konnte nicht fortgesetzt werden.'
-                    )
-                }
-            })
+            .catch((error) => reportDialogueError(conversation, error))
             .finally(() => {
                 if (activeConversation === conversation) activeConversation = undefined
             })
     })
 })
 
-world.afterEvents.playerLeave.subscribe(({ playerId }) => {
-    if (activeConversation?.player.id === playerId) activeConversation = undefined
+world.afterEvents.buttonPush.subscribe(({ block, source }) => {
+    if (source?.typeId !== 'minecraft:player') return
+    const location = { position: block.location, dimensionId: block.dimension.id }
+    const { stations } = readLayout()
+    if (!sameLocation(location, stations.cookButton)) return
+
+    const player = /** @type {import('@minecraft/server').Player} */ (source)
+    if (!readIntroduction().recipe || !hasStudentId(player)) return
+    try {
+        const hints = getEmptyInputHints(stations)
+        for (const hint of hints) player.sendMessage(`§e${hint}`)
+    } catch (error) {
+        console.warn(`[Mensa Madness kitchen]: ${String(error)}`)
+        if (player.isValid) player.sendMessage('§cDie Küche ist gerade nicht einsatzbereit.')
+    }
 })
 
-afterMapCleanup(() => {
-    activeConversation = undefined
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    if (activeConversation?.player.id === playerId) cancelConversation()
 })
+
+afterMapCleanup(cancelConversation)
