@@ -1,6 +1,7 @@
 import { world } from '@minecraft/server'
 
 const LAYOUT_PROPERTY = 'dhsn:mensa_madness_map_layout'
+const INTRO_ACCEPTED_PROPERTY = 'dhsn:mensa_madness_intro_accepted'
 const RETIRED_STATION_ROLES = new Set([
     'servingShelf',
     'dispenser',
@@ -58,4 +59,12 @@ export function writeLayout(layout) {
 
 export function clearLayout() {
     world.setDynamicProperty(LAYOUT_PROPERTY, undefined)
+}
+
+export function hasAcceptedIntroduction() {
+    return world.getDynamicProperty(INTRO_ACCEPTED_PROPERTY) === true
+}
+
+export function acceptIntroduction() {
+    world.setDynamicProperty(INTRO_ACCEPTED_PROPERTY, true)
 }
