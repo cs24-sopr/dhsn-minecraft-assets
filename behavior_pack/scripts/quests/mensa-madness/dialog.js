@@ -10,21 +10,21 @@ import { getMrsHumboldtRoom } from '../operation-freshman/utils.js'
 
 const COOK_NAME = 'Mensaköchin'
 const HELP_OFFER =
-    'He, du da! Gleich ist Mittagspause, und die Meute hat Hunger. Mir fehlen hier ein paar helfende Hände. Hilfst du mir, die Suppe fürs Mittagessen zu kochen?'
+    'Na, du kommst gerade recht! Gleich ist Mittagspause, und ich bin mit der Suppe noch nicht so weit. Kannst du mir in der Küche zur Hand gehen?'
 const RESTART_OFFER =
-    'Brauchst du einen neuen Versuch? Dann gebe ich dir ein neues Rezept für die Suppe.'
+    'Wollen wir noch mal von vorn anfangen? Ich räum den Suppentopf und den Ofen aus und sag dir, was diesmal in die Suppe kommt.'
 
 /** @param {import('@minecraft/server').Player} player */
 export function createMissingStudentIdDialog(player) {
     const course = readPlayerCourse()
     const directions = course
-        ? `Hol ihn bei der Studienorganisation in §6Raum ${getMrsHumboldtRoom(course)}§r und komm dann wieder.`
-        : 'Der Ersti-Coach Lucas zeigt dir den Weg zur Studienorganisation.'
+        ? `Den bekommst du bei der Studienorganisation in §6Raum ${getMrsHumboldtRoom(course)}§r. Komm danach wieder, ja?`
+        : 'Frag am besten Lucas. Er zeigt dir, wo du deinen Ausweis bekommst.'
     const form = new CustomForm(player, COOK_NAME)
     return form
         .divider()
         .label(
-            `Halt, halt! Dafür brauchst du erst deinen Studierendenausweis. ${directions}`
+            `Moment mal! Bevor du hier mit anpackst, brauchst du deinen Studierendenausweis. ${directions}`
         )
         .divider()
         .button('Schließen', () => form.close())
@@ -39,12 +39,12 @@ function itemName(typeId) {
 function cookingPages(recipe) {
     return [
         {
-            text: 'Drück zuerst den Knopf am Waschbecken und §6wasch dir die Hände§r.',
+            text: 'Bevor du die Zutaten für die Suppe oder den Brennstoff anfässt musst du dir §6die Hände waschen§r.',
         },
         {
             rawtext: [
                 {
-                    text: 'Hol diese Zutaten aus dem Zutatenfass und wirf sie in den Kessel.\n',
+                    text: 'Schaue in das §6Zutatenlager§r. Von diesen drei Zutaten kommt je ein Stück in den Suppentopf.\n',
                 },
                 ...recipe.ingredients.flatMap((typeId) => [
                     { text: '\n§61× ' },
@@ -55,10 +55,10 @@ function cookingPages(recipe) {
         },
         {
             rawtext: [
-                { text: 'Hol §61× ' },
+                { text: 'Jetzt ist der Ofen dran. Hol §61× ' },
                 itemName(recipe.fuel),
                 {
-                    text: '§r aus dem Brennstofffass und leg es in den Brennstoffschlitz des Ofens. Drück danach den Knopf zum Suppenkochen.',
+                    text: '§r aus dem Brennstofflager und leg es unten in den Ofen. Oben bleibt frei. Wenn alles bereit ist kannst du die Suppe kochen.',
                 },
             ],
         },
@@ -136,19 +136,21 @@ export function createCookingDialog(
         .divider()
         .button(
             'Zurück',
-            () => act(() => {
-                if (pageIndex === 0) return
-                pageIndex--
-                updatePage()
-            }),
+            () =>
+                act(() => {
+                    if (pageIndex === 0) return
+                    pageIndex--
+                    updatePage()
+                }),
             { visible: backVisible }
         )
         .button(nextLabel, () => act(advance))
         .button(
             recipe ? 'Schließen' : 'Vielleicht später.',
-            () => act(() => {
-                if (!pages) form.close()
-            }),
+            () =>
+                act(() => {
+                    if (!pages) form.close()
+                }),
             { visible: declineVisible }
         )
 }

@@ -1,6 +1,6 @@
 import { world } from '@minecraft/server'
 import { isSameBlock } from '../../events/area.js'
-import { RECIPE_INGREDIENT_COUNT } from './persist.js'
+import { acceptIntroduction, RECIPE_INGREDIENT_COUNT } from './persist.js'
 
 const FURNACE_FUEL_SLOT = 1
 const isButton = (typeId) =>
@@ -74,6 +74,17 @@ export function getStationBlock(role, location) {
 }
 
 /**
+ * @param {'hopper' | 'furnace'} role
+ * @param {BlockLocation | undefined} location
+ */
+function getInputInventory(role, location) {
+    const block = getStationBlock(role, location)
+    const inventory = block.getComponent('minecraft:inventory')?.container
+    if (!inventory) throw new Error(`${STATIONS[role].label}: Das Inventar ist nicht verfügbar.`)
+    return inventory
+}
+
+/**
  * Reads the current stock without changing the barrel. Each item type counts once.
  * @param {'ingredientBarrel' | 'fuelBarrel'} role
  * @param {import('@minecraft/server').Block} barrel
@@ -102,7 +113,7 @@ export function readBarrelOptions(role, barrel) {
  * @param {import('./persist.js').Recipe} [previousRecipe]
  * @returns {import('./persist.js').Recipe}
  */
-export function chooseRecipe(stations, previousRecipe) {
+function chooseRecipe(stations, previousRecipe) {
     const { ingredientBarrel, fuelBarrel } = stations
     if (sameLocation(ingredientBarrel, fuelBarrel)) {
         throw new Error(
@@ -141,25 +152,57 @@ export function chooseRecipe(stations, previousRecipe) {
     return { ingredients, fuel }
 }
 
+/**
+ * Starts a new recipe with empty inputs. Restore the old contents if the start fails.
+ * @param {import('./persist.js').Layout['stations']} stations
+ * @param {import('./persist.js').Recipe} [previousRecipe]
+ */
+export function startAttempt(stations, previousRecipe) {
+    const recipe = chooseRecipe(stations, previousRecipe)
+    const inputs = [
+        getInputInventory('hopper', stations.hopper),
+        getInputInventory('furnace', stations.furnace),
+    ]
+    const occupiedSlots = []
+    for (const inventory of inputs) {
+        for (let slot = 0; slot < inventory.size; slot++) {
+            const item = inventory.getItem(slot)
+            if (item) occupiedSlots.push({ inventory, slot, item })
+        }
+    }
+
+    let cleared = 0
+    try {
+        for (const { inventory, slot } of occupiedSlots) {
+            inventory.setItem(slot)
+            cleared++
+        }
+        acceptIntroduction(recipe)
+    } catch (error) {
+        for (const { inventory, slot, item } of occupiedSlots.slice(0, cleared)) {
+            try {
+                inventory.setItem(slot, item)
+            } catch (restoreError) {
+                console.error(`[Mensa Madness kitchen reset]: ${String(restoreError)}`)
+            }
+        }
+        throw error
+    }
+    return recipe
+}
+
 /** @param {import('./persist.js').Layout['stations']} stations */
 export function getEmptyInputHints(stations) {
     const hints = []
-    const hopper = getStationBlock('hopper', stations.hopper)
-    const ingredients = hopper.getComponent('minecraft:inventory')?.container
-    if (!ingredients) throw new Error('Das Inventar des Trichters ist nicht verfügbar.')
+    const ingredients = getInputInventory('hopper', stations.hopper)
     if (ingredients.emptySlotsCount === ingredients.size) {
-        hints.push('Der Trichter ist leer. Befülle ihn zuerst.')
+        hints.push('Im Suppentopf ist noch nichts drin. Gib erst die Zutaten hinein.')
     }
 
-    const furnace = getStationBlock('furnace', stations.furnace)
-    if (furnace.typeId !== 'minecraft:lit_furnace') {
-        const inventory = furnace.getComponent('minecraft:inventory')?.container
-        if (!inventory) throw new Error('Das Inventar des Ofens ist nicht verfügbar.')
-        const fuel = inventory.getItem(FURNACE_FUEL_SLOT)
-        // A lava bucket can leave an empty bucket in the fuel slot.
-        if (!fuel || fuel.typeId === 'minecraft:bucket') {
-            hints.push('Der Ofen hat keinen Brennstoff. Befülle ihn zuerst.')
-        }
+    const inventory = getInputInventory('furnace', stations.furnace)
+    const fuel = inventory.getItem(FURNACE_FUEL_SLOT)
+    if (!fuel || fuel.typeId === 'minecraft:bucket') {
+        hints.push('Im Ofen fehlt noch der Brennstoff. Leg unten etwas hinein.')
     }
     return hints
 }

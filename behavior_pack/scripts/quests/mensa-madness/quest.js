@@ -3,8 +3,8 @@ import { isSetupCompass } from '../../util/setup-menu.js'
 import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
 import { createCookingDialog, createMissingStudentIdDialog } from './dialog.js'
-import { chooseRecipe, getEmptyInputHints, sameLocation } from './kitchen.js'
-import { acceptIntroduction, readIntroduction, readLayout } from './persist.js'
+import { getEmptyInputHints, sameLocation, startAttempt } from './kitchen.js'
+import { readIntroduction, readLayout } from './persist.js'
 
 const COOK_TYPE = 'dhsn:cafeteria_cook'
 
@@ -34,16 +34,14 @@ function canTalk(conversation) {
  */
 function assignRecipe(conversation, previousRecipe) {
     if (!canTalk(conversation) || !hasStudentId(conversation.player)) return
-    let recipe
     try {
-        recipe = chooseRecipe(readLayout().stations, previousRecipe)
+        return startAttempt(readLayout().stations, previousRecipe)
     } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        conversation.player.sendMessage(`§cMensa Madness: ${message}`)
-        return
+        console.error(`[Mensa Madness recipe]: ${String(error)}`)
+        conversation.player.sendMessage(
+            '§cDie Suppe muss warten. In der Küche ist noch nicht alles bereit.'
+        )
     }
-    acceptIntroduction(recipe)
-    return recipe
 }
 
 /**
@@ -54,7 +52,7 @@ function reportDialogueError(conversation, error) {
     console.error(`[Mensa Madness dialogue]: ${String(error)}`)
     if (activeConversation === conversation && conversation.player.isValid) {
         conversation.player.sendMessage(
-            '§cDer Dialog mit der Mensaköchin konnte nicht fortgesetzt werden.'
+            '§cWo waren wir stehen geblieben? Sprich mich bitte noch mal an.'
         )
     }
 }
@@ -132,7 +130,9 @@ world.afterEvents.buttonPush.subscribe(({ block, source }) => {
         for (const hint of hints) player.sendMessage(`§e${hint}`)
     } catch (error) {
         console.warn(`[Mensa Madness kitchen]: ${String(error)}`)
-        if (player.isValid) player.sendMessage('§cDie Küche ist gerade nicht einsatzbereit.')
+        if (player.isValid) {
+            player.sendMessage('§cIn der Küche stimmt etwas nicht. So können wir die Suppe gerade nicht kochen.')
+        }
     }
 })
 
