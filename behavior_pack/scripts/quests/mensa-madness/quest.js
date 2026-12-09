@@ -3,8 +3,8 @@ import { isSetupCompass } from '../../util/setup-menu.js'
 import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
 import { createCookingDialog, createMissingStudentIdDialog } from './dialog.js'
-import { getEmptyInputHints, sameLocation, startAttempt } from './kitchen.js'
-import { readIntroduction, readLayout } from './persist.js'
+import { cookSoup, findCookedSoup, sameLocation, startAttempt, tasteSoup } from './kitchen.js'
+import { readIntroduction, readLayout, writeAttempt } from './persist.js'
 
 const COOK_TYPE = 'dhsn:cafeteria_cook'
 
@@ -73,10 +73,16 @@ async function talkToCook(conversation) {
             if (!recipe) return
             showInstructions = true
         }
+        const soup = introduction.attempt.soup
         form = createCookingDialog(player, {
             recipe,
             showInstructions,
+            completed: soup?.tasted === true && soup.mistakes.length === 0,
+            canTaste: Boolean(soup && !soup.tasted && findCookedSoup(player, soup.id)),
             onStart: () => assignRecipe(conversation, recipe),
+            onTaste: () => {
+                if (soup && hasStudentId(player)) return tasteSoup(player, soup.id)
+            },
             canContinue: () => canTalk(conversation),
             onError: (error) => reportDialogueError(conversation, error),
         })
@@ -117,17 +123,56 @@ world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     })
 })
 
+world.afterEvents.playerInteractWithBlock.subscribe((event) => {
+    const { block, player, isFirstEvent, beforeItemStack } = event
+    if (!isFirstEvent || block.typeId !== 'minecraft:barrel' || isSetupCompass(beforeItemStack)) return
+
+    const location = { position: block.location, dimensionId: block.dimension.id }
+    const { stations } = readLayout()
+    if (
+        !sameLocation(location, stations.ingredientBarrel) &&
+        !sameLocation(location, stations.fuelBarrel)
+    ) return
+
+    const { recipe, attempt } = readIntroduction()
+    if (!recipe || attempt.soup || attempt.washedHands || attempt.openedBeforeWashing) return
+    if (!hasStudentId(player)) return
+    writeAttempt(recipe, { ...attempt, openedBeforeWashing: true })
+})
+
 world.afterEvents.buttonPush.subscribe(({ block, source }) => {
     if (source?.typeId !== 'minecraft:player') return
     const location = { position: block.location, dimensionId: block.dimension.id }
     const { stations } = readLayout()
-    if (!sameLocation(location, stations.cookButton)) return
+    const washing = sameLocation(location, stations.washButton)
+    if (!washing && !sameLocation(location, stations.cookButton)) return
 
     const player = /** @type {import('@minecraft/server').Player} */ (source)
-    if (!readIntroduction().recipe || !hasStudentId(player)) return
+    const { recipe, attempt } = readIntroduction()
+    if (!recipe || !hasStudentId(player)) return
     try {
-        const hints = getEmptyInputHints(stations)
-        for (const hint of hints) player.sendMessage(`§e${hint}`)
+        if (washing) {
+            if (!attempt.soup && !attempt.washedHands) {
+                writeAttempt(recipe, { ...attempt, washedHands: true })
+                player.sendMessage('§aDu hast dir die Hände gewaschen.')
+            }
+            return
+        }
+
+        if (attempt.soup) {
+            const hint = attempt.soup.tasted
+                ? 'Die Mensaköchin hat deine Suppe schon probiert.'
+                : 'Du hast schon eine Suppe gekocht. Bring sie der Mensaköchin zum Probieren.'
+            player.sendMessage(`§e${hint}`)
+            return
+        }
+
+        const hints = cookSoup(player, stations, recipe, attempt)
+        if (hints.length > 0) {
+            for (const hint of hints) player.sendMessage(`§e${hint}`)
+        } else {
+            player.sendMessage('§aDie Suppe ist fertig! Bring sie der Mensaköchin zum Probieren.')
+        }
     } catch (error) {
         console.warn(`[Mensa Madness kitchen]: ${String(error)}`)
         if (player.isValid) {

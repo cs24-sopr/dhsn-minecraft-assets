@@ -1,8 +1,12 @@
-import { world } from '@minecraft/server'
+import { ItemStack, world } from '@minecraft/server'
 import { isSameBlock } from '../../events/area.js'
-import { acceptIntroduction, RECIPE_INGREDIENT_COUNT } from './persist.js'
+import { readIntroduction, RECIPE_INGREDIENT_COUNT, writeAttempt } from './persist.js'
 
+const FURNACE_INPUT_SLOT = 0
 const FURNACE_FUEL_SLOT = 1
+const FURNACE_OUTPUT_SLOT = 2
+const SOUP_TYPE = 'minecraft:beetroot_soup'
+const SOUP_ID_PROPERTY = 'dhsn:mensa_madness_soup_id'
 const isButton = (typeId) =>
     typeId.startsWith('minecraft:') && typeId.endsWith('_button')
 const isBarrel = (typeId) => typeId === 'minecraft:barrel'
@@ -163,46 +167,146 @@ export function startAttempt(stations, previousRecipe) {
         getInputInventory('hopper', stations.hopper),
         getInputInventory('furnace', stations.furnace),
     ]
-    const occupiedSlots = []
-    for (const inventory of inputs) {
-        for (let slot = 0; slot < inventory.size; slot++) {
-            const item = inventory.getItem(slot)
-            if (item) occupiedSlots.push({ inventory, slot, item })
-        }
-    }
+    updateKitchenItems(inputs.flatMap(occupiedSlots), () => writeAttempt(recipe))
+    return recipe
+}
 
-    let cleared = 0
+/** @param {import('@minecraft/server').Container} inventory */
+function occupiedSlots(inventory) {
+    const items = []
+    for (let slot = 0; slot < inventory.size; slot++) {
+        const item = inventory.getItem(slot)
+        if (item) items.push({ inventory, slot, item })
+    }
+    return items
+}
+
+/**
+ * @typedef {object} SlotChange
+ * @property {import('@minecraft/server').Container} inventory
+ * @property {number} slot
+ * @property {ItemStack} [item] Original contents to restore if saving fails.
+ * @property {ItemStack} [replacement] New contents. Omit to empty the slot.
+ */
+
+/**
+ * @param {SlotChange[]} changes
+ * @param {() => void} save
+ */
+function updateKitchenItems(changes, save) {
+    let applied = 0
     try {
-        for (const { inventory, slot } of occupiedSlots) {
-            inventory.setItem(slot)
-            cleared++
+        for (const { inventory, slot, replacement } of changes) {
+            inventory.setItem(slot, replacement)
+            applied++
         }
-        acceptIntroduction(recipe)
+        save()
     } catch (error) {
-        for (const { inventory, slot, item } of occupiedSlots.slice(0, cleared)) {
+        for (const { inventory, slot, item } of changes.slice(0, applied).reverse()) {
             try {
                 inventory.setItem(slot, item)
             } catch (restoreError) {
-                console.error(`[Mensa Madness kitchen reset]: ${String(restoreError)}`)
+                console.error(`[Mensa Madness inventory restore]: ${String(restoreError)}`)
             }
         }
         throw error
     }
-    return recipe
 }
 
-/** @param {import('./persist.js').Layout['stations']} stations */
-export function getEmptyInputHints(stations) {
+/**
+ * @param {import('@minecraft/server').Player} player
+ * @param {import('./persist.js').Layout['stations']} stations
+ * @param {import('./persist.js').Recipe} recipe
+ * @param {import('./persist.js').Attempt} attempt
+ */
+export function cookSoup(player, stations, recipe, attempt) {
+    const ingredients = occupiedSlots(getInputInventory('hopper', stations.hopper))
+    const furnace = getInputInventory('furnace', stations.furnace)
+    const fuel = furnace.getItem(FURNACE_FUEL_SLOT)
+
     const hints = []
-    const ingredients = getInputInventory('hopper', stations.hopper)
-    if (ingredients.emptySlotsCount === ingredients.size) {
+    if (ingredients.length === 0) {
         hints.push('Im Suppentopf ist noch nichts drin. Gib erst die Zutaten hinein.')
     }
-
-    const inventory = getInputInventory('furnace', stations.furnace)
-    const fuel = inventory.getItem(FURNACE_FUEL_SLOT)
     if (!fuel || fuel.typeId === 'minecraft:bucket') {
         hints.push('Im Ofen fehlt noch der Brennstoff. Leg unten etwas hinein.')
     }
-    return hints
+    if (!fuel || hints.length > 0) return hints
+
+    const inventory = player.getComponent('minecraft:inventory')?.container
+    if (!inventory) throw new Error('Das Inventar des Spielers ist nicht verfügbar.')
+    const slot = inventory.firstEmptySlot()
+    if (slot === undefined) {
+        return ['Mach erst etwas Platz für die Suppe und versuch es noch mal.']
+    }
+
+    /** @type {import('./persist.js').CookingMistake[]} */
+    const mistakes = []
+    if (!attempt.washedHands) mistakes.push('hands')
+    else if (attempt.openedBeforeWashing) mistakes.push('lateWashing')
+
+    const ingredientTypes = new Set(ingredients.map(({ item }) => item.typeId))
+    if (
+        ingredientTypes.size !== recipe.ingredients.length ||
+        !recipe.ingredients.every((typeId) => ingredientTypes.has(typeId))
+    ) {
+        mistakes.push('ingredients')
+    } else if (
+        ingredients.length !== recipe.ingredients.length ||
+        ingredients.some(({ item }) => item.amount !== 1)
+    ) {
+        mistakes.push('ingredientAmount')
+    }
+    if (fuel.typeId !== recipe.fuel) mistakes.push('fuel')
+    else if (fuel.amount !== 1) mistakes.push('fuelAmount')
+    if (furnace.getItem(FURNACE_INPUT_SLOT) || furnace.getItem(FURNACE_OUTPUT_SLOT)) {
+        mistakes.push('oven')
+    }
+
+    const soup = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, mistakes }
+    const bowl = new ItemStack(SOUP_TYPE)
+    bowl.nameTag = 'Gekochte Suppe'
+    bowl.setDynamicProperty(SOUP_ID_PROPERTY, soup.id)
+    updateKitchenItems(
+        [
+            ...ingredients,
+            { inventory: furnace, slot: FURNACE_FUEL_SLOT, item: fuel },
+            { inventory, slot, replacement: bowl },
+        ],
+        () => writeAttempt(recipe, { ...attempt, soup })
+    )
+    return []
+}
+
+/**
+ * @param {import('@minecraft/server').Player} player
+ * @param {string} soupId
+ */
+export function findCookedSoup(player, soupId) {
+    const inventory = player.getComponent('minecraft:inventory')?.container
+    if (!inventory) return
+    for (let slot = 0; slot < inventory.size; slot++) {
+        const item = inventory.getItem(slot)
+        if (item?.typeId === SOUP_TYPE && item.getDynamicProperty(SOUP_ID_PROPERTY) === soupId) {
+            return { inventory, slot, item }
+        }
+    }
+}
+
+/**
+ * @param {import('@minecraft/server').Player} player
+ * @param {string} soupId
+ */
+export function tasteSoup(player, soupId) {
+    const { recipe, attempt } = readIntroduction()
+    const soup = attempt.soup
+    if (!recipe || !soup || soup.id !== soupId || soup.tasted) return
+
+    const bowl = findCookedSoup(player, soupId)
+    if (!bowl) return
+
+    updateKitchenItems([bowl], () => {
+        writeAttempt(recipe, { ...attempt, soup: { ...soup, tasted: true } })
+    })
+    return soup.mistakes
 }
