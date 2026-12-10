@@ -43,6 +43,8 @@ The ride is described by a list of shots (see [`cameraPath`](#camera-path)). A p
 
 Before the `portal` step (that is, until the ride **and** the chest are done), leaving the building area puts the player back at `buildingReturn` with a short hint. This is only a safety net; in the real map the builders should also keep the door closed in a way that fits the story (the ticket only asks that the building cannot be left before the ride).
 
+In `/scriptevent dhsn:awakening_setup`, use **Frühes Verlassen** to allow or block early exits. The change takes effect immediately and is saved per world as `dhsn:awakening_keep_player_in_building`. Early exits are blocked by default. **Alles löschen** restores that default.
+
 ### Questlog
 
 The entry "Das Erwachen" shows the current objectives; finished ones turn green:
@@ -125,7 +127,6 @@ At the top of `awakening-quest.js`:
 | --- | --- |
 | `LAYOUT` | The places of the quest, see above. |
 | `AUTO_START` | `true`: a player without progress who joins the world starts the quest automatically (needs a layout). |
-| `KEEP_PLAYER_IN_BUILDING` | Set to `false` and reload the scripts to allow leaving the start area early while building. Set it back to `true` and reload to restore the boundary. |
 | `ALARM_SOUND` | Sound of the alarm clock. `note.pling` is one of the note block sounds. |
 | `INTRO_MUSIC`, `INTRO_MUSIC_VOLUME` | Music of the camera ride. `dhsn.intro_music`, defined in `resource_pack/sounds/sound_definitions.json` (file `resource_pack/sounds/intro_music.ogg`). Empty string for no music. |
 | `BACKPACK_ITEM`, `CHEST_LOOT` | What the chest hands out. **Placeholder:** `minecraft:bundle` as the backpack, 3 bread, 2 apples. If the inventory is full, the rest drops at the player's feet. |

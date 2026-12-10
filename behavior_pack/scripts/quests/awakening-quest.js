@@ -86,9 +86,6 @@ const LAYOUT = undefined
 // progress). Needs a layout. The player is not moved; the world spawn point has to be at the bed.
 const AUTO_START = true
 
-// Set to false while editing the start area to allow leaving it before the portal step.
-const KEEP_PLAYER_IN_BUILDING = false
-
 // Sound of the alarm clock: two beeps per second until the player switches it off or looks out of the window.
 const ALARM_SOUND = 'note.pling'
 
@@ -151,6 +148,9 @@ const SETUP_LAYOUT_PROPERTY = 'dhsn:awakening_setup_layout'
 const SETUP_RAW_PROPERTY = 'dhsn:awakening_setup'
 keepOnCleanup(SETUP_LAYOUT_PROPERTY)
 keepOnCleanup(SETUP_RAW_PROPERTY)
+
+const KEEP_PLAYER_IN_BUILDING_PROPERTY = 'dhsn:awakening_keep_player_in_building'
+keepOnCleanup(KEEP_PLAYER_IN_BUILDING_PROPERTY)
 
 const RESET_COMMAND = 'dhsn:quest_reset_awakening'
 const STATE_COMMAND = 'dhsn:quest_awakening_state'
@@ -606,9 +606,19 @@ function useTeleporter(player, layout) {
     }, 10)
 }
 
+/** @returns {boolean} Whether the starting building boundary is enabled. Defaults to enabled. */
+export function isAwakeningBuildingBoundaryEnabled() {
+    return world.getDynamicProperty(KEEP_PLAYER_IN_BUILDING_PROPERTY) !== false
+}
+
+/** @param {boolean | undefined} enabled Whether to enforce the boundary, or undefined to restore the default. */
+export function setAwakeningBuildingBoundaryEnabled(enabled) {
+    world.setDynamicProperty(KEEP_PLAYER_IN_BUILDING_PROPERTY, enabled)
+}
+
 /** A player walked out of the building: before the portal step, they are put back. */
 function keepInBuilding(player, layout) {
-    if (!KEEP_PLAYER_IN_BUILDING) return
+    if (!isAwakeningBuildingBoundaryEnabled()) return
 
     const state = readState(player.id)
     if (!state || rides.has(player.id) || teleporting.has(player.id)) return

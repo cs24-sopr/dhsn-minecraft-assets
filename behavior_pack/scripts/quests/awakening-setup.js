@@ -1,7 +1,15 @@
 import { system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { boxOf, confirm, feetBlock, format, giveSetupCompass, lookPoint, lookedBlock, mark, registerSetupMenu, runMenu, showForm, vec } from "../util/setup-menu.js";
-import { getAwakeningLayoutSource, previewAwakeningRide, resetAwakening, setAwakeningSetupLayout, startAwakening } from "./awakening-quest.js";
+import {
+    getAwakeningLayoutSource,
+    isAwakeningBuildingBoundaryEnabled,
+    previewAwakeningRide,
+    resetAwakening,
+    setAwakeningBuildingBoundaryEnabled,
+    setAwakeningSetupLayout,
+    startAwakening,
+} from "./awakening-quest.js";
 
 // Setup menu for the quest "Das Erwachen": the places of the real map are entered in the game instead of in the code.
 // The builder stands at a place, opens the menu and clicks the matching button; the menu takes the position of the
@@ -141,6 +149,7 @@ function openMenu(player, note) {
                 { text: `${mark(raw.building?.a)}Gebäude: Ecke 1 (am Boden)`, run: () => setCorner(player, "building", "a") },
                 { text: `${mark(raw.building?.b)}Gebäude: Ecke 2 (gegenüber, auf dem Dach)`, run: () => setCorner(player, "building", "b") },
                 { text: `${mark(raw.buildingReturn)}Rückkehrpunkt im Gebäude`, run: () => setPoint(player, "buildingReturn", undefined, "Rückkehrpunkt") },
+                { text: `Frühes Verlassen: ${isAwakeningBuildingBoundaryEnabled() ? "gesperrt" : "erlaubt"} (umschalten)`, run: toggleBuildingBoundary },
                 { text: `${mark(raw.portal?.a)}Teleporter: Ecke 1`, run: () => setCorner(player, "portal", "a") },
                 { text: `${mark(raw.portal?.b)}Teleporter: Ecke 2`, run: () => setCorner(player, "portal", "b") },
                 { text: `${mark(raw.islandGate)}Insel-Tor (Position + Blick)`, run: () => setPoint(player, "islandGate", "islandFacing", "Insel-Tor") },
@@ -184,6 +193,12 @@ function setCorner(player, key, corner) {
     return `${spec.label}: Ecke ${corner === "a" ? 1 : 2} gesetzt: ${format(raw[key][corner])}`;
 }
 
+function toggleBuildingBoundary() {
+    const enabled = !isAwakeningBuildingBoundaryEnabled();
+    setAwakeningBuildingBoundaryEnabled(enabled);
+    return enabled ? "Frühes Verlassen des Startgebäudes gesperrt." : "Frühes Verlassen des Startgebäudes erlaubt.";
+}
+
 function restartQuest(player) {
     if (missing(readRaw()).length > 0) return "Es fehlt noch etwas, die Quest ist noch nicht aktiv.";
     resetAwakening(player);
@@ -192,8 +207,9 @@ function restartQuest(player) {
 }
 
 async function clearAll(player) {
-    if (!(await confirm(player, "Alles löschen?", "Alle gesetzten Orte und die Kamerafahrt werden gelöscht.", "Ja, löschen"))) return "Nichts gelöscht.";
+    if (!(await confirm(player, "Alles löschen?", "Alle gesetzten Orte und die Kamerafahrt werden gelöscht. Frühes Verlassen wird wieder gesperrt.", "Ja, löschen"))) return "Nichts gelöscht.";
     world.setDynamicProperty(RAW_PROPERTY, undefined);
+    setAwakeningBuildingBoundaryEnabled(undefined);
     setAwakeningSetupLayout(undefined);
     return "Alles gelöscht.";
 }
