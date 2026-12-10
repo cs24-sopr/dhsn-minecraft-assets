@@ -36,6 +36,9 @@ const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird 
 | Frau Humboldt in Raum 113 | `dhsn:operation_freshman_mrs_humboldt_113_map_layout` | **bleibt** |
 | Frau Humboldt in Raum 114 | `dhsn:operation_freshman_mrs_humboldt_114_map_layout` | **bleibt** |
 | Eingänge von „Operation Erstsemester“, auch mit noch fehlenden Ecken | `dhsn:operation_freshman_zones_map_layout` | **bleibt** |
+| Lucas-Platzierungen von „Operation Erstsemester“ | `dhsn:operation_freshman_lucas_map_layout` | **bleibt** |
+| Generationszähler der Erstsemester-Lucas-NPCs | `dhsn:operation_freshman_lucas_generation` | **bleibt** (per `keepOnCleanup`, verhindert Wiederverwendung alter Generationen) |
+| Ausstehender Erstsemester-Reset und noch nicht erzeugte Lucas-Platzierungen | `dhsn:operation_freshman_lucas_pending_spawns` | durch Spawnplan aus den gespeicherten Platzierungen ersetzt |
 | Fortschritt „Operation Erstsemester“: Name, Studiengang, Dialoge, Lucas-Auswahl und Ausweisübergabe | `dhsn:operation_freshman_name`, `dhsn:operation_freshman_course`, `dhsn:operation_freshman_lucas_dialog`, `dhsn:operation_freshman_mrs_humboldt_dialog`, `dhsn:operation_freshman_selected_lucas`, `dhsn:operation_freshman_student_id_delivered` | gelöscht |
 | Phase 1 „Zahlenchaos im Hörsaal“: Dialogseite und Zusage | `dhsn:number_chaos_intro_dialog` | gelöscht |
 | Phase 2 „Zahlenchaos im Hörsaal“: Aufgabenseite, Lucas-Hinweis und richtige Lösung | `dhsn:number_chaos_task_dialog` | gelöscht |
@@ -56,7 +59,13 @@ const raw = takeOverPerPlayerValue('dhsn:quest_meine_quest') // alter Wert wird 
 
 Weitere Quests ergänzen hier ihre Schlüssel (ECTS, Schaltalgebra, …). Orte der fertigen Map setzt man am einfachsten mit einem Setup-Menü (Kompass „Quest-Setup“, siehe [setup-menu.md](setup-menu.md)).
 
-„Operation Erstsemester“ liest seine drei Konfigurationswerte bei jedem Weltbeitritt und setzt gespeicherten Fortschritt automatisch fort. Der Menüknopf „Quest starten / zurücksetzen“ behält die Konfiguration und löscht den Quest-Fortschritt. „Konfiguration löschen“ entfernt dagegen die drei Konfigurationswerte und behält den Fortschritt. Bereits laufende Durchläufe verwenden weiterhin ihr beim Start eingelesenes Konfigurationsobjekt. Siehe [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
+„Operation Erstsemester“ liest die Humboldt-Platzierungen und Eingänge nach dem Portal von „Das Erwachen“. Dessen gespeicherter Schritt `done` erlaubt die Wiederaufnahme bei einem Weltbeitritt oder Skriptneustart. `dhsn:operation_freshman_lucas_map_layout` speichert die Lucas-Platzierungen als JSON mit `id`, `position`, `rotation` und `dimensionId`. Die ID gehört zur Platzierung. Fehlerhafte Einträge oder wiederholte IDs erscheinen im Menü als nicht gesetzt, der Weltwert bleibt beim Lesen erhalten.
+
+Der manuelle Start/Reset speichert nach der Validierung und dem Stoppen des bisherigen Durchlaufs zuerst `{ generation, pending, resetPending: true }` in `dhsn:operation_freshman_lucas_pending_spawns`. Dann erhöht er den Generationszähler, entfernt alte Quest-Lucas und löscht den Fortschritt. `resetPending: false` gibt anschließend das Spawning frei. Ein unterbrochener Reset kann beim nächsten Start fortgesetzt werden.
+
+Lucas trägt das Eigentums-Tag `dhsn:operation_freshman_lucas`, das Generations-Tag `dhsn:operation_freshman_lucas_generation_N` und das Platzierungs-Tag `dhsn:operation_freshman_lucas_placement_<id>`. Nach erfolgreichem Spawn wird die Position aus `pending` entfernt. Nur der ausgewählte Dialogpartner wird per Entity-ID gespeichert. Ungültige Spawnpläne werden gemeldet und können durch einen expliziten Reset ersetzt werden.
+
+Die allgemeine Map-Bereinigung behält die vier Layout-Werte und erhöht den Generationszähler, wenn sie die Erstsemester-Coaches zurücksetzt. Sie ersetzt die alte Gruppe durch Coaches an den gespeicherten Positionen mit der gespeicherten Blickrichtung. In ungeladenen Chunks bleiben Spawns ausstehend und werden auch nach einem erneuten Beitritt ausgeführt. „Konfiguration löschen“ entfernt die vier Layout-Werte. Der Fortschritt, vorhandene NPCs, der Zähler und der Spawnplan bleiben dabei erhalten. Siehe [Einrichtungsanleitung](quests/operation-freshman-map-guide.md).
 
 „Zahlenchaos im Hörsaal“ speichert `{ page, accepted }` als JSON in `dhsn:number_chaos_intro_dialog`, einmal pro Welt. Schließen bewahrt die Dialogseite, Ablehnen löscht den Einleitungsstand und Zusagen setzt `accepted: true` als Übergang zu Phase 2. Deren Weltwert `dhsn:number_chaos_task_dialog` enthält `{ page, hintUsed, solved, mistakes }`; `mistakes` zählt abgeschickte falsche Zahlen (fehlt in älteren Ständen und gilt dann als 0). Ein vorhandener Ausweis im Inventar ist die einzige Voraussetzung; Erstsemester-Checkpoints werden nicht geprüft. Nur die ausdrücklich angeforderte Lucas-Hilfe setzt `hintUsed: true`; dieser Wert bleibt bei erneuten Versuchen und Reloads erhalten. Nur eine korrekt eingereichte Antwort setzt `solved: true` und öffnet Phase 3.
 
@@ -71,7 +80,7 @@ Phase 3 speichert `{ page, confirmed, completed }` in `dhsn:number_chaos_final_d
 | Befehl                                  | Wirkung                                                                                                                                                                                                                 |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/scriptevent dhsn:progress`            | Listet alles, was in dieser Welt gespeichert ist. Regal-Zähler werden nur gezählt.                                                                                                                                      |
-| `/scriptevent dhsn:map_cleanup confirm` | Löscht **allen Fortschritt und alle Testdaten** dieser Welt. Nur die Map-Einstellungen (`…_map_layout` und per `keepOnCleanup` angemeldete Werte) bleiben. Ohne `confirm` passiert nichts, es kommt nur eine Erklärung. |
+| `/scriptevent dhsn:map_cleanup confirm` | Löscht Quest-Fortschritt und Testdaten, behält die Map-Einstellungen und setzt die Erstsemester-Coaches auf ihre gespeicherten Plätze zurück. |
 
 ### Vor dem Ausliefern der Map
 
@@ -80,7 +89,7 @@ Wer in der Map-Welt testet, hinterlässt dort Fortschritt, Bestzeiten, Regal-Zä
 1. `/scriptevent dhsn:progress`: prüfen, was gespeichert ist.
 2. `/scriptevent dhsn:map_cleanup confirm`
 3. Welt verlassen und neu betreten, damit Questlog und Anzeigen frisch starten.
-4. `/scriptevent dhsn:progress`: Es sollten nur noch die Map-Einstellungen übrig sein (`…_map_layout` und per `keepOnCleanup` angemeldete Werte).
+4. `/scriptevent dhsn:progress`: Die Map-Einstellungen (`…_map_layout` und per `keepOnCleanup` angemeldete Werte) und gegebenenfalls der neu angelegte Lucas-Spawnplan sollten übrig sein.
 
 Gebaute Blöcke (z. B. Testaufbauten in der Welt) entfernt der Befehl nicht.
 

@@ -1,5 +1,5 @@
 import { BlockPermutation, BlockVolume, system } from "@minecraft/server";
-import { PROFESSOR_TAG, resetAwakening, setAwakeningTestLayout, startAwakening } from "../quests/awakening-quest.js";
+import { resetAwakening, setAwakeningTestLayout, startAwakening } from "../quests/awakening-quest.js";
 
 // Test setup for the quest "Das Erwachen" (see quests/awakening-quest.js). It stands in for the real map,
 // which does not exist yet. Stand on flat ground (best: flat world, adventure mode, cheats on) and run
@@ -8,7 +8,7 @@ import { PROFESSOR_TAG, resetAwakening, setAwakeningTestLayout, startAwakening }
 // - a small start building: one room with a bed, the alarm clock (note block), a window in the north wall,
 //   a chest and an exit in the east wall,
 // - the portal (enchanting table on a purple pad) on a plaza in front of the exit,
-// - the campus island, a second plaza some blocks further east, with the gate and the Ersti-Coach in front of it,
+// - the campus island, a second plaza some blocks further east, with the gate,
 // - the camera path around the building, through the window and out of the door.
 // The layout (all places) is saved in the world (see setAwakeningTestLayout), so it survives /reload and
 // restarting the world and takes precedence over LAYOUT in the quest. /scriptevent dhsn:quest_test_awakening_clear
@@ -19,10 +19,6 @@ import { PROFESSOR_TAG, resetAwakening, setAwakeningTestLayout, startAwakening }
 // import in main.js and fill in LAYOUT in the quest instead (see docs/quests/awakening-quest.md).
 
 const TEST_COMMAND = "dhsn:quest_test_awakening";
-
-// The Ersti-Coach of the test: any NPC entity works, it only needs the tag of the quest.
-const PROFESSOR_ENTITY = "dhsn:ersti_coach";
-const PROFESSOR_NAME = "Ersti-Coach Lucas";
 
 const WALL = "minecraft:stone_bricks";
 const FLOOR = "minecraft:oak_planks";
@@ -77,11 +73,6 @@ function buildScene(player) {
     fill(at(33, 0, 3), at(33, 2, 5), "minecraft:air");
     fill(at(33, 0, 2), at(33, 3, 2), WALL);
     fill(at(33, 0, 6), at(33, 3, 6), WALL);
-
-    for (const professor of dimension.getEntities({ tags: [PROFESSOR_TAG] })) professor.remove();
-    const professor = dimension.spawnEntity(PROFESSOR_ENTITY, at(31.5, 0, 4.5));
-    professor.addTag(PROFESSOR_TAG);
-    professor.nameTag = PROFESSOR_NAME;
 
     // --- The camera ride: around the building, through the window, out of the door, a last look back. ---
     const lookAtBuilding = at(4.5, 2.5, 4.5);

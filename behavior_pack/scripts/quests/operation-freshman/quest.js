@@ -137,7 +137,6 @@ async function stepInitialLucasDialog(config, run) {
                         return
                     }
                     stopListening()
-                    Utils.removeOtherLucases()
                     resolve({ player: event.player, lucas })
                 } catch (error) {
                     reject(error)
@@ -249,6 +248,7 @@ async function stepCompletedSummerDialog(run) {
     const remainder = inventory.addItem(studentId)
     if (remainder) player.dimension.spawnItem(remainder, player.location)
     Persist.writeStudentIdDelivered(true)
+    Utils.refreshQuestLucases()
 }
 
 /**
@@ -264,12 +264,7 @@ async function stepCompletedSummerDialog(run) {
  */
 export function initializeQuest(config) {
     if (activeQuest) return activeQuest.task
-    if (
-        Persist.readMrsHumboldtDialogResult()?.confirmed &&
-        Persist.readStudentIdDelivered() !== false
-    ) {
-        return Promise.resolve()
-    }
+    if (Persist.isQuestCompleted()) return Promise.resolve()
     const run = new QuestRun()
     const task = runQuest(config, run).finally(() => {
         if (activeQuest?.run === run) activeQuest = undefined
@@ -319,10 +314,7 @@ async function runQuest(config, run) {
             await stepSpawnMrsHumboldt(config.mrsHumboldt[mrsHumboldtRoom], run)
         }
         run.check()
-        if (
-            !Persist.readMrsHumboldtDialogResult()?.confirmed ||
-            Persist.readStudentIdDelivered() === false
-        ) {
+        if (!Persist.isQuestCompleted()) {
             await stepCompletedSummerDialog(run)
         }
     } catch (error) {

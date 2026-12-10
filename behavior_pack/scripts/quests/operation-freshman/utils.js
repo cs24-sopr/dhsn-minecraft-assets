@@ -1,6 +1,7 @@
 import {
     EasingType,
     InputPermissionCategory,
+    LocationInUnloadedChunkError,
     system,
     world,
 } from '@minecraft/server'
@@ -732,31 +733,160 @@ export function getMrsHumboldtRoom(playerCourse) {
     return '114'
 }
 
-/** @type {string} Existing coach entity type; every instance participates in this quest. */
+/** @type {string} Coach type shared with other quests. */
 const LUCAS_TYPE = 'dhsn:ersti_coach'
 
-/**
- * Removes other loaded coaches after an entrance has been claimed.
- * The selected ID remains authoritative even if its entity is currently unloaded.
- * Removal is currently disabled so coaches remain available to other quests.
- * @returns {void}
- * @throws {Error} If storage, entity queries, or removal fails.
- */
-export function removeOtherLucases() {
-    const selectedId = Persist.readSelectedLucasId()
-    if (!selectedId) return
+/** @type {string} Ownership marker applied only to coaches spawned by this quest. */
+const LUCAS_TAG = 'dhsn:operation_freshman_lucas'
 
+/** @type {string} Entity tag prefix followed by the world's generation counter. */
+const LUCAS_GENERATION_TAG_PREFIX = 'dhsn:operation_freshman_lucas_generation_'
+
+/** @type {string} Entity tag prefix followed by the stable setup placement ID. */
+const LUCAS_PLACEMENT_TAG_PREFIX = 'dhsn:operation_freshman_lucas_placement_'
+
+/**
+ * Removes loaded quest-owned coaches, optionally retaining the current generation.
+ * Unloaded coaches are removed by the entity-load listener after reset or completion.
+ * @param {number} [keepGeneration] Generation to preserve, or omit to remove every owned coach.
+ * @returns {void}
+ * @throws {Error} If querying or removal fails; earlier removals may have succeeded.
+ */
+export function removeQuestLucases(keepGeneration) {
     for (const dimensionId of ['overworld', 'nether', 'the_end']) {
-        for (const lucas of world
-            .getDimension(dimensionId)
-            .getEntities({ type: LUCAS_TYPE })) {
-            // if (lucas.id !== selectedId) lucas.remove()
+        const coaches = world.getDimension(dimensionId).getEntities({
+            type: LUCAS_TYPE,
+            tags: [LUCAS_TAG],
+        })
+        for (const coach of coaches) {
+            if (
+                keepGeneration === undefined ||
+                !coach.hasTag(`${LUCAS_GENERATION_TAG_PREFIX}${keepGeneration}`)
+            ) coach.remove()
         }
     }
 }
 
 /**
+ * Creates and tags a pending Lucas, or reuses one with matching generation and placement tags.
+ * Reuse makes retries idempotent without an entity-ID roster. A partially configured
+ * new coach is removed on failure; coaches from other quests are never reused.
+ * @param {Persist.LucasPlacement} placement Snapshot captured for the spawn plan.
+ * @param {number} generation Current world generation.
+ * @returns {{ entity: import('@minecraft/server').Entity, created: boolean } | undefined} Coach and ownership of its creation, or undefined while unloaded.
+ * @throws {Error} If spawning, tagging, or positioning fails outside an unloaded chunk.
+ */
+function spawnLucas(placement, generation) {
+    const dimension = world.getDimension(placement.dimensionId)
+    const { position, rotation } = placement
+    const tags = [
+        LUCAS_TAG,
+        `${LUCAS_GENERATION_TAG_PREFIX}${generation}`,
+        `${LUCAS_PLACEMENT_TAG_PREFIX}${placement.id}`,
+    ]
+    const existing = dimension.getEntities({ type: LUCAS_TYPE, tags })[0]
+    if (existing) return { entity: existing, created: false }
+    try {
+        if (
+            !dimension.getBlock({
+                x: Math.floor(position.x),
+                y: Math.floor(position.y),
+                z: Math.floor(position.z),
+            })
+        ) return undefined
+    } catch (error) {
+        if (error instanceof LocationInUnloadedChunkError) return undefined
+        throw error
+    }
+
+    const lucas = dimension.spawnEntity(LUCAS_TYPE, position)
+    try {
+        for (const tag of tags) {
+            if (!lucas.addTag(tag)) {
+                throw new Error(
+                    'Lucas konnte nicht für Operation Erstsemester markiert werden.'
+                )
+            }
+        }
+        lucas.nameTag = 'Lucas (mit c)'
+        lucas.teleport(position, { dimension, rotation })
+        return { entity: lucas, created: true }
+    } catch (error) {
+        if (lucas.isValid) lucas.remove()
+        throw error
+    }
+}
+
+/**
+ * Removes all quest coaches on completion, or replaces old generations during setup.
+ * Successfully spawned positions leave the queue, preventing duplicates on reload
+ * even if their coach is unloaded. All writes are synchronous with the spawn.
+ * @returns {void} Empty or absent plans have no pending spawns.
+ * @throws {Error} If storage, generation validation, cleanup, or spawning fails.
+ */
+function synchronizeQuestLucases() {
+    const plan = Persist.readLucasSpawnPlan()
+    // Reset recovery belongs to control.js and must precede new quest listeners.
+    if (plan?.resetPending) return
+    if (Persist.isQuestCompleted()) {
+        removeQuestLucases()
+        if (plan?.pending.length) {
+            Persist.writeLucasSpawnPlan({ ...plan, pending: [] })
+        }
+        return
+    }
+    const generation = Persist.readLucasGeneration()
+    if (plan && plan.generation !== generation) {
+        throw new Error('Lucas-Generation und Spawnplan passen nicht zusammen.')
+    }
+    if (generation === 0) return
+    removeQuestLucases(generation)
+    // The controller can rebuild a plan from saved placements at quest startup.
+    if (!plan) return
+    let spawnError
+    for (const placement of [...plan.pending]) {
+        const previousPending = plan.pending
+        let result
+        try {
+            result = spawnLucas(placement, generation)
+            if (!result) continue
+            plan.pending = previousPending.filter(
+                (pending) => pending.id !== placement.id
+            )
+            Persist.writeLucasSpawnPlan(plan)
+        } catch (error) {
+            plan.pending = previousPending
+            if (result?.created && result.entity.isValid) result.entity.remove()
+            spawnError ??= error
+        }
+    }
+    if (spawnError) throw spawnError
+}
+
+/** @type {string | undefined} Suppresses repeated warnings for the same pending spawn error. */
+let lastLucasSpawnError
+
+/**
+ * Retries coach removal and pending spawns without blocking quest dialogue.
+ * @returns {void}
+ */
+export function refreshQuestLucases() {
+    try {
+        synchronizeQuestLucases()
+        lastLucasSpawnError = undefined
+    } catch (error) {
+        const message = String(error)
+        if (message !== lastLucasSpawnError) {
+            console.warn(`[Operation Erstsemester Lucas]: ${message}`)
+        }
+        lastLucasSpawnError = message
+    }
+}
+
+/**
  * Selects the nearest loaded coach in the entering player's dimension.
+ * Only coaches tagged for this quest and the current generation are eligible.
+ * Selection requires an initialized generation and ignores unrelated coaches.
  * Equal distances are resolved by entity ID. A saved selection is never replaced.
  * @param {import('@minecraft/server').Player} player Player entering a quest zone.
  * @returns {import('@minecraft/server').Entity | undefined} Selected loaded coach.
@@ -764,7 +894,14 @@ export function removeOtherLucases() {
  */
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
-    const candidates = player.dimension.getEntities({ type: LUCAS_TYPE })
+    // Finish pending spawns in the newly loaded entrance chunk before selection.
+    if (!selectedId) refreshQuestLucases()
+    const generation = Persist.readLucasGeneration()
+    if (generation === 0) return undefined
+    const candidates = player.dimension.getEntities({
+        type: LUCAS_TYPE,
+        tags: [LUCAS_TAG, `${LUCAS_GENERATION_TAG_PREFIX}${generation}`],
+    })
     if (selectedId) {
         return candidates.find((lucas) => lucas.id === selectedId)
     }
@@ -804,8 +941,7 @@ export function selectLucas(player) {
 }
 
 /**
- * Removes a previously unloaded duplicate when its chunk becomes available.
- * Removal is currently disabled so coaches remain available to other quests.
+ * Removes previously unloaded coaches after quest completion or a generation reset.
  * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
  * @returns {void}
  */
@@ -814,26 +950,34 @@ function onEntityLoad(event) {
     if (entity.typeId !== LUCAS_TYPE) return
 
     try {
-        const selectedId = Persist.readSelectedLucasId()
-        // if (selectedId && entity.id !== selectedId) entity.remove()
+        if (!entity.hasTag(LUCAS_TAG)) return
+        const generation = Persist.readLucasGeneration()
+        if (
+            Persist.isQuestCompleted() ||
+            (generation > 0 &&
+                !entity.hasTag(`${LUCAS_GENERATION_TAG_PREFIX}${generation}`))
+        ) {
+            entity.remove()
+        }
     } catch (error) {
         console.error(`[Operation Erstsemester]: ${String(error)}`)
     }
 }
 
-/** @type {boolean} Whether quest setup has registered the Lucas load handler. */
+/** @type {boolean} Whether the load handler and synchronous spawn retry are registered. */
 let lucasCleanupRegistered = false
 
 /**
- * Activates Lucas cleanup when the quest resumes or the setup menu starts it.
- * Repeated calls keep a single entity-load subscription.
+ * Resumes generation cleanup and pending spawns without rereading builder settings.
+ * Repeated calls keep one load subscription and one retry interval per script load.
  * @returns {void}
- * @throws {Error} If registration, storage access, or entity cleanup fails.
+ * @throws {Error} If registering the listener or retry interval fails.
  */
 export function initializeLucasCleanup() {
     if (!lucasCleanupRegistered) {
         world.afterEvents.entityLoad.subscribe(onEntityLoad)
+        system.runInterval(refreshQuestLucases, 20)
         lucasCleanupRegistered = true
     }
-    removeOtherLucases()
+    refreshQuestLucases()
 }
