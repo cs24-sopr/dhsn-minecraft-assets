@@ -3,6 +3,8 @@ import {
     ObservableBoolean,
     ObservableString,
 } from '@minecraft/server-ui'
+import { readPlayerCourse } from '../operation-freshman/persist.js'
+import { getMrsHumboldtRoom } from '../operation-freshman/utils.js'
 import * as Persist from './persist.js'
 
 /**
@@ -25,10 +27,14 @@ function highlight(text) {
 export async function showMissingStudentIdDialog(player, run) {
     run.check()
     if (!player.isValid) throw new Error('Player is no longer available.')
+    const course = readPlayerCourse()
+    const directions = course
+        ? `Also auf zur Studienorganisation in ${highlight(`Raum ${getMrsHumboldtRoom(course)}`)}.`
+        : 'Frag am besten Lucas. Er zeigt dir, wo du deinen Ausweis bekommst.'
     const form = new CustomForm(player, 'Prof. Dr. Turing')
     form.divider()
         .label(
-            `Halt, halt! Diese Quest ist leider noch nichts für dich. Dafür brauchst du erst deinen Studentenausweis! Also auf zur Studienorganisation in ${highlight('Raum 113/114')}`
+            `Halt, halt! Diese Quest ist leider noch nichts für dich. Dafür brauchst du erst deinen Studentenausweis! ${directions}`
         )
         .divider()
 
