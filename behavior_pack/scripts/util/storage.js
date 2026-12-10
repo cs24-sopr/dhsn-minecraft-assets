@@ -8,9 +8,8 @@ import { system, world } from "@minecraft/server";
 //
 // Commands:
 //   /scriptevent dhsn:progress            lists everything the add-on saved in this world
-//   /scriptevent dhsn:map_cleanup confirm deletes all saved progress and test data before the map
-//                                         is handed out; only the map setup (*_map_layout and keys
-//                                         registered with keepOnCleanup) stays
+//   /scriptevent dhsn:map_cleanup confirm clears progress and test data, keeps the map setup
+//                                         and restores quest entities registered with afterMapCleanup
 
 const PREFIX = "dhsn:";
 const PROGRESS_COMMAND = "dhsn:progress";
@@ -21,6 +20,15 @@ const KEEP_ON_CLEANUP = /_map_layout$/;
 
 // Further keys that belong to the map and survive the cleanup; quests register them with keepOnCleanup.
 const keepKeys = new Set();
+
+/** @type {Array<() => void | Promise<void>>} */
+const cleanupHandlers = [];
+let cleanupRunning = false;
+
+/** @param {() => void | Promise<void>} handler Restores quest entities from the saved map setup. */
+export function afterMapCleanup(handler) {
+    cleanupHandlers.push(handler);
+}
 
 /**
  * Marks a saved value as part of the map, so /scriptevent dhsn:map_cleanup does not delete it.
@@ -76,7 +84,7 @@ function shorten(value) {
     return text.length > 120 ? `${text.slice(0, 117)}...` : text;
 }
 
-system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
+system.afterEvents.scriptEventReceive.subscribe(async ({ id, message }) => {
     if (id !== PROGRESS_COMMAND && id !== CLEANUP_COMMAND) return;
 
     const ids = world.getDynamicPropertyIds().filter((key) => key.startsWith(PREFIX)).sort();
@@ -93,10 +101,24 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => {
 
     // Cleanup needs "confirm", so a mistyped command does not delete anything.
     if (message.trim() !== "confirm") {
-        world.sendMessage(`§eLöscht allen Fortschritt und alle Testdaten dieser Welt, nur die Map-Einstellungen (*_map_layout) bleiben. Ausführen mit: /scriptevent ${CLEANUP_COMMAND} confirm`);
+        world.sendMessage(`§eLöscht Quest-Fortschritt und Testdaten, behält die Map-Einstellungen und setzt Erstsemester-Lucas auf seine gespeicherten Plätze zurück. Ausführen mit: /scriptevent ${CLEANUP_COMMAND} confirm`);
         return;
     }
-    const removed = ids.filter((key) => !KEEP_ON_CLEANUP.test(key) && !keepKeys.has(key));
-    for (const key of removed) world.setDynamicProperty(key, undefined);
-    world.sendMessage(`§e${removed.length} Werte gelöscht, ${ids.length - removed.length} Map-Einstellungen behalten. Welt neu betreten, damit Questlog und Anzeigen frisch starten.`);
+    if (cleanupRunning) {
+        world.sendMessage("§eDie Map-Bereinigung läuft bereits.");
+        return;
+    }
+
+    cleanupRunning = true;
+    try {
+        const removed = ids.filter((key) => !KEEP_ON_CLEANUP.test(key) && !keepKeys.has(key));
+        for (const key of removed) world.setDynamicProperty(key, undefined);
+        for (const handler of cleanupHandlers) await handler();
+        world.sendMessage(`§e${removed.length} Werte gelöscht, ${ids.length - removed.length} Map-Einstellungen behalten. Welt neu betreten, damit Questlog und Anzeigen frisch starten.`);
+    } catch (error) {
+        console.warn(`[map_cleanup] ${error}`);
+        world.sendMessage(`§cMap-Bereinigung unvollständig. ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+        cleanupRunning = false;
+    }
 });

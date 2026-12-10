@@ -117,14 +117,127 @@ async function removeEntries(player) {
 }
 
 /**
- * Clears both saved office placements and all entrance corner settings.
+ * Describes one saved Lucas placement, including an invalid or missing slot.
+ * @param {Persist.LucasPlacement | null} placement Saved placement, if valid.
+ * @param {number} index Zero-based index in the saved list.
+ * @returns {string} Human-readable placement details.
+ */
+function describeLucas(placement, index) {
+    if (!placement) return `Lucas ${index + 1}: nicht gesetzt`
+    return `Lucas ${index + 1}: ${format(placement.position)} (${placement.dimensionId}); Blickrichtung: ${placement.rotation.x}, ${placement.rotation.y}`
+}
+
+/**
+ * Captures a placement and retains its ID when an existing placement is updated.
+ * New IDs are independent of numbering so removing another slot does not change them.
+ * @param {import('@minecraft/server').Player} player Builder at the spawn position.
+ * @param {Array<Persist.LucasPlacement | null>} placements Current saved list.
+ * @param {string} [previousId] Identity of the placement being replaced.
+ * @returns {Persist.LucasPlacement} Exact position, rotation, dimension, and stable ID.
+ * @throws {Error} If the player's position, rotation, or dimension cannot be read.
+ */
+function captureLucasPlacement(player, placements, previousId) {
+    let id = previousId
+    if (!id) {
+        do {
+            id = `lucas-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+        } while (placements.some((placement) => placement?.id === id))
+    }
+    return {
+        id,
+        position: player.location,
+        rotation: player.getRotation(),
+        dimensionId: player.dimension.id,
+    }
+}
+
+/**
+ * Adds a Lucas placement at the builder's exact position and facing direction.
+ * This only saves configuration; it does not spawn or tag an entity.
+ * @param {import('@minecraft/server').Player} player Builder at the spawn position.
+ * @returns {string} Confirmation displayed above the refreshed setup form.
+ * @throws {Error} If capturing the placement or accessing world storage fails.
+ */
+function addLucas(player) {
+    const placements = Persist.readLucasPlacements()
+    placements.push(captureLucasPlacement(player, placements))
+    Persist.writeLucasPlacements(placements)
+    return `Lucas ${placements.length}: Position und Blickrichtung gespeichert.`
+}
+
+/**
+ * Replaces a placement from the current form while retaining its stable ID.
+ * A changed list requires refreshing instead of applying an outdated button.
+ * @param {import('@minecraft/server').Player} player Builder at the new spawn position.
+ * @param {Array<Persist.LucasPlacement | null>} snapshot List shown by the form.
+ * @param {number} index Placement index in that snapshot.
+ * @returns {string} Confirmation or a notice explaining why nothing changed.
+ * @throws {Error} If capturing the placement or accessing world storage fails.
+ */
+function setLucasPlacement(player, snapshot, index) {
+    const placements = Persist.readLucasPlacements()
+    if (JSON.stringify(placements) !== JSON.stringify(snapshot)) {
+        return 'Die Lucas-Platzierungen wurden geändert. Bitte erneut auswählen.'
+    }
+    placements[index] = captureLucasPlacement(
+        player,
+        placements,
+        placements[index]?.id
+    )
+    Persist.writeLucasPlacements(placements)
+    return `Lucas ${index + 1}: Position und Blickrichtung gespeichert.`
+}
+
+/**
+ * Removes selected Lucas placements without affecting entities or quest progress.
+ * Back or cancellation returns to setup. Changed lists invalidate old selections.
+ * @param {import('@minecraft/server').Player} player Builder removing placements.
+ * @returns {Promise<string | undefined>} Last removal notice, if any.
+ * @throws {Error} If reading or writing world storage fails.
+ */
+async function removeLucasPlacements(player) {
+    let note
+    for (;;) {
+        const snapshot = Persist.readLucasPlacements()
+        const body =
+            snapshot.length === 0
+                ? 'Keine Lucas-Platzierungen vorhanden.'
+                : 'Wähle eine Lucas-Platzierung, um sie zu löschen.'
+        const form = new ActionFormData()
+            .title('Lucas-Platzierungen entfernen')
+            .body(note ? `${note}\n\n${body}` : body)
+
+        for (const [index, placement] of snapshot.entries()) {
+            form.button(describeLucas(placement, index))
+        }
+        form.button('Zurück')
+
+        const response = await showForm(player, form)
+        const index = response?.selection
+        if (index === undefined || index >= snapshot.length) return note
+
+        if (
+            JSON.stringify(Persist.readLucasPlacements()) !==
+            JSON.stringify(snapshot)
+        ) {
+            note = 'Die Lucas-Platzierungen wurden geändert. Bitte erneut auswählen.'
+            continue
+        }
+        snapshot.splice(index, 1)
+        Persist.writeLucasPlacements(snapshot)
+        note = `Lucas-Platzierung ${index + 1} gelöscht.`
+    }
+}
+
+/**
+ * Clears saved office placements, Lucas placements, and all entrance corners.
  * Quest progress and the running quest's configuration are separate from these settings.
  * @returns {string} Confirmation displayed above the refreshed setup form.
  * @throws {Error} If clearing world storage fails.
  */
 function clearSetup() {
     Persist.clearSetupConfig()
-    return 'Alle Eingänge und Positionen für Frau Humboldt gelöscht.'
+    return 'Alle Eingänge sowie Positionen für Frau Humboldt und Lucas gelöscht.'
 }
 
 /**
@@ -159,8 +272,8 @@ async function startQuest(player) {
 /**
  * Opens the Operation Erstsemester setup interface and refreshes it after actions.
  * Closing or cancelling the form ends the menu without changing quest progress.
- * Partial entrance settings and office placements are read from world storage on each
- * refresh. Start/reset applies them and starts a fresh quest run.
+ * Entrance settings and NPC placements are read from world storage on each refresh.
+ * Start/reset replaces this quest's Lucas group using the saved placements.
  * @param {import('@minecraft/server').Player} player Builder opening the form.
  * @returns {Promise<void>} Resolves when the form closes or the player leaves.
  * Invalid saved configuration is displayed as unset and can be replaced or deleted.
@@ -174,11 +287,15 @@ export function openSetupMenu(player) {
             const entries = Persist.readEntryZones()
             const humboldt113 = Persist.readMrsHumboldtConfig(113)
             const humboldt114 = Persist.readMrsHumboldtConfig(114)
+            const lucasPlacements = Persist.readLucasPlacements()
             return {
                 lines: [
-                    'Einstellungen werden sofort gespeichert. „Quest starten / zurücksetzen“ übernimmt sie und setzt den Quest-Fortschritt zurück.',
+                    'Einstellungen werden sofort gespeichert. „Quest starten / zurücksetzen“ setzt den Quest-Fortschritt zurück.',
                     `Frau Humboldt, Raum 113: ${humboldt113 ? `${format(humboldt113.position)} (${humboldt113.dimensionId})` : 'nicht gesetzt'}`,
                     `Frau Humboldt, Raum 114: ${humboldt114 ? `${format(humboldt114.position)} (${humboldt114.dimensionId})` : 'nicht gesetzt'}`,
+                    `Lucas-Platzierungen: ${lucasPlacements.length}`,
+                    ...lucasPlacements.map(describeLucas),
+                    'Start/Reset ersetzt alle Lucas dieser Quest an den gespeicherten Positionen. Ungeladene Positionen werden später bestückt.',
                     `Eingänge: ${entries.length}`,
                     ...entries.map(describeEntry),
                     'Für jede Ecke: am Boden hinstellen, Menü öffnen und den passenden Knopf wählen. Höhe: 3 Blöcke bei gleicher Bodenhöhe.',
@@ -191,6 +308,16 @@ export function openSetupMenu(player) {
                     {
                         text: `${mark(humboldt114)}Frau Humboldt: Raum 114 (Position und Blickrichtung)`,
                         run: () => setMrsHumboldt(player, 114),
+                    },
+                    { text: 'Lucas hinzufügen', run: () => addLucas(player) },
+                    ...lucasPlacements.map((placement, index) => ({
+                        text: `${mark(placement)}Lucas ${index + 1}: Position und Blickrichtung`,
+                        run: () =>
+                            setLucasPlacement(player, lucasPlacements, index),
+                    })),
+                    {
+                        text: 'Lucas-Platzierungen entfernen',
+                        run: () => removeLucasPlacements(player),
                     },
                     { text: 'Eingang hinzufügen', run: addEntry },
                     ...entries.flatMap((entry, index) => [

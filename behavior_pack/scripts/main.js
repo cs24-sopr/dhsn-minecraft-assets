@@ -34,4 +34,6 @@ import './events/test-heat-help.js' // test setup for the heat help quest, NOT p
 import './events/test-finale.js' // test setup for the finale quest, NOT part of the real map
 import './server.js'
 import './quests/operation-freshman/index.js'
+import './quests/operation-freshman/setup.js'
 import './quests/number-chaos/index.js'
+import './quests/mensa-madness/index.js'
