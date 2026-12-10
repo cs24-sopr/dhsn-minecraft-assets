@@ -1,5 +1,6 @@
 import { system, world } from '@minecraft/server'
 import { addEcts, getEcts, MAX_ECTS, refreshEctsLabel } from '../../ects.js'
+import { questlog } from '../../questlog.js'
 import { isSetupCompass } from '../../util/setup-menu.js'
 import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
@@ -19,6 +20,32 @@ const QUEST_ECTS = 10
 /** @type {Conversation | undefined} */
 let activeConversation
 
+/** @type {ReturnType<typeof questlog.createEntry> | undefined} */
+let questlogEntry
+
+function updateQuestlog() {
+    const { accepted, attempt: { soup } } = readIntroduction()
+    if (!accepted || (soup?.tasted && soup.mistakes.length === 0)) {
+        if (questlogEntry) questlog.removeEntry(questlogEntry)
+        questlogEntry = undefined
+        return
+    }
+
+    const preparation = 'Suppe nach Rezeptur vorbereiten'
+    const lines = [soup ? `§a${preparation}§r` : preparation]
+    if (soup) {
+        const tasting = 'Suppe abschmecken lassen'
+        lines.push(soup.tasted ? `§a${tasting}§r` : tasting)
+        if (soup.tasted) lines.push('Neues Rezept bei Mensaköchin holen')
+    }
+
+    if (questlogEntry) {
+        questlogEntry.lines = lines
+    } else {
+        questlogEntry = questlog.createEntry({ title: 'Mensa Madness', lines })
+    }
+}
+
 /** @param {Conversation} conversation */
 function canTalk(conversation) {
     const { player, cook } = conversation
@@ -37,7 +64,9 @@ function canTalk(conversation) {
 function assignRecipe(conversation, previousRecipe) {
     if (!canTalk(conversation) || !hasStudentId(conversation.player)) return
     try {
-        return startAttempt(readLayout().stations, previousRecipe)
+        const recipe = startAttempt(readLayout().stations, previousRecipe)
+        updateQuestlog()
+        return recipe
     } catch (error) {
         console.error(`[Mensa Madness recipe]: ${String(error)}`)
         conversation.player.sendMessage(
@@ -115,6 +144,7 @@ async function talkToCook(conversation) {
             onTaste: () => {
                 if (!soup || !hasStudentId(player)) return
                 const mistakes = tasteSoup(player, soup.id)
+                if (mistakes) updateQuestlog()
                 if (mistakes?.length === 0) rewardPaid = awardCompletionReward(player)
                 return mistakes
             },
@@ -207,6 +237,7 @@ world.afterEvents.buttonPush.subscribe(({ block, source }) => {
         if (hints.length > 0) {
             for (const hint of hints) player.sendMessage(`§e${hint}`)
         } else {
+            updateQuestlog()
             player.sendMessage('§aDie Suppe ist fertig! Bring sie der Mensaköchin zum Probieren.')
         }
     } catch (error) {
@@ -221,4 +252,9 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
     if (activeConversation?.player.id === playerId) cancelConversation()
 })
 
-afterMapCleanup(cancelConversation)
+world.afterEvents.worldLoad.subscribe(updateQuestlog)
+
+afterMapCleanup(() => {
+    updateQuestlog()
+    cancelConversation()
+})

@@ -191,7 +191,7 @@ export function createCookingDialog(
                 }),
             { visible: backVisible }
         )
-        .button('Gekochte Suppe kosten', () => act(showTasting), { visible: tasteVisible })
+        .button('Suppe abschmecken', () => act(showTasting), { visible: tasteVisible })
         .button(nextLabel, () => act(advance))
         .button(
             recipe ? 'Schließen' : 'Vielleicht später.',
