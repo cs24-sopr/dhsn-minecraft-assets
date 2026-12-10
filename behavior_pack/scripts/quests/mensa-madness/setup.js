@@ -15,6 +15,7 @@ import {
     STATIONS,
 } from './kitchen.js'
 import { clearLayout, readLayout, writeLayout } from './persist.js'
+import { resetMensaMadness } from './quest.js'
 
 const MENU_ID = 'mensa_madness'
 const SETUP_EVENT = 'dhsn:mensa_madness_setup'
@@ -114,6 +115,13 @@ function openSetupMenu(player) {
                 entries: [
                     ...entries,
                     { text: 'Aufbau prüfen', run: checkSetup },
+                    {
+                        text: 'Quest-Stand zurücksetzen',
+                        run: () => {
+                            resetMensaMadness()
+                            return 'Quest-Stand zurückgesetzt. Sprich mit der Mensaköchin, um neu anzufangen.'
+                        },
+                    },
                     {
                         text: 'Konfiguration löschen',
                         run: async () => {

@@ -17,6 +17,7 @@ Vorhandene Menüs:
 | Operation Erstsemester | `/scriptevent dhsn:operation_freshman_setup` | `quests/operation-freshman/setup.js` | [operation-freshman-map-guide.md](quests/operation-freshman-map-guide.md) |
 | Das große Finale | `/scriptevent dhsn:finale_setup` | `quests/finale-setup.js` | [finale-quest-map-guide.md](quests/finale-quest-map-guide.md), Kurzfassung: [finale-quest-wiring.md](quests/finale-quest-wiring.md) |
 | Zahlenchaos im Hörsaal | `/scriptevent dhsn:number_chaos_setup` | `quests/number-chaos/setup.js` | [number-chaos-map-guide.md](quests/number-chaos-map-guide.md) |
+| Mensa Madness | `/scriptevent dhsn:mensa_madness_setup` | `quests/mensa-madness/setup.js` | [mensa-madness-map-guide.md](quests/mensa-madness-map-guide.md) |
 
 ## Ein Kompass für alle Quests
 

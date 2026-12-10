@@ -102,3 +102,7 @@ export function readIntroduction() {
 export function writeAttempt(recipe, attempt = {}) {
     world.setDynamicProperty(INTRO_ACCEPTED_PROPERTY, JSON.stringify({ ...recipe, attempt }))
 }
+
+export function clearProgress() {
+    world.setDynamicProperty(INTRO_ACCEPTED_PROPERTY, undefined)
+}

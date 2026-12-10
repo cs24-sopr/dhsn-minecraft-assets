@@ -6,7 +6,7 @@ import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
 import { createCookingDialog, createMissingStudentIdDialog } from './dialog.js'
 import { cookSoup, findCookedSoup, sameLocation, startAttempt, tasteSoup } from './kitchen.js'
-import { readIntroduction, readLayout, writeAttempt } from './persist.js'
+import { clearProgress, readIntroduction, readLayout, writeAttempt } from './persist.js'
 
 const COOK_TYPE = 'dhsn:cafeteria_cook'
 const QUEST_ECTS = 10
@@ -169,6 +169,19 @@ function cancelConversation() {
     }
 }
 
+function refreshAfterProgressReset() {
+    try {
+        cancelConversation()
+    } finally {
+        updateQuestlog()
+    }
+}
+
+export function resetMensaMadness() {
+    clearProgress()
+    refreshAfterProgressReset()
+}
+
 world.beforeEvents.playerInteractWithEntity.subscribe((event) => {
     if (
         event.cancel ||
@@ -254,7 +267,4 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
 
 world.afterEvents.worldLoad.subscribe(updateQuestlog)
 
-afterMapCleanup(() => {
-    updateQuestlog()
-    cancelConversation()
-})
+afterMapCleanup(refreshAfterProgressReset)
