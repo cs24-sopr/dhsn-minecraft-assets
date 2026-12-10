@@ -126,8 +126,9 @@ export function resumeConfiguredQuest(player, awakeningComplete) {
     if (restarting || !player.isValid) return
     finishPendingLucasReset()
     const spawnPlan = Persist.readLucasSpawnPlan()
-    if (spawnPlan) initializeLucasCleanup()
-    if (!awakeningComplete) return
+    const questCompleted = Persist.isQuestCompleted()
+    if (spawnPlan || questCompleted) initializeLucasCleanup()
+    if (!awakeningComplete || questCompleted) return
 
     const config = readQuestConfig()
     if (!spawnPlan && !Persist.readLucasDialogResult()?.confirmed) {

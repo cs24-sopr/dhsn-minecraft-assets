@@ -747,7 +747,7 @@ const LUCAS_PLACEMENT_TAG_PREFIX = 'dhsn:operation_freshman_lucas_placement_'
 
 /**
  * Removes loaded quest-owned coaches, optionally retaining the current generation.
- * Unloaded old coaches are removed by the entity-load listener after reset.
+ * Unloaded coaches are removed by the entity-load listener after reset or completion.
  * @param {number} [keepGeneration] Generation to preserve, or omit to remove every owned coach.
  * @returns {void}
  * @throws {Error} If querying or removal fails; earlier removals may have succeeded.
@@ -818,16 +818,23 @@ function spawnLucas(placement, generation) {
 }
 
 /**
- * Removes older generations and finishes only the saved pending spawn positions.
+ * Removes all quest coaches on completion, or replaces old generations during setup.
  * Successfully spawned positions leave the queue, preventing duplicates on reload
  * even if their coach is unloaded. All writes are synchronous with the spawn.
  * @returns {void} Empty or absent plans have no pending spawns.
  * @throws {Error} If storage, generation validation, cleanup, or spawning fails.
  */
-function synchronizeLucasSpawns() {
+function synchronizeQuestLucases() {
     const plan = Persist.readLucasSpawnPlan()
     // Reset recovery belongs to control.js and must precede new quest listeners.
     if (plan?.resetPending) return
+    if (Persist.isQuestCompleted()) {
+        removeQuestLucases()
+        if (plan?.pending.length) {
+            Persist.writeLucasSpawnPlan({ ...plan, pending: [] })
+        }
+        return
+    }
     const generation = Persist.readLucasGeneration()
     if (plan && plan.generation !== generation) {
         throw new Error('Lucas-Generation und Spawnplan passen nicht zusammen.')
@@ -860,12 +867,12 @@ function synchronizeLucasSpawns() {
 let lastLucasSpawnError
 
 /**
- * Retries deferred reset work and reports failures without blocking quest dialogue.
+ * Retries coach removal and pending spawns without blocking quest dialogue.
  * @returns {void}
  */
-function refreshLucasSpawns() {
+export function refreshQuestLucases() {
     try {
-        synchronizeLucasSpawns()
+        synchronizeQuestLucases()
         lastLucasSpawnError = undefined
     } catch (error) {
         const message = String(error)
@@ -888,7 +895,7 @@ function refreshLucasSpawns() {
 export function selectLucas(player) {
     const selectedId = Persist.readSelectedLucasId()
     // Finish pending spawns in the newly loaded entrance chunk before selection.
-    if (!selectedId) refreshLucasSpawns()
+    if (!selectedId) refreshQuestLucases()
     const generation = Persist.readLucasGeneration()
     if (generation === 0) return undefined
     const candidates = player.dimension.getEntities({
@@ -934,8 +941,7 @@ export function selectLucas(player) {
 }
 
 /**
- * Removes a previously unloaded coach from an older reset when it loads.
- * Other coaches in the current group remain available after Lucas selection.
+ * Removes previously unloaded coaches after quest completion or a generation reset.
  * @param {import('@minecraft/server').EntityLoadAfterEvent} event Loaded entity.
  * @returns {void}
  */
@@ -947,8 +953,9 @@ function onEntityLoad(event) {
         if (!entity.hasTag(LUCAS_TAG)) return
         const generation = Persist.readLucasGeneration()
         if (
-            generation > 0 &&
-            !entity.hasTag(`${LUCAS_GENERATION_TAG_PREFIX}${generation}`)
+            Persist.isQuestCompleted() ||
+            (generation > 0 &&
+                !entity.hasTag(`${LUCAS_GENERATION_TAG_PREFIX}${generation}`))
         ) {
             entity.remove()
         }
@@ -969,8 +976,8 @@ let lucasCleanupRegistered = false
 export function initializeLucasCleanup() {
     if (!lucasCleanupRegistered) {
         world.afterEvents.entityLoad.subscribe(onEntityLoad)
-        system.runInterval(refreshLucasSpawns, 20)
+        system.runInterval(refreshQuestLucases, 20)
         lucasCleanupRegistered = true
     }
-    refreshLucasSpawns()
+    refreshQuestLucases()
 }

@@ -50,6 +50,14 @@ export function writeStudentIdDelivered(delivered) {
     world.setDynamicProperty(STUDENT_ID_DELIVERED_PROPERTY, delivered)
 }
 
+/** @returns {boolean} Whether Frau Humboldt's dialogue and the student ID handoff are complete. */
+export function isQuestCompleted() {
+    return (
+        Boolean(readMrsHumboldtDialogResult()?.confirmed) &&
+        readStudentIdDelivered() !== false
+    )
+}
+
 /** @type {Record<113 | 114, string>} Separate world layout properties by office. */
 const MRS_HUMBOLDT_CONFIG_PROPERTIES = {
     113: 'dhsn:operation_freshman_mrs_humboldt_113_map_layout',
