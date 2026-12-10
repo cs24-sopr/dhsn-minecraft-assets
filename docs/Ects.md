@@ -87,7 +87,9 @@ Alle brauchen Cheats. Vom Spieler ausgeführt, gelten sie für ihn selbst. **Aus
 
 ## ECTS pro Quest (Budget)
 
-ECTS gibt es nur für die **11 Wissensquests** (Verteilung des Story-Teams, `dhsn-minecraft-assets#193`). Jede Quest gibt zwischen Minimum und Maximum, je nach Fehlern und Hilfe. Die Summe der Minima ist **90** (= `REQUIRED_ECTS` im Finale), die Summe der Maxima **180** (= `MAX_ECTS`). Alle anderen Quests (Erwachen, Operation Erstsemester, Bibliothek samt Challenge, Finale) geben keine ECTS.
+Das Story-Team hat ECTS für **11 Wissensquests** verteilt (`dhsn-minecraft-assets#193`). Deren Belohnungen liegen je nach Fehlern und Hilfe zwischen Minimum und Maximum. Die Summe der Minima ist **90** (= `REQUIRED_ECTS` im Finale), die Summe der Maxima **180** (= `MAX_ECTS`). Erwachen, Operation Erstsemester, die Bibliothek samt Challenge und das Finale geben keine ECTS.
+
+**Mensa Madness** gibt nach einer gelungenen Verkostung einmalig **10 ECTS**. Diese zählen zum gemeinsamen Limit von **180 ECTS**.
 
 | Quest | Issue | Min | Max | Abzüge | Stand |
 | --- | --- | --- | --- | --- | --- |

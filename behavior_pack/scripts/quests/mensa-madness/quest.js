@@ -1,4 +1,5 @@
 import { system, world } from '@minecraft/server'
+import { addEcts, getEcts, MAX_ECTS, refreshEctsLabel } from '../../ects.js'
 import { isSetupCompass } from '../../util/setup-menu.js'
 import { afterMapCleanup } from '../../util/storage.js'
 import { hasStudentId } from '../../util/student-id.js'
@@ -7,6 +8,7 @@ import { cookSoup, findCookedSoup, sameLocation, startAttempt, tasteSoup } from 
 import { readIntroduction, readLayout, writeAttempt } from './persist.js'
 
 const COOK_TYPE = 'dhsn:cafeteria_cook'
+const QUEST_ECTS = 10
 
 /**
  * @typedef {object} Conversation
@@ -44,6 +46,32 @@ function assignRecipe(conversation, previousRecipe) {
     }
 }
 
+/** @param {import('@minecraft/server').Player} player */
+function awardCompletionReward(player) {
+    const { recipe, attempt } = readIntroduction()
+    const soup = attempt.soup
+    if (!recipe || !soup?.tasted || soup.mistakes.length > 0 || soup.reward?.paid) return false
+
+    const before = getEcts(player)
+    const reward = soup.reward ?? { targetEcts: Math.min(before + QUEST_ECTS, MAX_ECTS) }
+    // Save the target first so a retry after crediting ECTS cannot award them again.
+    if (!soup.reward) writeAttempt(recipe, { ...attempt, soup: { ...soup, reward } })
+
+    const amount = soup.reward ? reward.targetEcts - before : QUEST_ECTS
+    if (amount > 0) {
+        try {
+            addEcts(player, amount)
+        } catch (error) {
+            console.warn(`[Mensa Madness reward]: ${String(error)}`)
+        }
+    }
+    if (getEcts(player) < reward.targetEcts) {
+        throw new Error('Die ECTS konnten nicht verbucht werden.')
+    }
+    writeAttempt(recipe, { ...attempt, soup: { ...soup, reward: { ...reward, paid: true } } })
+    return true
+}
+
 /**
  * @param {Conversation} conversation
  * @param {unknown} error
@@ -61,6 +89,7 @@ function reportDialogueError(conversation, error) {
 async function talkToCook(conversation) {
     if (!canTalk(conversation)) return
     const { player } = conversation
+    let rewardPaid = false
     let form
     if (!hasStudentId(player)) {
         form = createMissingStudentIdDialog(player)
@@ -74,14 +103,20 @@ async function talkToCook(conversation) {
             showInstructions = true
         }
         const soup = introduction.attempt.soup
+        const completed = soup?.tasted === true && soup.mistakes.length === 0
+        // A successful tasting saved before rewards were added can still be paid out.
+        if (completed) rewardPaid = awardCompletionReward(player)
         form = createCookingDialog(player, {
             recipe,
             showInstructions,
-            completed: soup?.tasted === true && soup.mistakes.length === 0,
+            completed,
             canTaste: Boolean(soup && !soup.tasted && findCookedSoup(player, soup.id)),
             onStart: () => assignRecipe(conversation, recipe),
             onTaste: () => {
-                if (soup && hasStudentId(player)) return tasteSoup(player, soup.id)
+                if (!soup || !hasStudentId(player)) return
+                const mistakes = tasteSoup(player, soup.id)
+                if (mistakes?.length === 0) rewardPaid = awardCompletionReward(player)
+                return mistakes
             },
             canContinue: () => canTalk(conversation),
             onError: (error) => reportDialogueError(conversation, error),
@@ -92,6 +127,7 @@ async function talkToCook(conversation) {
         await form.show()
     } finally {
         if (player.isValid && form.isShowing()) form.close()
+        if (rewardPaid) refreshEctsLabel(player)
     }
 }
 

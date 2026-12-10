@@ -7,6 +7,7 @@ const RETIRED_STATION_ROLES = new Set([
     'servingShelf',
     'dispenser',
     'dropper',
+    'soupDispenser',
     'ingredientChest',
 ])
 
@@ -14,7 +15,8 @@ export const RECIPE_INGREDIENT_COUNT = 3
 
 /** @typedef {{ ingredients: string[], fuel: string }} Recipe */
 /** @typedef {'hands' | 'lateWashing' | 'ingredients' | 'ingredientAmount' | 'fuel' | 'fuelAmount' | 'oven'} CookingMistake */
-/** @typedef {{ id: string, mistakes: CookingMistake[], tasted?: boolean }} CookedSoup */
+/** @typedef {{ targetEcts: number, paid?: true }} CompletionReward */
+/** @typedef {{ id: string, mistakes: CookingMistake[], tasted?: boolean, reward?: CompletionReward }} CookedSoup */
 /** @typedef {{ washedHands?: boolean, openedBeforeWashing?: boolean, soup?: CookedSoup }} Attempt */
 
 /** @typedef {import('@minecraft/server').Vector3} Position */

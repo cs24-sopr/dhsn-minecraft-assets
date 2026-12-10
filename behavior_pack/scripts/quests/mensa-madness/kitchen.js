@@ -23,10 +23,6 @@ export const STATIONS = {
         accepts: (typeId) => typeId === 'minecraft:hopper',
     },
     cookButton: { label: 'Suppe-kochen-Knopf', accepts: isButton },
-    soupDispenser: {
-        label: 'Suppenausgabe (Dispenser)',
-        accepts: (typeId) => typeId === 'minecraft:dispenser',
-    },
     fuelBarrel: {
         label: 'Brennstofffass',
         accepts: isBarrel,
